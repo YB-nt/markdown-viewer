@@ -29,7 +29,7 @@
 - [ ] 3.1 Phase 1의 렌더 트리를 소비하는 SwiftUI 뷰 작성, `ContentView`의 `AttributedString` fallback 대체
 - [ ] 3.2 코드 블록 뷰 (모노스페이스, 배경 스타일 — 문법 강조는 범위 밖)
 - [ ] 3.3 테이블 / 각주 렌더링 뷰
-- [ ] 3.4 다크 테마 스타일링: `ref1.png` + `ref_color_pallet.png` 기준 슬레이트 계열 단색 팔레트 1세트만 하드코딩 (라이트 테마/테마 전환 UI 없음 — 링크는 별도 강조색 없이 본문색+밑줄, blockquote는 옅은 회색 좌측 보더). 팔레트 값은 `SPEC.md` §3.2 참고.
+- [x] 3.4 다크 테마 스타일링: `ref1.png` + `ref_color_pallet.png` 기준 슬레이트 계열 단색 팔레트 1세트만 하드코딩 (라이트 테마/테마 전환 UI 없음 — 링크는 별도 강조색 없이 본문색+밑줄, blockquote는 옅은 회색 좌측 보더). 팔레트 값은 `SPEC.md` §3.2 참고. (`MarkdownTheme.dark` 타입만 정의 — 소비는 트랙 D)
 
 ## Phase 4 — App: 아웃라인 UX 개선
 
@@ -38,8 +38,8 @@
 
 ## Phase 5 — App: 사이드바 Files/Outline 탭
 
-- [ ] 5.1 `ref3.png` 기준 Files/Outline 탭 스위처 추가 (Files 탭은 최소 스텁 — 최근 연 문서 목록 등으로 시작 가능)
-- [ ] 5.2 iPhone 컴팩트 폭에서 `NavigationSplitView` 스택 collapse 동작 수동 확인 (자동 지원되지만 실기기/시뮬레이터 확인 필요)
+- [x] 5.1 `ref3.png` 기준 Files/Outline 탭 스위처 추가 (Files 탭은 최소 스텁 — 최근 연 문서 목록 등으로 시작 가능)
+- [x] 5.2 iPhone 컴팩트 폭에서 `NavigationSplitView` 스택 collapse 동작 수동 확인 (자동 지원되지만 실기기/시뮬레이터 확인 필요) — **코드 리뷰 수준만 완료, 실기기/시뮬레이터 미검증** (iOS 런타임 미설치). 리뷰 중 발견: 사이드바 `List`에 selection 바인딩이 없어 컴팩트 폭에서 detail 도달 불가 — 트랙 E(4.1)에서 함께 해소 필요.
 
 ## Phase 6 — 검증
 
