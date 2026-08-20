@@ -8,7 +8,7 @@ A **lightweight, Swift-native markdown viewer** that runs across the whole Apple
 
 The repo has a scaffolded harness (`MarkdownViewerCore` package + generated Xcode project) but no real markdown *renderer* yet — see "What's not built yet" below.
 
-**Environment caveat**: this machine only has the Command Line Tools installed (`xcode-select -p` → `/Library/Developer/CommandLineTools`), not full Xcode.app. `swift build` works fine for `MarkdownViewerCore` (pure SwiftPM, resolves `swift-markdown` from the network), but `swift test` and `xcodebuild` fail with "requires Xcode" until a full Xcode.app is installed and selected via `sudo xcode-select -s /Applications/Xcode.app`. Always check `xcodebuild -version` before assuming you can build/test the app target.
+**Environment**: full Xcode.app (26.6) is installed and selected (`xcode-select -p` → `/Applications/Xcode.app/Contents/Developer`), license accepted, first-launch components installed. `swift build`/`swift test` (Core) and `xcodebuild` (App, macOS destination) all work as of 2026-08-20. **iOS Simulator builds still fail** — the iOS 26.5 platform runtime isn't downloaded (`Xcode > Settings > Components`); that's a multi-GB download, so don't trigger it without asking first. Always check `xcodebuild -version` before assuming the toolchain state hasn't regressed.
 
 ## UX reference (`ref/img/`)
 
@@ -37,7 +37,7 @@ markdown-viewer/
 │   ├── Sources/MarkdownViewerCore/
 │   │   └── MarkdownOutline.swift  # AST → [OutlineItem] (id, level, title)
 │   └── Tests/MarkdownViewerCoreTests/
-│       └── MarkdownOutlineTests.swift   # XCTest — requires full Xcode, see caveat above
+│       └── MarkdownOutlineTests.swift   # XCTest — runs via `swift test`, see Environment above
 ├── MarkdownViewer/                 # SwiftUI multiplatform app target
 │   ├── MarkdownViewerApp.swift     # @main, DocumentGroup(viewing: MarkdownFile.self)
 │   ├── MarkdownFile.swift          # FileDocument for .md files
@@ -78,18 +78,19 @@ The `markdown-viewer-harness` orchestrator (`.claude/skills/markdown-viewer-harn
 ## Commands
 
 ```bash
-# Core package — pure SwiftPM, works with just Command Line Tools
+# Core package — pure SwiftPM
 swift build --package-path MarkdownViewerCore
-swift test --package-path MarkdownViewerCore     # needs full Xcode.app (XCTest not in CLT)
+swift test --package-path MarkdownViewerCore
 
 # Regenerate the Xcode project after editing project.yml or adding/removing app source files
 xcodegen generate
 
-# App — needs full Xcode.app (xcodebuild is not available under CLT-only)
-xcodebuild -scheme MarkdownViewer -destination 'platform=macOS' build
-xcodebuild -scheme MarkdownViewer -destination 'platform=iOS Simulator,name=iPhone 16' build
-xcodebuild -scheme MarkdownViewer -destination 'platform=iOS Simulator,name=iPad Pro 13-inch (M4)' build
-xcodebuild -scheme MarkdownViewer -destination 'platform=macOS' test
+# App — note the per-platform scheme suffix xcodegen generates from project.yml's
+# `platform: [iOS, macOS]`: MarkdownViewer_macOS / MarkdownViewer_iOS (NOT plain "MarkdownViewer")
+xcodebuild -scheme MarkdownViewer_macOS -destination 'platform=macOS' build
+xcodebuild -scheme MarkdownViewer_macOS -destination 'platform=macOS' test
+xcodebuild -scheme MarkdownViewer_iOS -destination 'platform=iOS Simulator,name=iPhone 16' build      # needs iOS Simulator runtime installed — see Environment above
+xcodebuild -scheme MarkdownViewer_iOS -destination 'platform=iOS Simulator,name=iPad Pro 13-inch (M4)' build
 ```
 
 Adopt SwiftLint/SwiftFormat if/when the project owner wants enforced style — not set up yet.
