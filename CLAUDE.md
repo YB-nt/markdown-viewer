@@ -44,8 +44,32 @@ markdown-viewer/
 │   └── Views/ContentView.swift     # NavigationSplitView: outline sidebar + rendered detail pane
 ├── project.yml                     # xcodegen source of truth for MarkdownViewer.xcodeproj
 ├── MarkdownViewer.xcodeproj        # generated, gitignored — run `xcodegen generate`
+├── .claude/
+│   ├── settings.json                # worktree.baseRef: "head" — see "Worktree isolation" below
+│   ├── agents/                      # markdown-viewer-harness sub-agents
+│   ├── skills/                      # paired skills + the harness orchestrator
+│   └── worktrees/                   # transient, gitignored — created/removed by the harness
 └── ref/img/                        # UX reference screenshots
 ```
+
+### Worktree isolation
+
+`.claude/settings.json` sets `"worktree": {"baseRef": "head"}`. This repo's default branch (`origin/main`) only has the original README commit — nothing has been pushed since. With the default `baseRef: "fresh"`, any `EnterWorktree` or `Agent(isolation: "worktree")` call would branch from that stale `origin/main` and start from an empty scaffold. `head` makes new worktrees branch from the local HEAD commit instead, so they see the current scaffolding. **If you push this repo's history to `origin/main` going forward, `fresh` becomes safe again — but don't flip it back without checking `origin/main` is actually current.**
+
+The `markdown-viewer-harness` orchestrator (`.claude/skills/markdown-viewer-harness/SKILL.md`) uses `isolation: "worktree"` for the source-modifying sub-agents (Core/App) so they don't collide with each other or with the main working tree, then merges each agent's branch back before the next Phase. See that file for the full Phase-by-Phase flow, and "Git workflow" below for the merge/cleanup policy those merges follow.
+
+### Git workflow: trunk-based development
+
+`main` is the trunk. Every non-trivial unit of work happens on a short-lived branch off `main` and gets merged back — and the branch deleted — as soon as that unit of work is verified, rather than accumulating long-lived feature branches.
+
+- **Branch naming** (for direct/interactive work, not the harness): `type/short-slug` — `feat/`, `fix/`, `chore/`, `docs/` (e.g. `feat/codeblock-renderer`). Keep the slug to the one task at hand; don't bundle unrelated changes onto one branch.
+- **Merge strategy**: prefer `git merge --ff-only <branch>` — since branches are short-lived and `main` shouldn't have moved much since branching, a fast-forward is normally possible and keeps history linear. Fall back to `git merge --no-ff <branch>` only when `--ff-only` fails (something else landed on `main` in the meantime). Never force-resolve conflicts silently — surface them.
+- **Delete branches immediately after a successful merge** (`git branch -d <branch>`, plus `git worktree remove` if one was used). Don't keep merged branches around "just in case" — that's exactly what short-lived means. The merge commit on `main` plus (for harness work) the `_workspace/` summary files are the audit trail, not a lingering branch.
+- **Verify before merging**: a branch merges only after its own unit of work is confirmed working (e.g. `swift build` passes for a Core change) — mirrors the harness's existing rule of not merging a Core/App agent's branch until its build succeeds.
+- **Pragmatic exception**: doc-only edits (`CLAUDE.md`, comments) can go straight to `main` without a branch — for a project this size, branching for a one-line doc fix is overhead without payoff. Anything touching `.swift`, `Package.swift`, or `project.yml` should still get a branch.
+- **Harness sub-agents already follow this**: `Agent(isolation: "worktree")` branches are auto-named by the harness (not human-chosen slugs) but follow the same discipline — merge (ff-only preferred), then delete the branch right away. See "Worktree isolation" above and the orchestrator skill for specifics.
+
+**Committing is pre-authorized in this repo**: create local commits for completed units of work (a branch merge, a scaffolding step, a doc update) without asking first each time — this project owner explicitly authorized it (2026-08-20). Still write real commit messages and don't bundle unrelated changes. This authorization covers local commits only — **pushing to `origin` still requires asking first**, since it affects shared/remote state. Destructive operations (force-push, `reset --hard`, skipping hooks) are never auto-authorized by this note.
 
 ### What's not built yet
 
@@ -82,3 +106,5 @@ Adopt SwiftLint/SwiftFormat if/when the project owner wants enforced style — n
 | 날짜 | 변경 내용 | 대상 | 사유 |
 |------|----------|------|------|
 | 2026-08-20 | 초기 구성 (에이전트 3개: swift-core-engineer, swiftui-app-engineer, swift-boundary-qa + 오케스트레이터 1개) | 전체 | 사용자 요청("하네스를 구성해줘") + `harness` 플러그인 설치 |
+| 2026-08-20 | Core/App 서브 에이전트에 `isolation: "worktree"` 적용 + 병합 단계(Phase 2.5/3.5) 추가, `.claude/settings.json`에 `worktree.baseRef: "head"` 설정, 스캐폴딩 로컬 커밋(푸시는 안 함) | `markdown-viewer-harness/SKILL.md`, `.claude/settings.json`, `.gitignore` | 사용자 요청("worktree를 수정해주고 디렉토리 구조에 적용") — 병렬/격리 안전성 확보 |
+| 2026-08-20 | Trunk-based 개발 정책 문서화(`main`=트렁크, 작업 단위별 단명 브랜치, `--ff-only` 우선 병합 후 브랜치 즉시 삭제) + 하네스 병합 전략을 이 정책에 맞게 수정(`--no-ff` 고정 → `--ff-only` 우선, 병합 후 브랜치 보존 → 즉시 삭제) | `CLAUDE.md`, `markdown-viewer-harness/SKILL.md` | 사용자 요청("trunk-based + 단명 브랜치로 관리") |
