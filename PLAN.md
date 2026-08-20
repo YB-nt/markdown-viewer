@@ -26,7 +26,7 @@
 - [ ] 3.1 Phase 1의 렌더 트리를 소비하는 SwiftUI 뷰 작성, `ContentView`의 `AttributedString` fallback 대체
 - [ ] 3.2 코드 블록 뷰 (모노스페이스, 배경 스타일 — 문법 강조는 범위 밖)
 - [ ] 3.3 테이블 / 각주 렌더링 뷰
-- [ ] 3.4 다크 테마 스타일링: `ref1.png` 기준 (밑줄 링크, blockquote 좌측 보더 등)
+- [ ] 3.4 다크 테마 스타일링: `ref1.png` + `ref_color_pallet.png` 기준 슬레이트 계열 단색 팔레트 1세트만 하드코딩 (라이트 테마/테마 전환 UI 없음 — 링크는 별도 강조색 없이 본문색+밑줄, blockquote는 옅은 회색 좌측 보더). 팔레트 값은 `SPEC.md` §3.2 참고.
 
 ## Phase 4 — App: 아웃라인 UX 개선
 
