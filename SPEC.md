@@ -7,6 +7,7 @@
 1. **각주(footnote) 미지원** — swift-markdown의 public Swift AST에는 `FootnoteReference`/`FootnoteDefinition` 타입이 없고, `ParseOptions`에도 footnote 확장 플래그가 없다 (`Parser/ParseOptions.swift`: `parseBlockDirectives`, `parseSymbolLinks`, `disableSmartOpts`, `parseMinimalDoxygen`, `disableSourcePosOpts`뿐). 하위 `cmark-gfm` C 라이브러리는 footnote 확장을 갖고 있지만 Swift 래퍼가 노출하지 않는다. **PLAN.md 1.3의 각주 지원은 Phase 1 범위에서 제외**한다. 직접 파싱하려면 커스텀 확장/포크가 필요한데 이는 "minimal dependencies" 원칙(CLAUDE.md)에 위배되므로, v1에서는 각주 문법(`[^1]`)을 일반 텍스트로 통과시키는 것을 명시적 fallback으로 채택한다.
 2. **아웃라인 heading 워크가 top-level만 순회** — 기존 `MarkdownOutline.extract`는 `document.children`만 순회해 blockquote(`> # heading`)나 리스트 내부에 중첩된 heading을 놓친다. Phase 2에서 **재귀 워크로 교체**해야 한다 (§2.2).
 3. **테마는 다크 단일, 전환 UI 없음** — 사용자 확정 결정. `ref/img/ref1.png`와 `ref/img/ref_color_pallet.png`에서 실제 픽셀 색상을 샘플링한 결과 두 레퍼런스 모두 **채도 낮은 슬레이트/그래파이트 계열 단색 팔레트**이고(강조색·컬러 신택스 하이라이팅 없음), 링크도 별도 색상 없이 본문색+밑줄로만 구분됨을 확인했다. `MarkdownTheme`는 라이트 변형이나 `colorScheme` 대응 없이 **고정 상수 1세트**로 구현한다 (§3.2).
+4. **Phase 1/2를 병렬 착수 가능하도록 ID 설계를 "데이터 의존"에서 "계약(contract) 기반 독립 구현"으로 변경** — 최초 설계(구 §2.3)는 `MarkdownOutline`이 `MarkdownRenderer`가 만든 `[RenderBlock]`을 순회해서 만드는 구조라, Phase 2 착수가 Phase 1 완료를 기다려야 했다. 사용자 요청으로 두 Phase를 동시에 진행할 수 있도록 재설계했다 — 상세는 §2.3.
 
 ## 1. Core — `MarkdownRenderTree` (PLAN Phase 1)
 
@@ -54,7 +55,9 @@ public enum RenderInline: Sendable {
 }
 ```
 
-- `id`는 AST를 document order로 순회하며 발급하는 **단일 증가 카운터**로 채번한다 (block/inline 공통 카운터가 아니라 **block에만** 부여 — inline은 SwiftUI 쪽에서 `ForEach` index로 충분).
+- `id`의 의미는 case마다 다르다 (§2.3 "헤딩 인덱스 계약" 참고):
+  - **`heading(id:)`만** 문서 전체에서 만나는 `Heading` 노드만 0부터 순서대로 세는 **헤딩 인덱스**를 담는다 — 이 값은 Core 밖(App의 스크롤 앵커, Outline의 `OutlineItem.id`)에서 참조되는 유일한 id이므로 §2.3의 계약을 따라야 한다.
+  - 그 외 case(`paragraph`, `blockQuote`, ... )의 `id`는 **document order 전체를 도는 단일 증가 카운터**로, `RenderTree.swift` 내부에서만 의미 있는 opaque 값이다 (SwiftUI `ForEach`/`.id()` 유일성 확보 용도). 외부 모듈이 이 값에 의존하면 안 된다.
 - `Table.columnAlignments` (`Table.ColumnAlignment: left/center/right`, nullable)를 `RenderTable.Alignment`로 그대로 매핑.
 
 ### 1.2 API
@@ -98,7 +101,7 @@ public enum MarkdownRenderer {
 
 ### 1.5 XCTest 매핑 (`MarkdownViewerCoreTests/RenderTreeTests.swift`)
 
-각 표의 행마다 최소 1개 테스트 케이스(입력 마크다운 → 기대 `RenderBlock`/`RenderInline`). 실행은 CLAUDE.md 환경 caveat(CLT-only, `swift test`는 풀 Xcode 필요)로 인해 이 머신에서는 컴파일만 확인 가능 — 실제 실행 검증은 보류.
+각 표의 행마다 최소 1개 테스트 케이스(입력 마크다운 → 기대 `RenderBlock`/`RenderInline`). `swift test --package-path MarkdownViewerCore`로 실행까지 확인 가능 (Xcode.app 설치·라이선스 동의 완료 상태, CLAUDE.md Environment 참고).
 
 ## 2. Core — 중첩 아웃라인 (PLAN Phase 2)
 
@@ -106,10 +109,16 @@ public enum MarkdownRenderer {
 
 ```swift
 public struct OutlineItem: Identifiable, Equatable, Sendable {
-    public let id: Int          // §2.3: RenderBlock.heading(id:)와 동일한 채번 규칙 공유
+    public let id: Int          // §2.3 "헤딩 인덱스 계약"을 독립적으로 구현해 채번 — RenderBlock.heading(id:)를 참조하지 않음
     public let level: Int
     public let title: String
     public var children: [OutlineItem]
+}
+
+public enum MarkdownOutline {
+    // 시그니처는 최초 버전과 동일하게 유지 — markdown 문자열을 직접 재파싱한다.
+    // RenderBlock을 인자로 받지 않으므로 Phase 1 완료를 기다릴 필요가 없다 (§2.3).
+    public static func extract(from markdown: String) -> [OutlineItem]
 }
 ```
 
@@ -120,11 +129,17 @@ public struct OutlineItem: Identifiable, Equatable, Sendable {
 - **재귀 워크**: `document.children`이 아니라 전체 서브트리(`document.descendants` 상당)를 document order로 순회하며 모든 `Heading` 노드를 수집 — blockquote/list 내부 heading도 포함 (§스코프 조정 2).
 - **Nesting**: "열린 헤딩 스택" 알고리즘 — 평평한 `(level, title, id)` 시퀀스를 순서대로 스캔하며, 레벨 L인 헤딩은 스택에서 레벨 < L인 가장 최근 헤딩의 자식이 되고, 없으면 루트. 표준 Markdown TOC 생성 알고리즘과 동일.
 
-### 2.3 ID 공유 — Phase 4 스크롤 이동의 전제조건
+### 2.3 헤딩 인덱스 계약 — 데이터 의존 대신 "같은 규칙의 독립 구현"
 
-`MarkdownOutline`과 `MarkdownRenderer`가 **서로 다른 독립 워크**로 각자 heading을 카운트하면, 같은 문서라도 두 워크의 순회 규칙이 조금이라도 어긋날 경우(§스코프 조정 2 반영 여부 등) id가 어긋나 "아웃라인 클릭 → 본문 스크롤"이 잘못된 위치로 이동하는 버그가 생긴다. **`OutlineItem.id`는 반드시 `MarkdownRenderer.render(_:)`가 만든 `RenderBlock.heading(id:)`와 동일한 소스에서 파생**되어야 한다 — 구현 옵션:
-- (권장) `MarkdownOutline.extract`가 markdown 문자열을 직접 재파싱하지 않고, **먼저 만들어진 `[RenderBlock]`을 순회**해 heading만 추려 트리로 변환. 이렇게 하면 파싱은 1회, id 소스는 자동으로 단일화.
-- App 레이어 API: `MarkdownOutline.extract(from:)`의 시그니처를 `MarkdownOutline.build(from blocks: [RenderBlock]) -> [OutlineItem]`으로 변경.
+**변경 이력**: 최초 설계는 `MarkdownOutline`이 `MarkdownRenderer`가 만든 `[RenderBlock]`을 순회해서 `OutlineItem`을 만드는 구조였다 (id 소스를 물리적으로 하나로 강제). 이 경우 Phase 2 착수가 Phase 1 완료를 전제로 해서 두 Phase를 병렬로 진행할 수 없었다 — 사용자 요청으로 아래와 같이 재설계했다.
+
+**계약(contract)**: "**헤딩 인덱스**"란, 문서를 전체 서브트리까지 재귀적으로(§2.2의 재귀 워크) document order로 순회하며 **`Heading` 노드만** 만날 때마다 0부터 순서대로 매기는 정수다. 이 규칙 하나만 명세로 고정해 두면, `MarkdownOutline.extract(from:)`과 `MarkdownRenderer.render(_:)`는 **서로의 코드/타입을 전혀 참조하지 않고 각자 markdown 문자열을 독립적으로 파싱·순회**해도 같은 입력에 대해 항상 같은 `id`를 만들어낸다 — 결정론적 순수 함수이기 때문이다.
+
+- `MarkdownOutline.extract(from markdown: String) -> [OutlineItem]`: 원래 시그니처 그대로, `RenderBlock`을 인자로 받지 않는다.
+- `RenderBlock.heading(id:)`의 `id`도 이 헤딩 인덱스를 담아야 한다 — `MarkdownRenderer` 내부에서 "전체 block 카운터"와는 **별도의 heading 전용 카운터**를 하나 더 유지해야 함 (§1.1 참고).
+- **트레이드오프**: "재귀적으로 Heading 노드를 찾아 순서대로 세는" 워크 로직이 `MarkdownOutline`과 `MarkdownRenderer` 양쪽에 각각 존재하게 되어 약간의 코드 중복이 생긴다. 병렬성과 맞바꾸는 의도된 선택이며, 두 구현이 실제로 일치하는지는 코딩 시점이 아니라 **통합 시점의 패리티 테스트**(아래)로 검증한다.
+
+**패리티 테스트 (두 Phase가 모두 끝난 뒤에만 실행 가능 — §6에도 반영)**: 골든 마크다운 fixture 하나에 대해 `MarkdownOutline.extract(fixture)`를 평평하게 편 id 시퀀스와 `MarkdownRenderer.render(fixture)`에서 `.heading` case만 추린 id 시퀀스가 정확히 일치하는지 XCTest로 확인한다. blockquote/list 내부 중첩 heading을 포함한 fixture로 작성해 §스코프 조정 2 회귀도 같이 방지한다. 이 테스트는 Phase 1·2 코드 작성 자체를 막지 않는다 — "둘 다 머지된 뒤 병합 지점에서 도는 게이트"일 뿐, 각 Phase의 구현 착수 조건이 아니다.
 
 ## 3. App — SwiftUI 렌더러 (PLAN Phase 3)
 
@@ -217,7 +232,7 @@ struct OutlineTreeView: View {
 
 ### 4.2 스크롤 이동
 
-`ContentView`의 detail pane을 `ScrollViewReader`로 감싸고, `selection` 변경을 `onChange`로 관찰해 `proxy.scrollTo(selection, anchor: .top)` 호출. anchor id는 §2.3에서 공유된 `OutlineItem.id == RenderBlock.heading(id:)`.
+`ContentView`의 detail pane을 `ScrollViewReader`로 감싸고, `selection` 변경을 `onChange`로 관찰해 `proxy.scrollTo(selection, anchor: .top)` 호출. anchor id는 §2.3의 헤딩 인덱스 계약에 따라 `OutlineItem.id == RenderBlock.heading(id:)`가 성립한다는 전제 — 이 전제는 §2.3의 패리티 테스트가 통과해야 실제로 보장되므로, Phase 4 착수 전에 패리티 테스트가 먼저 green이어야 한다 (Phase 1·2 "코딩"과는 병렬 가능하지만, Phase 4는 여전히 그 결과물에 의존).
 
 cmd+클릭(새 창/분리 열람) 동작은 macOS `NavigationSplitView` 구조상 별도 창 분리가 자연스럽지 않으므로 **v1은 일반 클릭 = 스크롤 이동으로 단순화**하고, cmd+클릭 특수 동작은 PLAN에 없는 추가 스코프로 명시적으로 보류.
 
@@ -231,13 +246,23 @@ cmd+클릭(새 창/분리 열람) 동작은 macOS `NavigationSplitView` 구조�
 
 | 스팩 섹션 | 검증 방법 |
 |---|---|
-| §1 RenderTree | `swift build --package-path MarkdownViewerCore` + XCTest 작성(실행은 Xcode.app 필요, 보류 가능) |
+| §1 RenderTree | `swift build --package-path MarkdownViewerCore` + `swift test`로 XCTest 실행 |
 | §2 Outline | 동일 + blockquote 중첩 heading 케이스 테스트 필수 (스코프 조정 2 회귀 방지) |
-| §3 SwiftUI 렌더러 | `xcodegen generate` → `xcodebuild build` (풀 Xcode 필요), `ref1.png` 육안 대조 |
+| **§2.3 헤딩 인덱스 패리티** | Phase 1·2가 **모두** 머지된 뒤 실행하는 별도 게이트 — 골든 fixture로 `MarkdownOutline`과 `MarkdownRenderer`의 heading id 시퀀스 일치 확인. Phase 4 착수 전 필수 |
+| §3 SwiftUI 렌더러 | `xcodegen generate` → `xcodebuild -scheme MarkdownViewer_macOS build` (CLAUDE.md Commands 참고), `ref1.png` 육안 대조 |
 | §4 아웃라인 UX | 시뮬레이터/실기기 수동 확인: 클릭 시 스크롤 위치 정확성 |
 | §5 Files 탭 | `ref3.png` 대조, 최근 문서 목록 지속성(재실행 후 유지) 확인 |
 | 전체 | `swift-boundary-qa` 서브에이전트로 Core↔App 시그니처 정합성 점검 |
 
-## 진행 방식
+## 진행 방식 — 병렬 실행 트랙
 
-이 문서는 `PLAN.md`의 각 Phase를 구현 착수 가능한 수준으로 구체화한 것으로, `markdown-viewer-harness`의 Core/App 서브에이전트에게 그대로 입력으로 전달 가능하다. §1(Core RenderTree)이 §3(App 렌더러)의 선행 조건이고, §2(Outline 재구성)가 §4(스크롤 이동)의 선행 조건이므로 PLAN.md의 Phase 순서(1→2→3→4→5)를 그대로 따른다.
+이 문서는 `PLAN.md`의 각 Phase를 구현 착수 가능한 수준으로 구체화한 것으로, `markdown-viewer-harness`의 Core/App 서브에이전트에게 그대로 입력으로 전달 가능하다. §2.3의 재설계로 Phase 1과 2는 더 이상 순차적일 필요가 없다 — 실제 착수 가능 시점 기준으로 트랙을 나누면:
+
+- **트랙 A (Core-RenderTree)**: 1.1 → 1.2 → 1.3 → 1.4. 지금 바로 시작 가능.
+- **트랙 B (Core-Outline)**: 2.1(재귀 워크 + nesting, §2.2) → 2.2(유닛 테스트). **트랙 A와 동시에** 지금 바로 시작 가능 — `MarkdownOutline`이 `RenderBlock`을 더 이상 참조하지 않으므로.
+- **트랙 C (App-독립)**: 3.4(테마 상수, §3.2) + 5.1(Files 탭 `RecentDocumentsStore`) + 5.2(iPhone 컴팩트 폭 확인). RenderTree/Outline 어느 쪽도 참조하지 않으므로 트랙 A·B와 동시에 시작 가능.
+- **병합 게이트**: 트랙 A·B가 모두 머지되면 §2.3 헤딩 인덱스 패리티 테스트를 돌린다 — 이게 통과해야 다음 단계로 넘어간다.
+- **트랙 D (App-렌더러)**: 3.1 → 3.2, 3.3. 트랙 A(RenderBlock 타입·매핑) 완료 후 시작.
+- **트랙 E (아웃라인 UX)**: 4.1, 4.2. 트랙 B(`OutlineItem.children`) + 트랙 D(`.id()` 스크롤 앵커) + 패리티 게이트, 셋 다 필요.
+
+병렬로 진행할 때 유일한 파일 충돌 소지는 5.1과 4.1이 둘 다 `ContentView.swift` 사이드바 부분을 건드리는 것 — 로직 의존은 없지만 머지 순서는 신경 쓸 것 (앞선 대화 기록 참고).

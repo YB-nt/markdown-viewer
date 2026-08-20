@@ -14,12 +14,15 @@
 - [ ] 1.1 swift-markdown AST를 감싸는 렌더 트리 타입 설계 (`Block`/`Inline` enum 등), SwiftUI 비의존 유지
 - [ ] 1.2 기본 마크다운 매핑 구현: heading, paragraph, emphasis/strong, link, blockquote, ordered/unordered list, fenced code block, inline code
 - [ ] 1.3 GFM 확장 매핑: table, footnote, strikethrough, task list (`ref3.png` 요구사항)
-- [ ] 1.4 XCTest 작성 (`MarkdownViewerCoreTests`) — **주의**: 이 머신은 CLT만 설치되어 `swift test`가 Xcode.app 없이는 실패함(CLAUDE.md 환경 caveat). 테스트는 작성하되, 실행 검증은 Xcode.app 설치 후로 보류 가능성 있음을 명시.
+- [ ] 1.4 XCTest 작성 (`MarkdownViewerCoreTests`), `swift test --package-path MarkdownViewerCore`로 실행 확인
 
-## Phase 2 — Core→App: 아웃라인 트리 구조화
+## Phase 2 — Core: 중첩 아웃라인 트리 (**Phase 1과 병렬 진행 가능** — SPEC.md §2.3)
 
-- [ ] 2.1 `OutlineItem`을 평평한 리스트 → 중첩 트리(`children: [OutlineItem]`)로 변경, heading level 기준 nesting (`ref2.png`)
-- [ ] 2.2 Core 유닛 테스트로 nesting 로직 검증 (예: H1 > H2 > H3 혼합 문서)
+`MarkdownOutline`은 `RenderBlock`을 참조하지 않고 markdown 문자열을 직접 재파싱하는 독립 구현으로 설계했으므로, Phase 1과 동시에 착수 가능하다 (자세한 근거·트레이드오프는 `SPEC.md` §2.3 "헤딩 인덱스 계약").
+
+- [ ] 2.1 `OutlineItem`을 평평한 리스트 → 중첩 트리(`children: [OutlineItem]`)로 변경, 재귀 워크(top-level 아닌 전체 서브트리) 기준 heading level nesting (`ref2.png`)
+- [ ] 2.2 Core 유닛 테스트로 nesting 로직 검증 (예: H1 > H2 > H3 혼합 문서, blockquote 내부 중첩 heading 포함)
+- [ ] 2.3 **(병합 게이트, Phase 1·2 모두 완료 후 실행)** 헤딩 인덱스 패리티 테스트 — `MarkdownOutline.extract`와 `MarkdownRenderer.render`의 heading id 시퀀스가 골든 fixture에서 일치하는지 확인 (SPEC.md §2.3). Phase 4 착수 전 필수.
 
 ## Phase 3 — App: SwiftUI 렌더러로 교체
 
@@ -41,12 +44,23 @@
 ## Phase 6 — 검증
 
 - [ ] 6.1 각 Phase 종료 시 `swift build --package-path MarkdownViewerCore`
-- [ ] 6.2 `xcodegen generate` 후 `xcodebuild` 빌드 (풀 Xcode.app 설치된 환경에서만 가능 — 현재 머신은 CLT-only)
+- [ ] 6.2 `xcodegen generate` 후 `xcodebuild -scheme MarkdownViewer_macOS build` (Xcode.app 설치·라이선스 동의 완료, CLAUDE.md Commands 참고)
 - [ ] 6.3 `swift-boundary-qa` 서브에이전트로 Core↔App 경계면 정합성 점검
 - [ ] 6.4 `ref1.png`/`ref2.png`/`ref3.png`와 실제 렌더링 결과 육안 비교
 
-## 진행 방식
+## 진행 방식 — 병렬 실행 트랙
 
 - 각 Phase는 `.swift`/`project.yml` 변경을 포함하므로 `CLAUDE.md`의 trunk-based 정책에 따라 단명 브랜치(worktree) 단위로 진행.
 - 구현 자체는 `markdown-viewer-harness` 스킬(Core/App 서브에이전트 + QA)을 통해 조율하는 것을 권장 — 이 문서는 그 입력이 되는 작업 목록.
-- Phase 1→2→3→4→5 순서 권장 (렌더러 데이터 모델이 App 렌더링/아웃라인 UX의 선행 조건).
+- Phase 번호 순서가 곧 착수 순서는 아니다. 실제 착수 가능 시점 기준 트랙:
+
+| 트랙 | 내용 | 착수 조건 |
+|---|---|---|
+| A — Core RenderTree | 1.1 → 1.2 → 1.3 → 1.4 | 지금 바로 |
+| B — Core Outline | 2.1 → 2.2 | 지금 바로, **트랙 A와 병렬** (SPEC §2.3) |
+| C — App 독립 | 3.4(테마 상수) + 5.1(Files 탭) + 5.2(iPhone 폭 확인) | 지금 바로, 트랙 A·B와 무관 |
+| — 병합 게이트 | 2.3 헤딩 인덱스 패리티 테스트 | 트랙 A·B 둘 다 머지된 후 |
+| D — App 렌더러 | 3.1 → 3.2, 3.3 | 트랙 A 완료 후 |
+| E — 아웃라인 UX | 4.1, 4.2 | 트랙 B + 트랙 D + 병합 게이트 통과 후 |
+
+- 트랙 A/B/C는 서로 다른 파일을 건드리므로 세 개의 워크트리/서브에이전트로 동시 진행 가능. 단 5.1과 4.1이 둘 다 `ContentView.swift` 사이드바를 건드리므로 — 로직 의존은 없지만 — 머지 순서(5.1 먼저 권장)에 유의.
