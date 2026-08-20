@@ -1,0 +1,23 @@
+name: MarkdownViewer
+options:
+  bundleIdPrefix: com.markdownviewer.app
+  deploymentTarget:
+    iOS: "17.0"
+    macOS: "14.0"
+packages:
+  MarkdownViewerCore:
+    path: MarkdownViewerCore
+targets:
+  MarkdownViewer:
+    type: application
+    platform: [iOS, macOS]
+    sources:
+      - path: MarkdownViewer
+    dependencies:
+      - package: MarkdownViewerCore
+    settings:
+      base:
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "6.0"
