@@ -11,18 +11,18 @@
 
 ## Phase 1 — Core: 렌더 트리 데이터 모델 (`MarkdownViewerCore`)
 
-- [ ] 1.1 swift-markdown AST를 감싸는 렌더 트리 타입 설계 (`Block`/`Inline` enum 등), SwiftUI 비의존 유지
-- [ ] 1.2 기본 마크다운 매핑 구현: heading, paragraph, emphasis/strong, link, blockquote, ordered/unordered list, fenced code block, inline code
-- [ ] 1.3 GFM 확장 매핑: table, footnote, strikethrough, task list (`ref3.png` 요구사항)
-- [ ] 1.4 XCTest 작성 (`MarkdownViewerCoreTests`), `swift test --package-path MarkdownViewerCore`로 실행 확인
+- [x] 1.1 swift-markdown AST를 감싸는 렌더 트리 타입 설계 (`Block`/`Inline` enum 등), SwiftUI 비의존 유지
+- [x] 1.2 기본 마크다운 매핑 구현: heading, paragraph, emphasis/strong, link, blockquote, ordered/unordered list, fenced code block, inline code
+- [x] 1.3 GFM 확장 매핑: table, footnote, strikethrough, task list (`ref3.png` 요구사항)
+- [x] 1.4 XCTest 작성 (`MarkdownViewerCoreTests`), `swift test --package-path MarkdownViewerCore`로 실행 확인 (RenderTreeTests 33케이스, `swift-boundary-qa` 검증 완료 — `_workspace/03_qa_report_trackA.md`)
 
 ## Phase 2 — Core: 중첩 아웃라인 트리 (**Phase 1과 병렬 진행 가능** — SPEC.md §2.3)
 
 `MarkdownOutline`은 `RenderBlock`을 참조하지 않고 markdown 문자열을 직접 재파싱하는 독립 구현으로 설계했으므로, Phase 1과 동시에 착수 가능하다 (자세한 근거·트레이드오프는 `SPEC.md` §2.3 "헤딩 인덱스 계약").
 
-- [ ] 2.1 `OutlineItem`을 평평한 리스트 → 중첩 트리(`children: [OutlineItem]`)로 변경, 재귀 워크(top-level 아닌 전체 서브트리) 기준 heading level nesting (`ref2.png`)
-- [ ] 2.2 Core 유닛 테스트로 nesting 로직 검증 (예: H1 > H2 > H3 혼합 문서, blockquote 내부 중첩 heading 포함)
-- [ ] 2.3 **(병합 게이트, Phase 1·2 모두 완료 후 실행)** 헤딩 인덱스 패리티 테스트 — `MarkdownOutline.extract`와 `MarkdownRenderer.render`의 heading id 시퀀스가 골든 fixture에서 일치하는지 확인 (SPEC.md §2.3). Phase 4 착수 전 필수.
+- [x] 2.1 `OutlineItem`을 평평한 리스트 → 중첩 트리(`children: [OutlineItem]`)로 변경, 재귀 워크(top-level 아닌 전체 서브트리) 기준 heading level nesting (`ref2.png`)
+- [x] 2.2 Core 유닛 테스트로 nesting 로직 검증 (예: H1 > H2 > H3 혼합 문서, blockquote 내부 중첩 heading 포함) — 7/7 통과
+- [x] 2.3 **(병합 게이트, Phase 1·2 모두 완료 후 실행)** 헤딩 인덱스 패리티 테스트 — `MarkdownOutline.extract`와 `MarkdownRenderer.render`의 heading id 시퀀스가 골든 fixture에서 일치하는지 확인 (SPEC.md §2.3). `HeadingIndexParityTests`(6케이스) 통과, `b5cec27`로 닫힘 — 트랙 D/E 착수 가능. Core 전체 46/46 통과.
 
 ## Phase 3 — App: SwiftUI 렌더러로 교체
 
