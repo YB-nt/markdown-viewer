@@ -18,7 +18,12 @@ struct ContentView: View {
     /// iPhone.
     @StateObject private var recentDocuments = RecentDocumentsStore.shared
     @State private var sidebarTab: SidebarTab = .outline
+    /// Parsed once per document change instead of on every `body` evaluation —
+    /// re-parsing the whole file while scrolling would be wasteful.
+    @State private var blocks: [RenderBlock] = []
     @Environment(\.documentConfiguration) private var documentConfiguration
+
+    private var theme: MarkdownTheme { .dark }
 
     var body: some View {
         NavigationSplitView {
@@ -26,16 +31,18 @@ struct ContentView: View {
                 .navigationTitle(sidebarTab.rawValue)
         } detail: {
             ScrollView {
-                Text(renderedMarkdown)
-                    .textSelection(.enabled)
-                    .padding()
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                MarkdownDocumentView(blocks: blocks)
             }
+            .background(theme.background)
         }
         .onAppear {
+            blocks = MarkdownRenderer.render(document.text)
             if let url = documentConfiguration?.fileURL {
                 recentDocuments.record(url)
             }
+        }
+        .onChange(of: document.text) { _, newText in
+            blocks = MarkdownRenderer.render(newText)
         }
     }
 
@@ -62,13 +69,20 @@ struct ContentView: View {
                 outlineList
             }
         }
+        // SPEC §3.2: the app is dark whatever the system colorScheme is, so the
+        // chrome takes its color from the palette too, not from the platform.
+        .background(theme.sidebarBackground)
+        .foregroundStyle(theme.foreground)
     }
 
     private var outlineList: some View {
+        // Flat list of the top-level headings for now — the collapsible nested
+        // tree is Track E (SPEC §4.1).
         List(MarkdownOutline.extract(from: document.text)) { item in
             Text(item.title)
                 .padding(.leading, CGFloat(item.level - 1) * 12)
         }
+        .scrollContentBackground(.hidden)
     }
 
     @ViewBuilder
@@ -93,13 +107,8 @@ struct ContentView: View {
                         .truncationMode(.head)
                 }
             }
+            .scrollContentBackground(.hidden)
         }
     }
 
-    // MARK: - Detail
-
-    private var renderedMarkdown: AttributedString {
-        let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .full)
-        return (try? AttributedString(markdown: document.text, options: options)) ?? AttributedString(document.text)
-    }
 }
