@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A **lightweight, Swift-native markdown viewer** that runs across the whole Apple device ecosystem from a single codebase: iPhone, iPad, and Mac. "가벼운" (lightweight) drives every architecture choice here: minimal dependencies, native SwiftUI rendering only — no Electron/`WKWebView`.
 
-The repo has a scaffolded harness (`MarkdownViewerCore` package + generated Xcode project) but no real markdown *renderer* yet — see "What's not built yet" below.
+The renderer, nested outline, and outline UX (PLAN.md Phases 1-6) are now implemented and QA-verified on macOS — see "What's not built yet" below for the remaining gaps (mainly iOS verification and the Files-tab file browser).
 
 **Environment**: full Xcode.app (26.6) is installed and selected (`xcode-select -p` → `/Applications/Xcode.app/Contents/Developer`), license accepted, first-launch components installed. `swift build`/`swift test` (Core) and `xcodebuild` (App, macOS destination) all work as of 2026-08-20. **iOS Simulator builds still fail** — the iOS 26.5 platform runtime isn't downloaded (`Xcode > Settings > Components`); that's a multi-GB download, so don't trigger it without asking first. Always check `xcodebuild -version` before assuming the toolchain state hasn't regressed.
 
@@ -71,9 +71,18 @@ The `markdown-viewer-harness` orchestrator (`.claude/skills/markdown-viewer-harn
 
 **Committing is pre-authorized in this repo**: create local commits for completed units of work (a branch merge, a scaffolding step, a doc update) without asking first each time — this project owner explicitly authorized it (2026-08-20). Still write real commit messages and don't bundle unrelated changes. This authorization covers local commits only — **pushing to `origin` still requires asking first**, since it affects shared/remote state. Destructive operations (force-push, `reset --hard`, skipping hooks) are never auto-authorized by this note.
 
+### What's built (as of 2026-08-21)
+
+`PLAN.md`/`SPEC.md` Phases 1-6 are implemented and merged to `main`, QA-verified via `swift-boundary-qa` after every track (see `_workspace/*_qa_report*.md`):
+
+- **Core**: `MarkdownRenderer.render(_:) -> [RenderBlock]` (`RenderTree.swift`/`MarkdownRenderer.swift`) walks the swift-markdown AST into a SwiftUI-independent render tree — headings, paragraphs, blockquotes, lists (ordered/unordered/task), fenced code blocks, tables (with colspan/rowspan), and GFM inlines. `MarkdownOutline.extract(from:)` returns a nested `[OutlineItem]` tree. Both independently derive the same heading-index sequence for a given document — enforced by `HeadingIndexParityTests` (the §2.3 "parity gate").
+- **App**: `MarkdownDocumentView`/`RenderBlockView`/`MarkdownTableView`/`InlineTextBuilder` (in `MarkdownViewer/Views/`) render the tree natively, replacing the old `AttributedString(markdown:)` placeholder — themed via the fixed `MarkdownTheme.dark` palette. The sidebar has a collapsible outline tree (`OutlineTreeView.swift`, deliberately not `DisclosureGroup`-based — see its doc comment) that scrolls the detail pane to the clicked heading via `ScrollViewReader`, plus a Files tab showing recently-opened documents (`RecentDocumentsStore`).
+
 ### What's not built yet
 
-`ContentView` currently renders the detail pane with Foundation's built-in `AttributedString(markdown:)` as a placeholder — it works but doesn't support tables/footnotes/code blocks the way `ref3.png` shows. The planned next step is a custom SwiftUI renderer in `MarkdownViewerCore` that walks the `swift-markdown` AST (already used for the outline) and emits native views, replacing the `AttributedString` fallback. Do this before spending effort on styling/theming.
+- **iOS/iPadOS is unverified** — the iOS 26.5 Simulator runtime isn't installed (see Environment above), so nothing beyond `swift build`/macOS `xcodebuild` has actually run. No `#if os(...)` branches exist in the renderer/outline code, so risk is believed low, but this is unconfirmed.
+- **Files tab is a stub**: recent-documents list only, rows aren't openable, and there's no directory browser — explicitly out of scope for v1 (SPEC §5).
+- Minor, non-blocking items noted by QA across tracks: code-block `language` is parsed but not used for syntax highlighting (explicitly out of scope), a rowspan-ed table cell's column-alignment index can skew by one column (SwiftUI `Grid` has no rowspan primitive), and the outline re-parses the document on some view updates rather than sharing the cached `[RenderBlock]` state.
 
 ## Commands
 

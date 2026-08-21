@@ -33,8 +33,8 @@
 
 ## Phase 4 — App: 아웃라인 UX 개선
 
-- [ ] 4.1 사이드바 아웃라인을 `DisclosureGroup` 기반 접이식 트리로 변경 (`ref2.png`)
-- [ ] 4.2 항목 클릭/cmd+클릭 시 본문 해당 섹션으로 스크롤 이동 (`ScrollViewReader` + heading별 anchor id)
+- [x] 4.1 사이드바 아웃라인을 접이식 트리로 변경 (`ref2.png`), `OutlineItem.children` 재귀 소비 (`OutlineTreeView.swift`, 커밋 `9cb7503`). **SPEC §4.1의 `DisclosureGroup` 스케치와 다르게 구현**: `DisclosureGroup`의 label이 탭을 흡수해 부모 헤딩 클릭 시 4.2(스크롤 이동) 대신 접기만 동작하는 문제를 macOS 앱에서 3가지 변형으로 실측 확인 후, `List(selection:)` + 평탄화된 행 + 별도 chevron 버튼 방식으로 대체 — QA가 런타임에서 접기/펼치기·선택 독립성 확인함(`_workspace/11_qa_report_trackE.md`)
+- [x] 4.2 항목 클릭 시 본문 해당 섹션으로 스크롤 이동 (`ScrollViewReader` + heading id anchor, §2.3 패리티 게이트로 `OutlineItem.id == RenderBlock.heading(id:)` 보장돼 별도 매핑 없이 그대로 사용). **cmd+클릭(새 창 분리)은 SPEC §4.2가 명시적으로 범위 밖으로 보류 — 구현 안 함**(QA가 관련 코드 부재 확인). blockquote 내부 중첩 헤딩까지 스크롤 이동 런타임 검증됨.
 
 ## Phase 5 — App: 사이드바 Files/Outline 탭
 
@@ -43,10 +43,10 @@
 
 ## Phase 6 — 검증
 
-- [ ] 6.1 각 Phase 종료 시 `swift build --package-path MarkdownViewerCore`
-- [ ] 6.2 `xcodegen generate` 후 `xcodebuild -scheme MarkdownViewer_macOS build` (Xcode.app 설치·라이선스 동의 완료, CLAUDE.md Commands 참고)
-- [ ] 6.3 `swift-boundary-qa` 서브에이전트로 Core↔App 경계면 정합성 점검
-- [ ] 6.4 `ref1.png`/`ref2.png`/`ref3.png`와 실제 렌더링 결과 육안 비교
+- [x] 6.1 각 Phase 종료 시 `swift build --package-path MarkdownViewerCore` — 매 트랙 병합 후 확인, 최종 46/46 테스트 통과
+- [x] 6.2 `xcodegen generate` 후 `xcodebuild -scheme MarkdownViewer_macOS build` (Xcode.app 설치·라이선스 동의 완료, CLAUDE.md Commands 참고) — 매 트랙 병합 후 확인, 최종 BUILD SUCCEEDED
+- [x] 6.3 `swift-boundary-qa` 서브에이전트로 Core↔App 경계면 정합성 점검 — 트랙 A/B/D/E 각각 통과, 종합 마무리 점검도 통과(`_workspace/11_qa_report_trackE.md`)
+- [x] 6.4 `ref1.png`/`ref2.png`/`ref3.png`와 실제 렌더링 결과 육안 비교 — macOS 앱 실행 후 스크린샷으로 확인(트랙 D `_workspace/07_app_summary_trackD.md`, 트랙 E `_workspace/10_app_summary_trackE.md` 및 QA 접근성 API 구동 검증). **iOS(iPhone/iPad)는 시뮬레이터 런타임 미설치로 미검증** — macOS 한정 확인.
 
 ## 진행 방식 — 병렬 실행 트랙
 
