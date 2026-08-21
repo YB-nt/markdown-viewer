@@ -21,6 +21,16 @@ struct ContentView: View {
     /// Parsed once per document change instead of on every `body` evaluation —
     /// re-parsing the whole file while scrolling would be wasteful.
     @State private var blocks: [RenderBlock] = []
+    /// Extracted alongside `blocks`, for the same reason: the sidebar rebuilds on
+    /// every selection change and every fold, and re-parsing the document each
+    /// time would make those interactions pay for a full parse.
+    @State private var outline: [OutlineItem] = []
+    /// The heading the user picked in the outline — a heading index, which is
+    /// also the `.id()` its rendered block carries (SPEC §2.3 parity gate).
+    @State private var selectedHeading: Int?
+    /// Folded outline rows; see `OutlineTreeView.collapsed` for why it stores
+    /// the closed items rather than the open ones.
+    @State private var collapsedHeadings: Set<Int> = []
     @Environment(\.documentConfiguration) private var documentConfiguration
 
     private var theme: MarkdownTheme { .dark }
@@ -29,21 +39,48 @@ struct ContentView: View {
         NavigationSplitView {
             sidebar
                 .navigationTitle(sidebarTab.rawValue)
+                // The default sidebar column is ~150pt wide, which the outline
+                // tree's per-level indentation eats through fast — deep rows
+                // truncated to "Chapte…". Still user-resizable, just not
+                // unusable on first open.
+                .navigationSplitViewColumnWidth(min: 180, ideal: 240)
         } detail: {
-            ScrollView {
-                MarkdownDocumentView(blocks: blocks)
+            // SPEC §4.2: the outline scrolls the document. `MarkdownDocumentView`
+            // already tags every block with `.id(block.id)`, and a heading's id is
+            // the same heading index `OutlineItem` uses, so the selection value
+            // goes straight into `scrollTo` with no mapping in between.
+            ScrollViewReader { proxy in
+                ScrollView {
+                    MarkdownDocumentView(blocks: blocks)
+                }
+                .background(theme.background)
+                .onChange(of: selectedHeading) { _, heading in
+                    guard let heading else { return }
+                    withAnimation {
+                        proxy.scrollTo(heading, anchor: .top)
+                    }
+                }
             }
-            .background(theme.background)
         }
         .onAppear {
-            blocks = MarkdownRenderer.render(document.text)
+            reload(document.text)
             if let url = documentConfiguration?.fileURL {
                 recentDocuments.record(url)
             }
         }
         .onChange(of: document.text) { _, newText in
-            blocks = MarkdownRenderer.render(newText)
+            reload(newText)
         }
+    }
+
+    /// Re-derives everything that depends on the document text. Selection and
+    /// fold state are dropped rather than carried over: both are keyed by heading
+    /// index, and an edit can renumber the headings under them.
+    private func reload(_ text: String) {
+        blocks = MarkdownRenderer.render(text)
+        outline = MarkdownOutline.extract(from: text)
+        selectedHeading = nil
+        collapsedHeadings = []
     }
 
     // MARK: - Sidebar
@@ -75,14 +112,27 @@ struct ContentView: View {
         .foregroundStyle(theme.foreground)
     }
 
+    @ViewBuilder
     private var outlineList: some View {
-        // Flat list of the top-level headings for now — the collapsible nested
-        // tree is Track E (SPEC §4.1).
-        List(MarkdownOutline.extract(from: document.text)) { item in
-            Text(item.title)
-                .padding(.leading, CGFloat(item.level - 1) * 12)
+        if outline.isEmpty {
+            VStack {
+                Spacer()
+                Text("No headings")
+                    .foregroundStyle(.secondary)
+                Spacer()
+            }
+            .frame(maxWidth: .infinity)
+        } else {
+            // Selection is the `List`'s, not each row's own tap handler: that is
+            // what keeps native row highlighting and arrow-key navigation, and
+            // on compact iPhone width it is also what lets `NavigationSplitView`
+            // push the detail column. Folding is separate — see `OutlineRow`.
+            List(selection: $selectedHeading) {
+                OutlineTreeView(items: outline, collapsed: $collapsedHeadings)
+            }
+            .listStyle(.sidebar)
+            .scrollContentBackground(.hidden)
         }
-        .scrollContentBackground(.hidden)
     }
 
     @ViewBuilder
