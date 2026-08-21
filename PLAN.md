@@ -26,10 +26,10 @@
 
 ## Phase 3 — App: SwiftUI 렌더러로 교체
 
-- [ ] 3.1 Phase 1의 렌더 트리를 소비하는 SwiftUI 뷰 작성, `ContentView`의 `AttributedString` fallback 대체
-- [ ] 3.2 코드 블록 뷰 (모노스페이스, 배경 스타일 — 문법 강조는 범위 밖)
-- [ ] 3.3 테이블 / 각주 렌더링 뷰
-- [x] 3.4 다크 테마 스타일링: `ref1.png` + `ref_color_pallet.png` 기준 슬레이트 계열 단색 팔레트 1세트만 하드코딩 (라이트 테마/테마 전환 UI 없음 — 링크는 별도 강조색 없이 본문색+밑줄, blockquote는 옅은 회색 좌측 보더). 팔레트 값은 `SPEC.md` §3.2 참고. (`MarkdownTheme.dark` 타입만 정의 — 소비는 트랙 D)
+- [x] 3.1 Phase 1의 렌더 트리를 소비하는 SwiftUI 뷰 작성, `ContentView`의 `AttributedString` fallback 대체 (`RenderBlockView`/`MarkdownDocumentView`/`InlineTextBuilder`, 커밋 `87977c7`/`9de34b1`, QA 통과 — `_workspace/08_qa_report_trackD.md`)
+- [x] 3.2 코드 블록 뷰 (모노스페이스, 배경 스타일 — 문법 강조는 범위 밖). QA 관찰: `language`는 파싱되나 현재 미사용(비차단)
+- [x] 3.3 테이블 / 각주 렌더링 뷰 (`MarkdownTableView`). `colspan`/`rowspan == 0` 셀 스킵 확인됨. 각주는 Track A 설계대로 plain text로 통과. QA 관찰: rowspan 플레이스홀더 스킵 시 컬럼 정렬 인덱스가 밀릴 수 있음(비차단, GFM `^` 문법으로 실제 발생 가능 — Track A 핸드오프 서술의 "발생 불가" 주장은 QA가 반례로 정정함)
+- [x] 3.4 다크 테마 스타일링: `ref1.png` + `ref_color_pallet.png` 기준 슬레이트 계열 단색 팔레트 1세트만 하드코딩 (라이트 테마/테마 전환 UI 없음 — 링크는 별도 강조색 없이 본문색+밑줄, blockquote는 옅은 회색 좌측 보더). 팔레트 값은 `SPEC.md` §3.2 참고. (`MarkdownTheme.dark` 정의 + 트랙 D에서 8개 토큰 전부 소비 확인됨 — QA)
 
 ## Phase 4 — App: 아웃라인 UX 개선
 
