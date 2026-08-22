@@ -82,7 +82,7 @@ The `markdown-viewer-harness` orchestrator (`.claude/skills/markdown-viewer-harn
 
 - **iOS/iPadOS is unverified** — the iOS 26.5 Simulator runtime isn't installed (see Environment above), so nothing beyond `swift build`/macOS `xcodebuild` has actually run. No `#if os(...)` branches exist in the renderer/outline code, so risk is believed low, but this is unconfirmed.
 - **Files tab is a stub**: recent-documents list only, rows aren't openable, and there's no directory browser — explicitly out of scope for v1 (SPEC §5).
-- Minor, non-blocking items noted by QA across tracks: code-block `language` is parsed but not used for syntax highlighting (explicitly out of scope), a rowspan-ed table cell's column-alignment index can skew by one column (SwiftUI `Grid` has no rowspan primitive), and the outline re-parses the document on some view updates rather than sharing the cached `[RenderBlock]` state.
+- Minor, non-blocking item remaining: code-block `language` is parsed but not used for syntax highlighting (explicitly out of scope). Two previously-noted QA items are resolved/reconfirmed as of 2026-08-23 (`_workspace/12_input.md`): the rowspan-placeholder column shift in `MarkdownTableView` is fixed (rowspan==0 placeholders now hold an empty Grid slot instead of being dropped); the outline "re-parses on every view update" claim was stale — `ContentView` already caches `blocks`/`outline` in `@State`, and `MarkdownOutline` re-parsing independently from `[RenderBlock]` is an intentional §2.3 parity-gate design choice, not a bug.
 
 ## Commands
 
