@@ -46,7 +46,7 @@
 - [x] 6.1 각 Phase 종료 시 `swift build --package-path MarkdownViewerCore` — 매 트랙 병합 후 확인, 최종 46/46 테스트 통과
 - [x] 6.2 `xcodegen generate` 후 `xcodebuild -scheme MarkdownViewer_macOS build` (Xcode.app 설치·라이선스 동의 완료, CLAUDE.md Commands 참고) — 매 트랙 병합 후 확인, 최종 BUILD SUCCEEDED
 - [x] 6.3 `swift-boundary-qa` 서브에이전트로 Core↔App 경계면 정합성 점검 — 트랙 A/B/D/E 각각 통과, 종합 마무리 점검도 통과(`_workspace/11_qa_report_trackE.md`)
-- [x] 6.4 `ref1.png`/`ref2.png`/`ref3.png`와 실제 렌더링 결과 육안 비교 — macOS 앱 실행 후 스크린샷으로 확인(트랙 D `_workspace/07_app_summary_trackD.md`, 트랙 E `_workspace/10_app_summary_trackE.md` 및 QA 접근성 API 구동 검증). **iOS(iPhone/iPad)는 시뮬레이터 런타임 미설치로 미검증** — macOS 한정 확인.
+- [x] 6.4 `ref1.png`/`ref2.png`/`ref3.png`와 실제 렌더링 결과 육안 비교 — macOS(트랙 D/E) + iPadOS + iPhone(compact 폭) 전부 시뮬레이터 실기 검증 완료(2026-08-23~24, `_workspace/19_qa_report_ios.md`, `_workspace/22_qa_report_ios.md`). iPhone은 최초 실기 검증에서 블로킹 결함 2건(레터박스, 아웃라인 사이드바 비반응)이 나와 `4f8eca9`로 수정 후 재검증 통과. 잔여 비블로킹 이슈 3건은 `CLAUDE.md` "What's not built yet" 참고.
 
 ## 진행 방식 — 병렬 실행 트랙
 
