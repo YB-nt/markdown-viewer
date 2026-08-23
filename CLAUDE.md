@@ -8,7 +8,7 @@ A **lightweight, Swift-native markdown viewer** that runs across the whole Apple
 
 The renderer, nested outline, and outline UX (PLAN.md Phases 1-6) are now implemented and QA-verified on macOS — see "What's not built yet" below for the remaining gaps (mainly iOS verification and the Files-tab file browser).
 
-**Environment**: full Xcode.app (26.6) is installed and selected (`xcode-select -p` → `/Applications/Xcode.app/Contents/Developer`), license accepted, first-launch components installed. `swift build`/`swift test` (Core) and `xcodebuild` (App, macOS destination) all work as of 2026-08-20. **iOS Simulator builds still fail** — the iOS 26.5 platform runtime isn't downloaded (`Xcode > Settings > Components`); that's a multi-GB download, so don't trigger it without asking first. Always check `xcodebuild -version` before assuming the toolchain state hasn't regressed.
+**Environment**: full Xcode.app (26.6) is installed and selected (`xcode-select -p` → `/Applications/Xcode.app/Contents/Developer`), license accepted, first-launch components installed. `swift build`/`swift test` (Core) and `xcodebuild` (App, macOS destination) all work as of 2026-08-20. **iOS 26.5 Simulator runtime is installed as of 2026-08-23** (`xcodebuild -downloadPlatform iOS`, 8.52GB) — both `MarkdownViewer_iOS` scheme builds (iPhone and iPad destinations) succeed. This machine's current default device set is the iPhone 17 / iPad Pro (M5) generation, not iPhone 16 / iPad Pro (M4) — see the Commands section below for working destination names; re-check `xcrun simctl list devices available` if this drifts again. Always check `xcodebuild -version` before assuming the toolchain state hasn't regressed.
 
 ## UX reference (`ref/img/`)
 
@@ -80,7 +80,7 @@ The `markdown-viewer-harness` orchestrator (`.claude/skills/markdown-viewer-harn
 
 ### What's not built yet
 
-- **iOS/iPadOS is unverified** — the iOS 26.5 Simulator runtime isn't installed (see Environment above), so nothing beyond `swift build`/macOS `xcodebuild` has actually run. No `#if os(...)` branches exist in the renderer/outline code, so risk is believed low, but this is unconfirmed.
+- **iPhone (compact-width) is broken — 3 unresolved defects as of 2026-08-23**: real-simulator verification (`_workspace/19_qa_report_ios.md`) found the outline sidebar's rows and fold chevrons are completely unresponsive on iPhone (`NavigationSplitView`'s compact-collapse changes `List(selection:)`'s tap semantics — nothing in `RenderBlockView`/`MarkdownOutline` is at fault), the app runs letterboxed at legacy iPhone aspect ratio (`project.yml` never set `INFOPLIST_KEY_UILaunchScreen_Generation`), and the sidebar list rows render on a white background unreadable against `theme.foreground` text. A 4th defect (duplicate nav bars) reproduces on both platforms but is non-blocking. **iPadOS (regular width) passed** — ref1/ref2/ref3 UX confirmed pixel-accurate against the dark palette, nested-outline fold/scroll, and table rendering, with no source changes needed on that leg. Do not mark PLAN.md 6.4 done until the iPhone-only defects are fixed and re-verified.
 - **Files tab is a stub**: recent-documents list only, rows aren't openable, and there's no directory browser — explicitly out of scope for v1 (SPEC §5).
 - Minor, non-blocking item remaining: code-block `language` is parsed but not used for syntax highlighting (explicitly out of scope). Two previously-noted QA items are resolved/reconfirmed as of 2026-08-23 (`_workspace/12_input.md`): the rowspan-placeholder column shift in `MarkdownTableView` is fixed (rowspan==0 placeholders now hold an empty Grid slot instead of being dropped); the outline "re-parses on every view update" claim was stale — `ContentView` already caches `blocks`/`outline` in `@State`, and `MarkdownOutline` re-parsing independently from `[RenderBlock]` is an intentional §2.3 parity-gate design choice, not a bug.
 
@@ -98,8 +98,8 @@ xcodegen generate
 # `platform: [iOS, macOS]`: MarkdownViewer_macOS / MarkdownViewer_iOS (NOT plain "MarkdownViewer")
 xcodebuild -scheme MarkdownViewer_macOS -destination 'platform=macOS' build
 xcodebuild -scheme MarkdownViewer_macOS -destination 'platform=macOS' test
-xcodebuild -scheme MarkdownViewer_iOS -destination 'platform=iOS Simulator,name=iPhone 16' build      # needs iOS Simulator runtime installed — see Environment above
-xcodebuild -scheme MarkdownViewer_iOS -destination 'platform=iOS Simulator,name=iPad Pro 13-inch (M4)' build
+xcodebuild -scheme MarkdownViewer_iOS -destination 'platform=iOS Simulator,name=iPhone 17' build
+xcodebuild -scheme MarkdownViewer_iOS -destination 'platform=iOS Simulator,name=iPad Pro 13-inch (M5)' build
 ```
 
 Adopt SwiftLint/SwiftFormat if/when the project owner wants enforced style — not set up yet.
