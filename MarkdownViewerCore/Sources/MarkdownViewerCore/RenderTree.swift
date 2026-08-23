@@ -98,8 +98,10 @@ public struct RenderTableCell: Equatable, Hashable, Sendable {
     /// Columns this cell spans. `1` is a normal cell; `0` means the cell is
     /// covered by a preceding cell in the same row and should not be rendered.
     public let colspan: UInt
-    /// Rows this cell spans. `1` is a normal cell; `0` means the cell is
-    /// covered by a cell in a row above and should not be rendered.
+    /// Rows this cell spans. `1` is a normal cell; `0` means the cell is covered
+    /// by a cell in a row above. Its content is not drawn (the covering cell owns
+    /// it), but its column position must still be reserved — renderers that assign
+    /// columns by position will shift every following cell if they drop it.
     public let rowspan: UInt
 
     public init(inlines: [RenderInline], colspan: UInt = 1, rowspan: UInt = 1) {

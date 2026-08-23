@@ -147,11 +147,12 @@ final class RenderTreeTests: XCTestCase {
             return XCTFail("expected a table")
         }
         // A spanning cell reports colspan/rowspan > 1; the cells it covers report 0.
-        let spans = rows.map { row in row.map { ($0.colspan, $0.rowspan) } }
-        XCTAssertTrue(
-            spans.flatMap { $0 }.contains { $0.0 > 1 || $0.1 > 1 },
-            "expected at least one spanning cell, got \(spans)"
-        )
+        // Pinned exactly (not an `||` "at least one spanner" check) so a regression in
+        // either axis fails on its own — `^` rowspan support breaking must not be masked
+        // by colspan still working. Row 0 col 0 is the `wide` cell spanning 2 columns and
+        // 2 rows; row 0 col 1 is colspan-covered; row 1 col 0 is rowspan-covered.
+        XCTAssertEqual(rows.map { row in row.map(\.colspan) }, [[2, 0, 1], [1, 1, 1]])
+        XCTAssertEqual(rows.map { row in row.map(\.rowspan) }, [[2, 1, 1], [0, 1, 1]])
     }
 
     func testThematicBreak() {
