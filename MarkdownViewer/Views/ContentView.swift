@@ -229,15 +229,22 @@ struct ContentView: View {
 
     private func commitRename() {
         guard let target = renameTarget else { return }
+        // Read out of the state before the alert's dismissal can touch it.
+        let newName = renameText
         renameTarget = nil
-        do {
-            try recentDocuments.rename(target, to: renameText)
-        } catch {
-            // Deferred by one turn on purpose: raising the second alert in the
-            // same update that dismisses the first one makes SwiftUI drop it,
-            // and the rename would then fail silently.
-            let message = error.localizedDescription
-            Task { @MainActor in renameFailure = message }
+        // `rename` is async because the coordinated move it performs has to run
+        // off the main actor — doing it inline froze the app whenever the file
+        // being renamed was the one `DocumentGroup` had open (26_qa_report.md
+        // FAIL-1). The `Task` also keeps the failure alert one turn away from the
+        // update that dismisses the rename alert: raising the second alert inside
+        // that same update makes SwiftUI drop it, and the rename would then fail
+        // silently.
+        Task { @MainActor in
+            do {
+                try await recentDocuments.rename(target, to: newName)
+            } catch {
+                renameFailure = error.localizedDescription
+            }
         }
     }
 
@@ -410,14 +417,24 @@ private struct CompactDetailChrome: ViewModifier {
     }
 }
 
-/// Drops `DocumentGroup`'s document title menu on iOS — the tappable file-name
-/// pill whose menu carries the system "Rename".
+/// Empties `DocumentGroup`'s document title menu on iOS — the menu behind the
+/// tappable file-name pill, which is where the system's own "Rename" lives.
 ///
-/// `toolbar(removing:)` arrived in iOS 18, and the deployment target is iOS 17,
-/// so on 17 the system rename stays visible; there is no earlier public API that
-/// removes it (the title bar belongs to `UIDocumentBrowserViewController`, not to
-/// any view here). The Files-tab rename works on 17 regardless — an iOS 17 device
-/// just has a second, system-shaped way in as well.
+/// `.toolbar(removing: .title)` alone does nothing here, on any iOS version: the
+/// title bar belongs to `DocumentGroup`'s browser, not to a toolbar this view
+/// owns, so the modifier never reaches it (measured on iOS 26.5 — the earlier
+/// claim that this was an iOS 17 deployment-target limitation was wrong,
+/// `_workspace/26_qa_report.md` FAIL-2). What *does* reach it is
+/// `.toolbarTitleMenu`, which replaces the menu's contents: giving it an
+/// `EmptyView` removes the system "Rename" item. That modifier is iOS 16+, so it
+/// applies across the whole iOS 17 deployment range and needs no availability
+/// guard; only the `toolbar(removing:)` half does, and it is kept because
+/// removing the title outright is still the better outcome where it is available.
+///
+/// Known limit: the file-name pill and its chevron stay on screen, now opening an
+/// empty menu. Removing the control itself needs UIKit-level access to
+/// `UINavigationItem` (`renameDelegate` / `documentProperties`), which this app
+/// has no hook into — out of scope.
 ///
 /// macOS is deliberately untouched: there the equivalent is the window title, and
 /// removing it would strip the document's name from the title bar rather than
@@ -427,9 +444,11 @@ private struct DocumentTitleMenuSuppression: ViewModifier {
     func body(content: Content) -> some View {
         #if os(iOS)
         if #available(iOS 18.0, *) {
-            content.toolbar(removing: .title)
-        } else {
             content
+                .toolbar(removing: .title)
+                .toolbarTitleMenu { EmptyView() }
+        } else {
+            content.toolbarTitleMenu { EmptyView() }
         }
         #else
         content

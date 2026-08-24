@@ -92,9 +92,14 @@ final class RecentDocumentsStore: ObservableObject {
     /// implementation here is what makes the Files tab behave the same on all
     /// three platforms.
     ///
+    /// The move itself is awaited rather than performed inline: it runs off the
+    /// main actor (see `move`). Everything before and after it — validation and
+    /// the list update — stays on the main actor, so `documents` is still only
+    /// ever mutated there.
+    ///
     /// - Returns: the file's new URL.
     @discardableResult
-    func rename(_ document: RecentDocument, to proposedName: String) throws -> URL {
+    func rename(_ document: RecentDocument, to proposedName: String) async throws -> URL {
         let source = document.url
         let finalName = try Self.sanitize(proposedName, keepingExtensionOf: source)
         guard finalName != source.lastPathComponent else { return source }
@@ -114,7 +119,7 @@ final class RecentDocumentsStore: ObservableObject {
             throw RenameError.destinationExists(finalName)
         }
 
-        try Self.move(source, to: destination)
+        try await Self.move(source, to: destination)
 
         // Any stale entry that already pointed at the destination path would now
         // be a duplicate of the row being renamed.
@@ -157,33 +162,57 @@ final class RecentDocumentsStore: ObservableObject {
     /// directly: renaming the document that is currently open would otherwise
     /// happen behind the back of the `UIDocument`/`NSDocument` `DocumentGroup`
     /// holds. The coordinated move notifies that presenter so it follows the file
-    /// to its new name instead of pointing at a path that no longer exists.
-    private static func move(_ source: URL, to destination: URL) throws {
-        let coordinator = NSFileCoordinator()
-        var coordinationError: NSError?
-        // A box, not a captured `var`: the accessor block is not annotated
-        // non-escaping, so Swift 6 concurrency checking rejects writing to a
-        // local from inside it.
-        let outcome = MoveOutcome()
+    /// to its new name instead of pointing at a path that no longer exists —
+    /// measured on macOS, where the window title follows the rename.
+    ///
+    /// `nonisolated` and hopped onto a background queue on purpose, and this is
+    /// the whole reason the method is `async`. `coordinate(writingItemAt:…)`
+    /// blocks until every registered file presenter has relinquished the item,
+    /// and `UIDocument` — the presenter `DocumentGroup` registers on iOS — does
+    /// that relinquishing *on the main queue*. Called synchronously from the main
+    /// actor, the two wait on each other and the app freezes permanently with no
+    /// timeout (`_workspace/26_qa_report.md` FAIL-1, reproduced 100% on iPhone and
+    /// iPad; macOS survived only because `NSDocument`'s presenter does not need
+    /// the main queue). Running the coordination on a background queue leaves the
+    /// main queue free to service the presenter, so the claim is granted and the
+    /// move completes.
+    ///
+    /// Dropping the coordinator and calling `FileManager.moveItem` directly would
+    /// also avoid the deadlock, but it gives up the presenter notification that
+    /// makes the open document follow its file — so the fix is where the call
+    /// runs, not whether it coordinates.
+    private nonisolated static func move(_ source: URL, to destination: URL) async throws {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            DispatchQueue.global(qos: .userInitiated).async {
+                let coordinator = NSFileCoordinator()
+                var coordinationError: NSError?
+                // A box, not a captured `var`: the accessor block is not annotated
+                // non-escaping, so Swift 6 concurrency checking rejects writing to a
+                // local from inside it.
+                let outcome = MoveOutcome()
 
-        coordinator.coordinate(
-            writingItemAt: source,
-            options: .forMoving,
-            writingItemAt: destination,
-            options: .forReplacing,
-            error: &coordinationError
-        ) { sourceURL, destinationURL in
-            coordinator.item(at: sourceURL, willMoveTo: destinationURL)
-            do {
-                try FileManager.default.moveItem(at: sourceURL, to: destinationURL)
-                coordinator.item(at: sourceURL, didMoveTo: destinationURL)
-            } catch {
-                outcome.error = error
+                coordinator.coordinate(
+                    writingItemAt: source,
+                    options: .forMoving,
+                    writingItemAt: destination,
+                    options: .forReplacing,
+                    error: &coordinationError
+                ) { sourceURL, destinationURL in
+                    coordinator.item(at: sourceURL, willMoveTo: destinationURL)
+                    do {
+                        try FileManager.default.moveItem(at: sourceURL, to: destinationURL)
+                        coordinator.item(at: sourceURL, didMoveTo: destinationURL)
+                    } catch {
+                        outcome.error = error
+                    }
+                }
+
+                if let error = outcome.error ?? coordinationError {
+                    continuation.resume(throwing: RenameError.moveFailed(error.localizedDescription))
+                } else {
+                    continuation.resume()
+                }
             }
-        }
-
-        if let error = outcome.error ?? coordinationError {
-            throw RenameError.moveFailed(error.localizedDescription)
         }
     }
 
