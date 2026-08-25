@@ -28,3 +28,17 @@ targets:
         # not synthesize one — this key is what puts `UILaunchScreen` in the
         # generated Info.plist. Ignored by the macOS build.
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        # SPEC §3.2: the viewer is dark regardless of the system colorScheme.
+        # `.preferredColorScheme(.dark)` in `MarkdownViewerApp` covers the app's
+        # own views, but not the status bar: that style is resolved from the
+        # window's root view controller, which under `DocumentGroup` is
+        # `UIDocumentBrowserViewController` — above the SwiftUI hosting
+        # controller the preference reaches. So the clock and Wi-Fi/battery
+        # glyphs kept drawing black over the dark palette, 1.70:1, under WCAG's
+        # 3:1 large-text floor (`_workspace/22_qa_report_ios.md` F-2). This key
+        # sets the style for the whole application — every window and every
+        # controller, including the document browser — before any view loads,
+        # which is both simpler and better-timed than reaching for
+        # `view.window?.overrideUserInterfaceStyle` from a representable.
+        # Ignored by the macOS build.
+        INFOPLIST_KEY_UIUserInterfaceStyle: Dark

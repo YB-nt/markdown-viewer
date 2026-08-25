@@ -66,6 +66,21 @@ struct ContentView: View {
         #endif
     }
 
+    /// True where `NavigationSplitView` keeps real columns *and* floats a back
+    /// button over the detail one: an iPad at regular width, and equally a large
+    /// iPhone in landscape, which reports the same size class and gets the same
+    /// two-column layout. Deliberately false on macOS even though macOS is also
+    /// regular width — there the sidebar toggle lives in the window's toolbar,
+    /// above the content rather than on top of it, so there is nothing to inset
+    /// around.
+    private var isRegularWidthSplit: Bool {
+        #if os(iOS)
+        horizontalSizeClass == .regular
+        #else
+        false
+        #endif
+    }
+
     var body: some View {
         NavigationSplitView(preferredCompactColumn: $compactColumn) {
             sidebar
@@ -90,6 +105,9 @@ struct ContentView: View {
                     MarkdownDocumentView(blocks: blocks)
                 }
                 .background(theme.background)
+                // Keeps the document out from under the floating back button —
+                // see `RegularDetailTopInset` and the note below.
+                .modifier(RegularDetailTopInset(isEnabled: isRegularWidthSplit))
                 .onChange(of: selectedHeading) { _, heading in
                     guard let heading else { return }
                     withAnimation {
@@ -107,14 +125,14 @@ struct ContentView: View {
                 }
             }
             // Nothing hides the detail column's floating back button at regular
-            // width, even though it overlaps the document (the iPad half of
-            // FAIL-4): `.navigationBarBackButtonHidden` does not reach it — it
-            // belongs to the split view, not to a stack this view owns — and
-            // hiding the whole bar with `.toolbar(.hidden, for: .navigationBar)`
-            // takes the "Show Sidebar" control down with it, stranding anyone
-            // who collapses the sidebar (both measured on an iPad Pro 13-inch
-            // simulator). Left as-is deliberately: it is cosmetic, and the
-            // alternatives are worse.
+            // width (the iPad half of FAIL-4): `.navigationBarBackButtonHidden`
+            // does not reach it — it belongs to the split view, not to a stack
+            // this view owns — and hiding the whole bar with
+            // `.toolbar(.hidden, for: .navigationBar)` takes the "Show Sidebar"
+            // control down with it, stranding anyone who collapses the sidebar
+            // (both measured on an iPad Pro 13-inch simulator). The button stays,
+            // and `RegularDetailTopInset` above moves the *document* out from
+            // under it instead — the harm was the overlap, not the control.
             //
             // Compact width is a different situation and *is* handled: there the
             // split view really has collapsed into a stack, so the back button is
@@ -414,6 +432,47 @@ private struct CompactDetailChrome: ViewModifier {
         #else
         content
         #endif
+    }
+}
+
+/// Reserves the strip of the detail column that the split view's floating back
+/// button occupies, so document text never starts underneath it.
+///
+/// At regular width `NavigationSplitView` draws a back chevron over the detail
+/// column whenever the sidebar is collapsed, and it is **fixed** — measured on an
+/// iPad Pro 13-inch, `frame=(270, 86, 44, 44)` at the top of the document and the
+/// same after scrolling (`_workspace/22_qa_report_ios.md` F-3). That is what put
+/// it on top of the "1.2 Lists" heading: the scroll view aligns its content, and
+/// `ScrollViewReader`'s `scrollTo(anchor: .top)` its target heading, with a safe
+/// area top that runs straight under the button.
+///
+/// Insetting the safe area by 44pt + a little breathing room moves that alignment
+/// line below the button's 130pt bottom edge, so both the first block and every
+/// heading jumped to from the outline land clear of it. Nothing is hidden or
+/// removed — the two modifiers that *would* remove the button were tried and
+/// rejected, see the note at the call site. The cost is 48pt of vertical space,
+/// on a form factor that has it.
+///
+/// The spacer is `Color.clear` rather than an opaque band on purpose: the detail
+/// column is full-bleed to the top of the window, so an opaque strip would cut a
+/// visible line across text that is still drawn above it in the status bar area.
+///
+/// Compact width is excluded because the split view has collapsed into a stack
+/// there, where the back button sits in a real navigation bar that already insets
+/// the content — adding 48pt more would just waste a scarce screen. macOS is
+/// excluded for the reason in `isRegularWidthSplit`.
+private struct RegularDetailTopInset: ViewModifier {
+    let isEnabled: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if isEnabled {
+            content.safeAreaInset(edge: .top, spacing: 0) {
+                Color.clear.frame(height: 48)
+            }
+        } else {
+            content
+        }
     }
 }
 

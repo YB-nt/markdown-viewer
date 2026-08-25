@@ -8,22 +8,26 @@ struct MarkdownViewerApp: App {
                 // SPEC §3.2: the viewer is dark regardless of the system
                 // colorScheme. Without this the *content* followed
                 // `MarkdownTheme.dark` but the system chrome did not — an iOS
-                // status bar clock and navigation-bar title still drawn in
-                // light appearance (black glyphs) over the dark palette, 2.22:1
-                // against the sidebar's `#404651`, under WCAG's 3:1 large-text
-                // floor (`_workspace/22_qa_report_ios.md` F-2).
+                // navigation-bar title still drawn in light appearance (black
+                // glyphs) over the dark palette, 2.22:1 against the sidebar's
+                // `#404651`, under WCAG's 3:1 large-text floor
+                // (`_workspace/22_qa_report_ios.md` F-2).
                 //
                 // It goes on the `DocumentGroup`'s content rather than inside
                 // `ContentView` so the preference reaches the navigation
                 // container `DocumentGroup` wraps around this view, not just
                 // `ContentView`'s own body. Left unconditional — macOS has only
                 // ever used the dark palette, so pinning its window appearance to
-                // dark matches what is already drawn instead of changing it.
+                // dark matches what is already drawn instead of changing it, and
+                // macOS is the platform where this modifier is the *only* lever:
+                // the `UIUserInterfaceStyle` key below is iOS-only.
+                //
+                // The one piece this cannot reach on iOS is the status bar, whose
+                // style comes from the document browser sitting above this view.
+                // That is handled outside SwiftUI, by
+                // `INFOPLIST_KEY_UIUserInterfaceStyle: Dark` in `project.yml`,
+                // which pins the style for every window in the application.
                 .preferredColorScheme(.dark)
-                // ...and this covers the one piece the modifier above cannot
-                // reach on iOS — the status bar, whose style comes from the
-                // document browser sitting above this view. See `DarkWindowChrome`.
-                .modifier(DarkWindowChrome())
         }
     }
 }
