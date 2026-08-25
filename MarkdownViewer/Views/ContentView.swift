@@ -19,15 +19,18 @@ struct ContentView: View {
     /// pushes back to the detail when a heading is picked. Regular width ignores
     /// this value entirely, so macOS/iPad keep their two-column behaviour.
     @State private var compactColumn: NavigationSplitViewColumn = .detail
-    /// Starts at `.automatic` and **must stay there** until something explicitly
-    /// changes it: that is the value under which `NavigationSplitView` does its
-    /// own adaptation — two columns on macOS and regular-width iPad, a collapsed
-    /// stack on compact iPhone. The binding exists only so that
+    /// Starts at `.all`, **not** `.automatic` — passing this binding to
+    /// `NavigationSplitView` at all turns off its own two-column auto-resolution,
+    /// even when the value is `.automatic`: measured as a regression on iPad
+    /// regular width, where a document opened with no sidebar at all instead of
+    /// the expected two columns (`_workspace/32_qa_report.md` FAIL-1, root-caused
+    /// against a parent-commit control build lacking this binding). `.all` is
+    /// what actually restores that default. The binding exists so that
     /// `RegularDetailChrome`'s replacement sidebar button has something to write
-    /// to (see `toggleSidebar`), and nothing on macOS or at compact width ever
-    /// writes to it. SwiftUI itself writes back to it when the user works the
-    /// sidebar's own toggle, which is what keeps `toggleSidebar` in sync.
-    @State private var columnVisibility: NavigationSplitViewVisibility = .automatic
+    /// to (see `toggleSidebar`); nothing on macOS or at compact width ever writes
+    /// to it, but SwiftUI itself writes back when the user works the sidebar
+    /// column's own toggle, which is what keeps `toggleSidebar` in sync.
+    @State private var columnVisibility: NavigationSplitViewVisibility = .all
     @StateObject private var recentDocuments = RecentDocumentsStore.shared
     @State private var sidebarTab: SidebarTab = .outline
     /// Parsed once per document change instead of on every `body` evaluation —
@@ -118,7 +121,11 @@ struct ContentView: View {
                 // sidebar button, on an opaque band that scrolled document text
                 // cannot show through — see `RegularDetailChrome`.
                 .modifier(
-                    RegularDetailChrome(isEnabled: isRegularWidthSplit, theme: theme) {
+                    RegularDetailChrome(
+                        isEnabled: isRegularWidthSplit,
+                        isSidebarHidden: columnVisibility == .detailOnly,
+                        theme: theme
+                    ) {
                         toggleSidebar()
                     }
                 )
@@ -171,10 +178,9 @@ struct ContentView: View {
     /// regular width — the one place where the split view's built-in controls
     /// have been hidden and something has to take their place.
     ///
-    /// `.automatic` counts as "showing" because that is what it resolves to in
-    /// the two-column layout this button exists in, so the first tap hides. After
-    /// that the value is always one of the two explicit cases, including when
-    /// SwiftUI writes it back from the sidebar's own toggle.
+    /// The starting value is `.all` (see the property above), so the first tap
+    /// hides; from there it alternates between the two explicit cases, including
+    /// when SwiftUI writes the value back from the sidebar column's own toggle.
     private func toggleSidebar() {
         withAnimation {
             columnVisibility = columnVisibility == .detailOnly ? .all : .detailOnly
@@ -507,6 +513,15 @@ private struct CompactDetailChrome: ViewModifier {
 /// over the content. macOS is excluded for the reason in `isRegularWidthSplit`.
 private struct RegularDetailChrome: ViewModifier {
     let isEnabled: Bool
+    /// Whether the sidebar column is currently collapsed. When it isn't, the
+    /// sidebar column already carries its own system toggle in its own toolbar
+    /// (`"Hide Sidebar"`) — drawing this band's button too puts two identical
+    /// `sidebar.left` glyphs 8pt apart doing the same thing
+    /// (`_workspace/32_qa_report.md` FAIL-2). The band itself still needs to
+    /// render either way: it is the opaque backdrop that stops scrolled document
+    /// text from showing through, which has nothing to do with which button is
+    /// on it.
+    let isSidebarHidden: Bool
     let theme: MarkdownTheme
     let toggleSidebar: () -> Void
 
@@ -532,17 +547,19 @@ private struct RegularDetailChrome: ViewModifier {
     #if os(iOS)
     private var band: some View {
         HStack(spacing: 0) {
-            Button(action: toggleSidebar) {
-                Image(systemName: "sidebar.left")
-                    .font(.title3)
-                    .frame(width: 44, height: 44)
-                    // The glyph alone is a small target; this makes the whole
-                    // 44pt square tappable.
-                    .contentShape(Rectangle())
+            if isSidebarHidden {
+                Button(action: toggleSidebar) {
+                    Image(systemName: "sidebar.left")
+                        .font(.title3)
+                        .frame(width: 44, height: 44)
+                        // The glyph alone is a small target; this makes the whole
+                        // 44pt square tappable.
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(theme.foreground)
+                .accessibilityLabel("Toggle Sidebar")
             }
-            .buttonStyle(.plain)
-            .foregroundStyle(theme.foreground)
-            .accessibilityLabel("Toggle Sidebar")
 
             Spacer(minLength: 0)
         }
