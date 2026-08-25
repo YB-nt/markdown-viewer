@@ -12,16 +12,22 @@ enum SidebarTab: String, CaseIterable, Identifiable {
 struct ContentView: View {
     @Binding var document: MarkdownFile
 
-    /// No `columnVisibility` here on purpose: plain `NavigationSplitView` keeps
-    /// the automatic adaptation — two columns on macOS and regular-width iPad, a
-    /// collapsed navigation stack on compact iPhone. `preferredCompactColumn`
-    /// *is* set, because the collapsed stack's default root is the sidebar,
-    /// which left an iPhone user looking at an outline with the document
-    /// nowhere in reach (`_workspace/19_qa_report_ios.md` FAIL-2). The detail is
-    /// the root instead; the outline sits one back-navigation away and pushes
-    /// back to the detail when a heading is picked. Regular width ignores this
-    /// value entirely, so macOS/iPad keep their two-column behaviour unchanged.
+    /// `preferredCompactColumn` is set because the collapsed stack's default root
+    /// is the sidebar, which left an iPhone user looking at an outline with the
+    /// document nowhere in reach (`_workspace/19_qa_report_ios.md` FAIL-2). The
+    /// detail is the root instead; the outline sits one back-navigation away and
+    /// pushes back to the detail when a heading is picked. Regular width ignores
+    /// this value entirely, so macOS/iPad keep their two-column behaviour.
     @State private var compactColumn: NavigationSplitViewColumn = .detail
+    /// Starts at `.automatic` and **must stay there** until something explicitly
+    /// changes it: that is the value under which `NavigationSplitView` does its
+    /// own adaptation — two columns on macOS and regular-width iPad, a collapsed
+    /// stack on compact iPhone. The binding exists only so that
+    /// `RegularDetailChrome`'s replacement sidebar button has something to write
+    /// to (see `toggleSidebar`), and nothing on macOS or at compact width ever
+    /// writes to it. SwiftUI itself writes back to it when the user works the
+    /// sidebar's own toggle, which is what keeps `toggleSidebar` in sync.
+    @State private var columnVisibility: NavigationSplitViewVisibility = .automatic
     @StateObject private var recentDocuments = RecentDocumentsStore.shared
     @State private var sidebarTab: SidebarTab = .outline
     /// Parsed once per document change instead of on every `body` evaluation —
@@ -66,13 +72,13 @@ struct ContentView: View {
         #endif
     }
 
-    /// True where `NavigationSplitView` keeps real columns *and* floats a back
-    /// button over the detail one: an iPad at regular width, and equally a large
-    /// iPhone in landscape, which reports the same size class and gets the same
-    /// two-column layout. Deliberately false on macOS even though macOS is also
-    /// regular width — there the sidebar toggle lives in the window's toolbar,
-    /// above the content rather than on top of it, so there is nothing to inset
-    /// around.
+    /// True where `NavigationSplitView` keeps real columns *and* floats its own
+    /// controls over the detail one: an iPad at regular width, and equally a
+    /// large iPhone in landscape, which reports the same size class and gets the
+    /// same two-column layout. Deliberately false on macOS even though macOS is
+    /// also regular width — there the sidebar toggle lives in the window's
+    /// toolbar, above the content rather than on top of it, so there is nothing
+    /// to replace and nothing to inset around.
     private var isRegularWidthSplit: Bool {
         #if os(iOS)
         horizontalSizeClass == .regular
@@ -82,7 +88,10 @@ struct ContentView: View {
     }
 
     var body: some View {
-        NavigationSplitView(preferredCompactColumn: $compactColumn) {
+        NavigationSplitView(
+            columnVisibility: $columnVisibility,
+            preferredCompactColumn: $compactColumn
+        ) {
             sidebar
                 // The default sidebar column is ~150pt wide, which the outline
                 // tree's per-level indentation eats through fast — deep rows
@@ -105,9 +114,14 @@ struct ContentView: View {
                     MarkdownDocumentView(blocks: blocks)
                 }
                 .background(theme.background)
-                // Keeps the document out from under the floating back button —
-                // see `RegularDetailTopInset` and the note below.
-                .modifier(RegularDetailTopInset(isEnabled: isRegularWidthSplit))
+                // Replaces the split view's own floating controls with one
+                // sidebar button, on an opaque band that scrolled document text
+                // cannot show through — see `RegularDetailChrome`.
+                .modifier(
+                    RegularDetailChrome(isEnabled: isRegularWidthSplit, theme: theme) {
+                        toggleSidebar()
+                    }
+                )
                 .onChange(of: selectedHeading) { _, heading in
                     guard let heading else { return }
                     withAnimation {
@@ -124,19 +138,10 @@ struct ContentView: View {
                     proxy.scrollTo(heading, anchor: .top)
                 }
             }
-            // Nothing hides the detail column's floating back button at regular
-            // width (the iPad half of FAIL-4): `.navigationBarBackButtonHidden`
-            // does not reach it — it belongs to the split view, not to a stack
-            // this view owns — and hiding the whole bar with
-            // `.toolbar(.hidden, for: .navigationBar)` takes the "Show Sidebar"
-            // control down with it, stranding anyone who collapses the sidebar
-            // (both measured on an iPad Pro 13-inch simulator). The button stays,
-            // and `RegularDetailTopInset` above moves the *document* out from
-            // under it instead — the harm was the overlap, not the control.
-            //
-            // Compact width is a different situation and *is* handled: there the
-            // split view really has collapsed into a stack, so the back button is
-            // an ordinary one this view can replace.
+            // Compact width is a different situation from the regular-width one
+            // `RegularDetailChrome` handles: there the split view really has
+            // collapsed into a stack, so the back button is an ordinary one this
+            // view can replace item-for-item without hiding the bar.
             .modifier(
                 CompactDetailChrome(isEnabled: isCompactSidebar) {
                     compactColumn = .sidebar
@@ -157,6 +162,22 @@ struct ContentView: View {
         }
         .onChange(of: document.text) { _, newText in
             reload(newText)
+        }
+    }
+
+    /// Shows or hides the sidebar column from the detail pane's own button.
+    ///
+    /// Only `RegularDetailChrome` calls this, so it only ever runs on iOS at
+    /// regular width — the one place where the split view's built-in controls
+    /// have been hidden and something has to take their place.
+    ///
+    /// `.automatic` counts as "showing" because that is what it resolves to in
+    /// the two-column layout this button exists in, so the first tap hides. After
+    /// that the value is always one of the two explicit cases, including when
+    /// SwiftUI writes it back from the sidebar's own toggle.
+    private func toggleSidebar() {
+        withAnimation {
+            columnVisibility = columnVisibility == .detailOnly ? .all : .detailOnly
         }
     }
 
@@ -435,45 +456,106 @@ private struct CompactDetailChrome: ViewModifier {
     }
 }
 
-/// Reserves the strip of the detail column that the split view's floating back
-/// button occupies, so document text never starts underneath it.
+/// Gives the regular-width detail column one sidebar control on an opaque band,
+/// in place of the two translucent ones `NavigationSplitView` floats there.
 ///
-/// At regular width `NavigationSplitView` draws a back chevron over the detail
-/// column whenever the sidebar is collapsed, and it is **fixed** — measured on an
-/// iPad Pro 13-inch, `frame=(270, 86, 44, 44)` at the top of the document and the
-/// same after scrolling (`_workspace/22_qa_report_ios.md` F-3). That is what put
-/// it on top of the "1.2 Lists" heading: the scroll view aligns its content, and
-/// `ScrollViewReader`'s `scrollTo(anchor: .top)` its target heading, with a safe
-/// area top that runs straight under the button.
+/// ## What was wrong
 ///
-/// Insetting the safe area by 44pt + a little breathing room moves that alignment
-/// line below the button's 130pt bottom edge, so both the first block and every
-/// heading jumped to from the outline land clear of it. Nothing is hidden or
-/// removed — the two modifiers that *would* remove the button were tried and
-/// rejected, see the note at the call site. The cost is 48pt of vertical space,
-/// on a form factor that has it.
+/// At regular width the split view draws its own controls over the detail column:
+/// a back chevron always, plus a "Show Sidebar" toggle once the sidebar is
+/// collapsed — measured on an iPad Pro 13-inch at `(66, 86, 44, 44)` and
+/// `(14, 90, 36, 36)` (`_workspace/31_qa_report.md`). Two problems came with them:
 ///
-/// The spacer is `Color.clear` rather than an opaque band on purpose: the detail
-/// column is full-bleed to the top of the window, so an opaque strip would cut a
-/// visible line across text that is still drawn above it in the status bar area.
+/// * **They are redundant.** Both put the sidebar back, side by side, 52pt apart.
+/// * **They float over a full-bleed scroll view.** Their backdrop is a blur, not
+///   an opaque bar, so scrolled document text reads straight through it.
 ///
-/// Compact width is excluded because the split view has collapsed into a stack
-/// there, where the back button sits in a real navigation bar that already insets
-/// the content — adding 48pt more would just waste a scarce screen. macOS is
-/// excluded for the reason in `isRegularWidthSplit`.
-private struct RegularDetailTopInset: ViewModifier {
+/// The second one is why the previous fix here failed. It reserved 48pt of safe
+/// area with a `Color.clear` spacer, which moves where the content *rests* but
+/// not where it is *drawn*: `safeAreaInset` does not clip the scroll view, so as
+/// soon as the document scrolls at all — jumping to a heading from the outline is
+/// enough — body text runs back up through the band. QA measured "1.2 Lists" at
+/// `(24, 106, 74.5, 24)` with 78% of its width behind the two controls, and text
+/// as high as `y=29.5` sharing the status bar row. Enlarging the inset cannot fix
+/// that; the resting case it improved was never the broken one.
+///
+/// ## What this does instead
+///
+/// `.toolbar(.hidden, for: .navigationBar)` drops the detail column's bar, which
+/// takes *both* system controls with it — the behaviour that made hiding the bar
+/// unusable before, now the point of doing it. In their place a single
+/// `sidebar.left` button rides a `safeAreaInset` band of the same 48pt height, so
+/// the resting layout is unchanged.
+///
+/// The band's background is `theme.background` with `.ignoresSafeArea(edges:
+/// .top)`. Backgrounds do not participate in layout, so this extends the opaque
+/// fill up through the status bar and `DocumentGroup`'s bar to the top of the
+/// window without reserving another point of space, and `safeAreaInset` content
+/// is layered *over* the content it insets — so scrolled text passes behind an
+/// opaque fill rather than showing through a blur. That is the part the clear
+/// spacer could not do.
+///
+/// The button is a toggle rather than a "show" — the sidebar's own toggle lives
+/// in the sidebar column and disappears with it, so the detail needs to be able
+/// to send it away as well as call it back.
+///
+/// ## Where this does not apply
+///
+/// Compact width is excluded: the split view has genuinely collapsed into a stack
+/// there, its back button is an ordinary one, and `CompactDetailChrome` replaces
+/// it item-for-item inside a real navigation bar that already insets and paints
+/// over the content. macOS is excluded for the reason in `isRegularWidthSplit`.
+private struct RegularDetailChrome: ViewModifier {
     let isEnabled: Bool
+    let theme: MarkdownTheme
+    let toggleSidebar: () -> Void
+
+    /// A 44pt tap target plus 2pt of margin above and below. Kept at the value
+    /// the previous inset used so the resting document layout does not move.
+    private static let bandHeight: CGFloat = 48
 
     @ViewBuilder
     func body(content: Content) -> some View {
+        #if os(iOS)
         if isEnabled {
-            content.safeAreaInset(edge: .top, spacing: 0) {
-                Color.clear.frame(height: 48)
-            }
+            content
+                .toolbar(.hidden, for: .navigationBar)
+                .safeAreaInset(edge: .top, spacing: 0) { band }
         } else {
             content
         }
+        #else
+        content
+        #endif
     }
+
+    #if os(iOS)
+    private var band: some View {
+        HStack(spacing: 0) {
+            Button(action: toggleSidebar) {
+                Image(systemName: "sidebar.left")
+                    .font(.title3)
+                    .frame(width: 44, height: 44)
+                    // The glyph alone is a small target; this makes the whole
+                    // 44pt square tappable.
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(theme.foreground)
+            .accessibilityLabel("Toggle Sidebar")
+
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 4)
+        .frame(height: Self.bandHeight)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // `.ignoresSafeArea` on the *background* rather than on the band itself:
+        // the fill reaches the top of the window while the band keeps its 48pt
+        // layout height. Putting it on the band would inflate the inset by the
+        // safe area and push the document down with it.
+        .background(theme.background.ignoresSafeArea(edges: .top))
+    }
+    #endif
 }
 
 /// Empties `DocumentGroup`'s document title menu on iOS — the menu behind the
