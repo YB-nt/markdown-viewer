@@ -1,0 +1,162 @@
+document opened on attempt 1
+
+--- iPhone state 0: freshly opened document ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+  total chrome height (max navBar maxY): 116.0
+  controls in top band (y<220): 3
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton" chrome=true
+  control[1] (x=76.0 y=66.0 w=36.0 h=36.0 maxY=102.0) label="Outline" id="" chrome=true
+  control[2] (x=128.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id="" chrome=true
+  topmost detail text: "Markdown Viewer QA" (x=24.0 y=154.0 w=296.7 h=38.3 maxY=192.3)
+  H1 "Markdown Viewer QA" (x=24.0 y=154.0 w=296.7 h=38.3 maxY=192.3)
+    bandText[0] (x=24.0 y=154.0 w=296.7 h=38.3 maxY=192.3) "Markdown Viewer QA"
+    bandText[1] (x=24.0 y=204.3 w=353.7 h=64.0 maxY=268.3) "An iOS/iPadOS on-device verification doc"
+  OVERLAP COUNT: 0
+  sidebar marker "Files": absent
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0
+  all buttons (3): "Back", "Outline", "QA31, Actions Menu"
+
+--- iPhone state 1: outline screen ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+  total chrome height (max navBar maxY): 116.0
+  controls in top band (y<220): 5
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton" chrome=true
+  control[1] (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id="" chrome=true
+  control[2] (x=8.0 y=122.0 w=193.0 h=32.0 maxY=154.0) label="Files" id="" chrome=false
+  control[3] (x=201.0 y=122.0 w=193.0 h=32.0 maxY=154.0) label="Outline" id="" chrome=false
+  control[4] (x=16.0 y=179.3 w=12.0 h=12.0 maxY=191.3) label="Collapse section" id="chevron.right" chrome=false
+  OVERLAP COUNT: 0
+  sidebar marker "Files": VISIBLE
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0
+  all buttons (14): "Back", "QA31, Actions Menu", "Files", "Outline", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section"
+
+--- iPhone state 1b: outline screen, +3s (bounce check) ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+  total chrome height (max navBar maxY): 116.0
+  controls in top band (y<220): 5
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton" chrome=true
+  control[1] (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id="" chrome=true
+  control[2] (x=8.0 y=122.0 w=193.0 h=32.0 maxY=154.0) label="Files" id="" chrome=false
+  control[3] (x=201.0 y=122.0 w=193.0 h=32.0 maxY=154.0) label="Outline" id="" chrome=false
+  control[4] (x=16.0 y=179.3 w=12.0 h=12.0 maxY=191.3) label="Collapse section" id="chevron.right" chrome=false
+  OVERLAP COUNT: 0
+  sidebar marker "Files": VISIBLE
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0
+  all buttons (14): "Back", "QA31, Actions Menu", "Files", "Outline", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section"
+
+tapped outline row "Chapter 4 — Scroll target" at (x=24.0 y=608.7 w=271.7 h=28.7 maxY=637.3)
+--- iPhone state 2: after jump to Chapter 4 (back on document) ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+  total chrome height (max navBar maxY): 116.0
+  controls in top band (y<220): 3
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton" chrome=true
+  control[1] (x=76.0 y=66.0 w=36.0 h=36.0 maxY=102.0) label="Outline" id="" chrome=true
+  control[2] (x=128.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id="" chrome=true
+  topmost detail text: "Paragraph text under a level-2 heading. " (x=24.0 y=-787.0 w=331.7 h=64.0 maxY=-723.0)
+    bandText[0] (x=24.0 y=-787.0 w=331.7 h=64.0 maxY=-723.0) "Paragraph text under a level-2 heading. "
+    bandText[1] (x=24.0 y=-697.0 w=172.3 h=24.0 maxY=-673.0) "1.1 Nested heading"
+    bandText[2] (x=24.0 y=-661.0 w=308.0 h=41.0 maxY=-620.0) "Deeper nesting exists so the outline tre"
+    bandText[3] (x=24.0 y=-594.0 w=118.3 h=20.3 maxY=-573.7) "1.1.1 Third level"
+    bandText[4] (x=24.0 y=-561.7 w=346.0 h=41.0 maxY=-520.7) "Level-4 heading to push the outline tree"
+    bandText[5] (x=24.0 y=-494.7 w=74.3 h=24.0 maxY=-470.7) "1.2 Lists"
+    bandText[6] (x=39.0 y=-458.7 w=7.0 h=18.0 maxY=-440.7) "•"
+    bandText[7] (x=52.0 y=-458.7 w=136.3 h=18.0 maxY=-440.7) "Unordered item one"
+    bandText[8] (x=39.0 y=-434.7 w=7.0 h=18.0 maxY=-416.7) "•"
+    bandText[9] (x=52.0 y=-434.7 w=136.0 h=18.0 maxY=-416.7) "Unordered item two"
+    bandText[10] (x=67.0 y=-404.7 w=7.0 h=18.0 maxY=-386.7) "•"
+    bandText[11] (x=80.0 y=-404.7 w=161.0 h=18.0 maxY=-386.7) "Nested unordered child"
+    bandText[12] (x=67.0 y=-380.7 w=7.0 h=18.0 maxY=-362.7) "•"
+    bandText[13] (x=80.0 y=-380.7 w=142.3 h=18.0 maxY=-362.7) "Another nested child"
+    bandText[14] (x=39.0 y=-356.7 w=7.0 h=18.0 maxY=-338.7) "•"
+    bandText[15] (x=52.0 y=-356.7 w=146.7 h=18.0 maxY=-338.7) "Unordered item three"
+    bandText[16] (x=35.3 y=-326.7 w=10.7 h=18.0 maxY=-308.7) "1."
+    bandText[17] (x=52.0 y=-326.7 w=119.7 h=18.0 maxY=-308.7) "Ordered item one"
+    bandText[18] (x=33.0 y=-302.7 w=13.0 h=18.0 maxY=-284.7) "2."
+    bandText[19] (x=52.0 y=-302.7 w=119.3 h=18.0 maxY=-284.7) "Ordered item two"
+    bandText[20] (x=33.0 y=-278.7 w=13.0 h=18.0 maxY=-260.7) "3."
+    bandText[21] (x=52.0 y=-278.7 w=130.0 h=18.0 maxY=-260.7) "Ordered item three"
+    bandText[22] (x=52.0 y=-248.7 w=141.7 h=18.0 maxY=-230.7) "Completed task item"
+    bandText[23] (x=52.0 y=-224.7 w=142.7 h=18.0 maxY=-206.7) "Incomplete task item"
+    bandText[24] (x=24.0 y=-180.7 w=197.0 h=28.7 maxY=-152.0) "Chapter 2 — Code"
+    bandText[25] (x=24.0 y=-140.0 w=338.3 h=41.0 maxY=-99.0) "Fenced block with a language tag (highli"
+    bandText[26] (x=36.0 y=-75.0 w=273.3 h=77.7 maxY=2.7) "struct OutlineItem: Identifiable {
+    l"
+    bandText[27] (x=36.0 y=38.7 w=345.7 h=31.3 maxY=70.0) "A fenced block with no language tag.
+Sec"
+      *** OVERLAP bandText[27] x control[0] "Back"
+      *** OVERLAP bandText[27] x control[1] "Outline"
+    bandText[28] (x=24.0 y=108.0 w=209.7 h=28.7 maxY=136.7) "Chapter 3 — Tables"
+    bandText[29] (x=24.0 y=148.7 w=229.0 h=18.0 maxY=166.7) "A plain GFM table with alignment:"
+    bandText[30] (x=36.0 y=190.7 w=28.3 h=18.0 maxY=208.7) "Left"
+    bandText[31] (x=80.3 y=190.7 w=48.7 h=18.0 maxY=208.7) "Center"
+    bandText[32] (x=145.0 y=190.7 w=38.0 h=18.0 maxY=208.7) "Right"
+  OVERLAP COUNT: 2
+  sidebar marker "Files": absent
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0
+  all buttons (3): "Back", "Outline", "QA31, Actions Menu"
+
+--- iPhone state 3: outline screen, second visit ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+  total chrome height (max navBar maxY): 116.0
+  controls in top band (y<220): 5
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton" chrome=true
+  control[1] (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id="" chrome=true
+  control[2] (x=8.0 y=122.0 w=193.0 h=32.0 maxY=154.0) label="Files" id="" chrome=false
+  control[3] (x=201.0 y=122.0 w=193.0 h=32.0 maxY=154.0) label="Outline" id="" chrome=false
+  control[4] (x=16.0 y=179.3 w=12.0 h=12.0 maxY=191.3) label="Collapse section" id="chevron.right" chrome=false
+  OVERLAP COUNT: 0
+  sidebar marker "Files": VISIBLE
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0
+  all buttons (14): "Back", "QA31, Actions Menu", "Files", "Outline", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section"
+
+tapped outline row "Chapter 1 — Inline styles" at (x=24.0 y=130.0 w=264.0 h=28.7 maxY=158.7)
+--- iPhone state 4: after jump to Chapter 1 ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+  total chrome height (max navBar maxY): 116.0
+  controls in top band (y<220): 3
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton" chrome=true
+  control[1] (x=76.0 y=66.0 w=36.0 h=36.0 maxY=102.0) label="Outline" id="" chrome=true
+  control[2] (x=128.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id="" chrome=true
+  topmost detail text: "Markdown Viewer QA" (x=24.0 y=-86.3 w=296.7 h=38.3 maxY=-48.0)
+  H1 "Markdown Viewer QA" (x=24.0 y=-86.3 w=296.7 h=38.3 maxY=-48.0)
+    bandText[0] (x=24.0 y=-86.3 w=296.7 h=38.3 maxY=-48.0) "Markdown Viewer QA"
+    bandText[1] (x=24.0 y=-36.0 w=353.7 h=64.0 maxY=28.0) "An iOS/iPadOS on-device verification doc"
+    bandText[2] (x=50.0 y=40.0 w=309.3 h=64.0 maxY=104.0) "A blockquote line, used to check the lef"
+      *** OVERLAP bandText[2] x control[0] "Back"
+      *** OVERLAP bandText[2] x control[1] "Outline"
+      *** OVERLAP bandText[2] x control[2] "QA31, Actions Menu"
+    bandText[3] (x=24.0 y=130.0 w=264.0 h=28.7 maxY=158.7) "Chapter 1 — Inline styles"
+    bandText[4] (x=24.0 y=170.7 w=331.7 h=64.0 maxY=234.7) "Paragraph text under a level-2 heading. "
+  OVERLAP COUNT: 3
+  sidebar marker "Files": absent
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0
+  all buttons (3): "Back", "Outline", "QA31, Actions Menu"
+
+--- iPhone state 5: after tapping Back (expect file browser) ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 2
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+    navBar[1] (x=8.0 y=350.7 w=386.0 h=51.9 maxY=402.5) id="FullDocumentManagerViewControllerNavigationBar"
+  total chrome height (max navBar maxY): 402.5
+  controls in top band (y<220): 2
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton" chrome=true
+  control[1] (x=128.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id="" chrome=true
+  topmost detail text: "MarkdownViewer" (x=57.7 y=187.7 w=286.7 h=44.0 maxY=231.7)
+    bandText[0] (x=57.7 y=187.7 w=286.7 h=44.0 maxY=231.7) "MarkdownViewer"
+  OVERLAP COUNT: 0
+  sidebar marker "Files": absent
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0
+  all buttons (7): "Back", "QA31, Actions Menu", "More", "Search", "Recents", "Shared", "Browse"
+

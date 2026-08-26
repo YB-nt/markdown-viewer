@@ -147,14 +147,22 @@ struct ContentView: View {
             }
             // Compact width is a different situation from the regular-width one
             // `RegularDetailChrome` handles: there the split view really has
-            // collapsed into a stack, so the back button is an ordinary one this
-            // view can replace item-for-item without hiding the bar.
-            .modifier(
-                CompactDetailChrome(isEnabled: isCompactSidebar) {
-                    compactColumn = .sidebar
-                }
-            )
+            // collapsed into a stack, and its bar is redundant with
+            // `DocumentGroup`'s — see `CompactDetailChrome`. The Outline button
+            // that used to live in it now hangs off the whole split view, below.
+            .modifier(CompactDetailChrome(isEnabled: isCompactSidebar))
         }
+        // The compact stack's own bar is hidden on both columns, so the Outline
+        // button is attached out here instead, where it lands in
+        // `DocumentGroup`'s bar — see `CompactDocumentBarItems`.
+        .modifier(
+            CompactDocumentBarItems(
+                isEnabled: isCompactSidebar,
+                isDetailShowing: compactColumn == .detail
+            ) {
+                compactColumn = .sidebar
+            }
+        )
         // Removes `DocumentGroup`'s document title menu — the "Rename" pill that
         // iOS puts in the document's navigation bar. Rename lives in the Files
         // tab now (see `filesList`) so that it works the same way on every
@@ -403,8 +411,8 @@ struct ContentView: View {
 ///
 /// On compact width that bar sits directly under `DocumentGroup`'s, repeating the
 /// document's name and its "back to the file browser" button — the leftover half
-/// of FAIL-4. The detail column keeps its bar, because on compact that is where
-/// the back button leading to the outline lives.
+/// of FAIL-4. `CompactDetailChrome` now does the same for the other column, so
+/// the compact stack draws no bar of its own at all.
 private struct CompactSidebarChrome: ViewModifier {
     let isEnabled: Bool
 
@@ -422,37 +430,128 @@ private struct CompactSidebarChrome: ViewModifier {
     }
 }
 
-/// Replaces the detail column's back chevron with a labelled sidebar button
-/// while the split view is collapsed into a stack.
+/// Drops the collapsed split view's navigation bar on the detail column, the way
+/// `CompactSidebarChrome` already does on the sidebar column.
 ///
-/// The compact document screen shows two navigation bars — `DocumentGroup`'s and
-/// the collapsed split view's — and both were drawing a "<": one back to the
-/// file browser, one back to the outline. Two identical glyphs pointing at
-/// different places read as a rendering bug rather than as two controls. The
-/// second bar's own button is hidden and a `sidebar.left` button put in its
-/// place: same destination, same tap target, no repeated chevron.
+/// ## Why the bar had to go rather than be re-decorated
 ///
-/// Hiding the bar outright was the other option and is the wrong one here — it
-/// takes every toolbar item down with it (measured when `CompactSidebarChrome`
-/// was added), leaving the outline reachable only by an edge swipe, which
-/// nothing on screen advertises.
+/// The compact document screen stacked two navigation bars — `DocumentGroup`'s
+/// (`y=62 h=54`, document name + back to the file browser + Actions menu) and the
+/// collapsed split view's (`y=116 h=54`, the Outline button), measured on an
+/// iPhone 17 in `_workspace/31_qa_report.md` §8 and re-measured unchanged in
+/// `_workspace/32_qa_report.md` §3. 108pt of chrome for what is logically one
+/// screen, and asymmetric with the outline screen, which had already been cut to
+/// one bar.
+///
+/// The previous pass here could not simply hide this bar: hiding a bar takes
+/// every toolbar item down with it, and the Outline button was *in* this bar, so
+/// hiding it left the outline reachable only by an edge swipe that nothing on
+/// screen advertises. All it could do was swap that bar's back chevron for a
+/// `sidebar.left` button, which fixed the twin-chevron confusion but kept the
+/// second bar.
+///
+/// ## What changed
+///
+/// The button no longer lives in this bar. `CompactDocumentBarItems` attaches it
+/// *outside* `NavigationSplitView`, where it merges into `DocumentGroup`'s bar
+/// instead — so the item survives hiding this one, and the constraint that forced
+/// the second bar to stay is gone. See that type for the measurement confirming
+/// the merge actually happens.
+///
+/// `navigationBarBackButtonHidden` is no longer needed either: there is no bar
+/// left to draw a back button in. Back-to-the-outline is the same edge swipe the
+/// outline screen has always relied on to get back to the document, plus the
+/// Outline button in the remaining bar.
 private struct CompactDetailChrome: ViewModifier {
     let isEnabled: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        #if os(iOS)
+        if isEnabled {
+            content.toolbar(.hidden, for: .navigationBar)
+        } else {
+            content
+        }
+        #else
+        content
+        #endif
+    }
+}
+
+/// Puts the compact document screen's Outline button in `DocumentGroup`'s
+/// navigation bar, so that the collapsed split view does not need a bar of its
+/// own.
+///
+/// ## Why this works
+///
+/// A `.toolbar` modifier resolves against the nearest navigation container
+/// *above* it. Applied here — outside `NavigationSplitView`, alongside
+/// `DocumentTitleMenuSuppression`, which already reaches `DocumentGroup`'s bar
+/// the same way — the nearest container is the one `DocumentGroup` wraps the
+/// document in on iOS, not the stack the split view collapses into. So the item
+/// lands in bar #1 and is unaffected by `CompactDetailChrome` hiding bar #2.
+///
+/// Measured on an iPhone 17 (402x874pt) against the two-bar baseline in
+/// `_workspace/31_qa_report.md` §8:
+///
+/// ```
+/// before   navigation bars: 2
+///          navBar[0] y=62  h=54  "Back" x=16 · "QA31, Actions Menu" x=72
+///          navBar[1] y=116 h=54  "Outline" x=20 y=120 w=36 h=36
+///          H1 "Markdown Viewer QA" y=208
+/// after    navigation bars: 1
+///          navBar[0] y=62  h=54  "Back" x=16 · "Outline" x=76 y=66 w=36 h=36
+///                                · "QA31, Actions Menu" x=128
+///          H1 "Markdown Viewer QA" y=154
+/// ```
+///
+/// 54pt of chrome returned to the document, and the document screen now matches
+/// the outline screen at one bar. `DocumentGroup`'s own back-to-the-browser
+/// button and Actions menu are untouched; they just shift right to make room.
+///
+/// ## Why it is withdrawn on the outline screen
+///
+/// `isDetailShowing` is false once the stack has pushed to the sidebar column,
+/// and the button is dropped there. On that screen it would be a control that
+/// re-selects the column already on screen, sitting next to the segmented
+/// Files/Outline picker that names it — and the outline screen's single bar is
+/// the state `_workspace/31_qa_report.md` §8 signed off on, so it is left exactly
+/// as it was — measured after the change as `Back`, `Actions Menu`, and the
+/// segmented picker, with no fourth control.
+///
+/// The glyph is `sidebar.left`, not a chevron: `DocumentGroup`'s own back button
+/// is 60pt to its left in the same bar, and the whole point of the 24/28 track's
+/// fix was that two identical chevrons pointing at different destinations read as
+/// a rendering bug.
+private struct CompactDocumentBarItems: ViewModifier {
+    let isEnabled: Bool
+    let isDetailShowing: Bool
     let showSidebar: () -> Void
 
     @ViewBuilder
     func body(content: Content) -> some View {
         #if os(iOS)
         if isEnabled {
-            content
-                .navigationBarBackButtonHidden(true)
-                .toolbar {
-                    ToolbarItem(placement: .topBarLeading) {
+            // `isDetailShowing` is tested *inside* the `ToolbarItem`, never around
+            // the `.toolbar` modifier itself. Branching around the modifier makes
+            // the split view's whole subtree change type between
+            // `_ConditionalContent` cases every time the compact column changes,
+            // which tears down and rebuilds the collapsed navigation stack: the
+            // outline screen still drew correctly, but XCTest live queries then
+            // enumerated the document's text while the outline was on top —
+            // two hosting controllers alive at once. Keeping the modifier
+            // unconditional and varying only the item's content diffs the bar
+            // in place and leaves one stack.
+            content.toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    if isDetailShowing {
                         Button(action: showSidebar) {
                             Label("Outline", systemImage: "sidebar.left")
                         }
                     }
                 }
+            }
         } else {
             content
         }
