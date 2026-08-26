@@ -1,0 +1,296 @@
+document opened on attempt 1
+
+--- iPhone state 0: freshly opened document ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+  total nav-bar band height: 54.0pt
+    navBar[0] controls (3):
+      (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton"
+      (x=76.0 y=66.0 w=36.0 h=36.0 maxY=102.0) label="Outline" id=""
+      (x=128.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id=""
+  controls in top band (y<220): 3
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton" chrome=true
+  control[1] (x=76.0 y=66.0 w=36.0 h=36.0 maxY=102.0) label="Outline" id="" chrome=true
+  control[2] (x=128.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id="" chrome=true
+  detail texts drawn above y=220: 2
+    bandText[0] (x=24.0 y=154.0 w=296.7 h=38.3 maxY=192.3) "Markdown Viewer QA"
+    bandText[1] (x=24.0 y=204.3 w=353.7 h=64.0 maxY=268.3) "An iOS/iPadOS on-device verification doc"
+  OVERLAP COUNT: 0
+  topmost detail text: "Markdown Viewer QA" (x=24.0 y=154.0 w=296.7 h=38.3 maxY=192.3)
+  H1 "Markdown Viewer QA" (x=24.0 y=154.0 w=296.7 h=38.3 maxY=192.3)
+  sidebar marker "Files": absent -> DOCUMENT SCREEN
+  cells on screen: 0
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  RENAME-BEARING ELEMENTS: 0
+  all buttons (3): "Back", "Outline", "QA31, Actions Menu"
+
+  Q1 control "Back" inside navBar[0]: true
+  Q1 control "Outline" inside navBar[0]: true
+  Q1 control Actions Menu present=true insideBar=true
+=== round trip 1: document -> outline -> "Chapter 4 — Scroll target" ===
+--- iPhone round trip 1 — outline screen ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+  total nav-bar band height: 54.0pt
+    navBar[0] controls (2):
+      (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton"
+      (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id=""
+  controls in top band (y<220): 5
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton" chrome=true
+  control[1] (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id="" chrome=true
+  control[2] (x=8.0 y=122.0 w=193.0 h=32.0 maxY=154.0) label="Files" id="" chrome=false
+  control[3] (x=201.0 y=122.0 w=193.0 h=32.0 maxY=154.0) label="Outline" id="" chrome=false
+  control[4] (x=16.0 y=179.3 w=12.0 h=12.0 maxY=191.3) label="Collapse section" id="chevron.right" chrome=false
+  detail texts drawn above y=220: 0
+  OVERLAP COUNT: 0
+  sidebar marker "Files": PRESENT -> SIDEBAR/OUTLINE SCREEN
+  cells on screen: 10
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  RENAME-BEARING ELEMENTS: 0
+  all buttons (14): "Back", "QA31, Actions Menu", "Files", "Outline", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section"
+
+  Q2 "Outline" toolbar item present in the outline screen's bar: false
+    LIVE-QUERY DETAIL-TEXT MATCHES while outline is on top (round trip 1): 0
+    row "Chapter 4 — Scroll target": live matches=1
+      candidate[0] (x=44.0 y=594.2 w=146.3 h=14.3 maxY=608.5) hittable=true
+    after tap: onDocumentScreen=true outlineButtonPresent=true
+    scrolled heading "Chapter 4 — Scroll target" now at (x=24.0 y=608.7 w=271.7 h=28.7 maxY=637.3)
+=== round trip 2: document -> outline -> "Chapter 1 — Inline styles" ===
+--- iPhone round trip 2 — outline screen ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+  total nav-bar band height: 54.0pt
+    navBar[0] controls (2):
+      (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton"
+      (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id=""
+  controls in top band (y<220): 5
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton" chrome=true
+  control[1] (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id="" chrome=true
+  control[2] (x=8.0 y=122.0 w=193.0 h=32.0 maxY=154.0) label="Files" id="" chrome=false
+  control[3] (x=201.0 y=122.0 w=193.0 h=32.0 maxY=154.0) label="Outline" id="" chrome=false
+  control[4] (x=16.0 y=179.3 w=12.0 h=12.0 maxY=191.3) label="Collapse section" id="chevron.right" chrome=false
+  detail texts drawn above y=220: 0
+  OVERLAP COUNT: 0
+  sidebar marker "Files": PRESENT -> SIDEBAR/OUTLINE SCREEN
+  cells on screen: 10
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  RENAME-BEARING ELEMENTS: 0
+  all buttons (14): "Back", "QA31, Actions Menu", "Files", "Outline", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section"
+
+  Q2 "Outline" toolbar item present in the outline screen's bar: false
+    LIVE-QUERY DETAIL-TEXT MATCHES while outline is on top (round trip 2): 0
+    row "Chapter 1 — Inline styles": live matches=1
+      candidate[0] (x=44.0 y=230.2 w=141.7 h=14.3 maxY=244.5) hittable=true
+    after tap: onDocumentScreen=true outlineButtonPresent=true
+    scrolled heading "Chapter 1 — Inline styles" now at (x=24.0 y=130.0 w=264.0 h=28.7 maxY=158.7)
+=== round trip 3: document -> outline -> "Chapter 3 — Tables" ===
+--- iPhone round trip 3 — outline screen ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+  total nav-bar band height: 54.0pt
+    navBar[0] controls (2):
+      (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton"
+      (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id=""
+  controls in top band (y<220): 5
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton" chrome=true
+  control[1] (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id="" chrome=true
+  control[2] (x=8.0 y=122.0 w=193.0 h=32.0 maxY=154.0) label="Files" id="" chrome=false
+  control[3] (x=201.0 y=122.0 w=193.0 h=32.0 maxY=154.0) label="Outline" id="" chrome=false
+  control[4] (x=16.0 y=179.3 w=12.0 h=12.0 maxY=191.3) label="Collapse section" id="chevron.right" chrome=false
+  detail texts drawn above y=220: 0
+  OVERLAP COUNT: 0
+  sidebar marker "Files": PRESENT -> SIDEBAR/OUTLINE SCREEN
+  cells on screen: 10
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  RENAME-BEARING ELEMENTS: 0
+  all buttons (14): "Back", "QA31, Actions Menu", "Files", "Outline", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section"
+
+  Q2 "Outline" toolbar item present in the outline screen's bar: false
+    LIVE-QUERY DETAIL-TEXT MATCHES while outline is on top (round trip 3): 0
+    row "Chapter 3 — Tables": live matches=1
+      candidate[0] (x=44.0 y=490.2 w=112.3 h=14.3 maxY=504.5) hittable=true
+    after tap: onDocumentScreen=true outlineButtonPresent=true
+    scrolled heading "Chapter 3 — Tables" now at (x=24.0 y=130.0 w=209.7 h=28.7 maxY=158.7)
+=== round trip 4: document -> outline -> "1.2 Lists" ===
+--- iPhone round trip 4 — outline screen ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+  total nav-bar band height: 54.0pt
+    navBar[0] controls (2):
+      (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton"
+      (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id=""
+  controls in top band (y<220): 5
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton" chrome=true
+  control[1] (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id="" chrome=true
+  control[2] (x=8.0 y=122.0 w=193.0 h=32.0 maxY=154.0) label="Files" id="" chrome=false
+  control[3] (x=201.0 y=122.0 w=193.0 h=32.0 maxY=154.0) label="Outline" id="" chrome=false
+  control[4] (x=16.0 y=179.3 w=12.0 h=12.0 maxY=191.3) label="Collapse section" id="chevron.right" chrome=false
+  detail texts drawn above y=220: 0
+  OVERLAP COUNT: 0
+  sidebar marker "Files": PRESENT -> SIDEBAR/OUTLINE SCREEN
+  cells on screen: 10
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  RENAME-BEARING ELEMENTS: 0
+  all buttons (14): "Back", "QA31, Actions Menu", "Files", "Outline", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section"
+
+  Q2 "Outline" toolbar item present in the outline screen's bar: false
+    LIVE-QUERY DETAIL-TEXT MATCHES while outline is on top (round trip 4): 0
+    row "1.2 Lists": live matches=1
+      candidate[0] (x=0.0 y=367.3 w=402.0 h=52.0 maxY=419.3) hittable=true
+    after tap: onDocumentScreen=true outlineButtonPresent=true
+    scrolled heading "1.2 Lists" now at (x=24.0 y=130.0 w=74.3 h=24.0 maxY=154.0)
+=== round trip 5: document -> outline -> "Chapter 2 — Code" ===
+--- iPhone round trip 5 — outline screen ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+  total nav-bar band height: 54.0pt
+    navBar[0] controls (2):
+      (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton"
+      (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id=""
+  controls in top band (y<220): 5
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton" chrome=true
+  control[1] (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id="" chrome=true
+  control[2] (x=8.0 y=122.0 w=193.0 h=32.0 maxY=154.0) label="Files" id="" chrome=false
+  control[3] (x=201.0 y=122.0 w=193.0 h=32.0 maxY=154.0) label="Outline" id="" chrome=false
+  control[4] (x=16.0 y=179.3 w=12.0 h=12.0 maxY=191.3) label="Collapse section" id="chevron.right" chrome=false
+  detail texts drawn above y=220: 0
+  OVERLAP COUNT: 0
+  sidebar marker "Files": PRESENT -> SIDEBAR/OUTLINE SCREEN
+  cells on screen: 10
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  RENAME-BEARING ELEMENTS: 0
+  all buttons (14): "Back", "QA31, Actions Menu", "Files", "Outline", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section"
+
+  Q2 "Outline" toolbar item present in the outline screen's bar: false
+    LIVE-QUERY DETAIL-TEXT MATCHES while outline is on top (round trip 5): 0
+    row "Chapter 2 — Code": live matches=1
+      candidate[0] (x=0.0 y=419.3 w=402.0 h=52.0 maxY=471.3) hittable=true
+    after tap: onDocumentScreen=true outlineButtonPresent=true
+    scrolled heading "Chapter 2 — Code" now at (x=24.0 y=130.0 w=197.0 h=28.7 maxY=158.7)
+=== round trip 6: document -> outline -> "1.1 Nested heading" ===
+--- iPhone round trip 6 — outline screen ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+  total nav-bar band height: 54.0pt
+    navBar[0] controls (2):
+      (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton"
+      (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id=""
+  controls in top band (y<220): 5
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton" chrome=true
+  control[1] (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id="" chrome=true
+  control[2] (x=8.0 y=122.0 w=193.0 h=32.0 maxY=154.0) label="Files" id="" chrome=false
+  control[3] (x=201.0 y=122.0 w=193.0 h=32.0 maxY=154.0) label="Outline" id="" chrome=false
+  control[4] (x=16.0 y=179.3 w=12.0 h=12.0 maxY=191.3) label="Collapse section" id="chevron.right" chrome=false
+  detail texts drawn above y=220: 0
+  OVERLAP COUNT: 0
+  sidebar marker "Files": PRESENT -> SIDEBAR/OUTLINE SCREEN
+  cells on screen: 10
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  RENAME-BEARING ELEMENTS: 0
+  all buttons (14): "Back", "QA31, Actions Menu", "Files", "Outline", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section"
+
+  Q2 "Outline" toolbar item present in the outline screen's bar: false
+    LIVE-QUERY DETAIL-TEXT MATCHES while outline is on top (round trip 6): 0
+    row "1.1 Nested heading": live matches=1
+      candidate[0] (x=56.0 y=282.2 w=106.7 h=14.3 maxY=296.5) hittable=true
+    after tap: onDocumentScreen=true outlineButtonPresent=true
+    scrolled heading "1.1 Nested heading" now at (x=24.0 y=130.0 w=172.3 h=24.0 maxY=154.0)
+OUTLINE-ROW TAP SUCCESSES: 6/6
+--- iPhone state after 6 round trips: document screen ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+  total nav-bar band height: 54.0pt
+    navBar[0] controls (3):
+      (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton"
+      (x=76.0 y=66.0 w=36.0 h=36.0 maxY=102.0) label="Outline" id=""
+      (x=128.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id=""
+  controls in top band (y<220): 3
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton" chrome=true
+  control[1] (x=76.0 y=66.0 w=36.0 h=36.0 maxY=102.0) label="Outline" id="" chrome=true
+  control[2] (x=128.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id="" chrome=true
+  detail texts drawn above y=220: 7
+    bandText[0] (x=24.0 y=-217.0 w=296.7 h=38.3 maxY=-178.7) "Markdown Viewer QA"
+    bandText[1] (x=24.0 y=-166.7 w=353.7 h=64.0 maxY=-102.7) "An iOS/iPadOS on-device verification doc"
+    bandText[2] (x=50.0 y=-90.7 w=309.3 h=64.0 maxY=-26.7) "A blockquote line, used to check the lef"
+    bandText[3] (x=24.0 y=-0.7 w=264.0 h=28.7 maxY=28.0) "Chapter 1 — Inline styles"
+    bandText[4] (x=24.0 y=40.0 w=331.7 h=64.0 maxY=104.0) "Paragraph text under a level-2 heading. "
+      *** OVERLAP bandText[4] x control[0] "Back"
+      *** OVERLAP bandText[4] x control[1] "Outline"
+      *** OVERLAP bandText[4] x control[2] "QA31, Actions Menu"
+    bandText[5] (x=24.0 y=130.0 w=172.3 h=24.0 maxY=154.0) "1.1 Nested heading"
+    bandText[6] (x=24.0 y=166.0 w=308.0 h=41.0 maxY=207.0) "Deeper nesting exists so the outline tre"
+  OVERLAP COUNT: 3
+  topmost detail text: "Markdown Viewer QA" (x=24.0 y=-217.0 w=296.7 h=38.3 maxY=-178.7)
+  H1 "Markdown Viewer QA" (x=24.0 y=-217.0 w=296.7 h=38.3 maxY=-178.7)
+  sidebar marker "Files": absent -> DOCUMENT SCREEN
+  cells on screen: 0
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  RENAME-BEARING ELEMENTS: 0
+  all buttons (3): "Back", "Outline", "QA31, Actions Menu"
+
+=== scroll-under-chrome exposure (informational, pre-existing issue) ===
+--- iPhone scrolled state: band overlap census ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+  total nav-bar band height: 54.0pt
+    navBar[0] controls (3):
+      (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton"
+      (x=76.0 y=66.0 w=36.0 h=36.0 maxY=102.0) label="Outline" id=""
+      (x=128.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id=""
+  controls in top band (y<130): 3
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton" chrome=true
+  control[1] (x=76.0 y=66.0 w=36.0 h=36.0 maxY=102.0) label="Outline" id="" chrome=true
+  control[2] (x=128.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id="" chrome=true
+  detail texts drawn above y=130: 5
+    bandText[0] (x=24.0 y=-217.0 w=296.7 h=38.3 maxY=-178.7) "Markdown Viewer QA"
+    bandText[1] (x=24.0 y=-166.7 w=353.7 h=64.0 maxY=-102.7) "An iOS/iPadOS on-device verification doc"
+    bandText[2] (x=50.0 y=-90.7 w=309.3 h=64.0 maxY=-26.7) "A blockquote line, used to check the lef"
+    bandText[3] (x=24.0 y=-0.7 w=264.0 h=28.7 maxY=28.0) "Chapter 1 — Inline styles"
+    bandText[4] (x=24.0 y=40.0 w=331.7 h=64.0 maxY=104.0) "Paragraph text under a level-2 heading. "
+      *** OVERLAP bandText[4] x control[0] "Back"
+      *** OVERLAP bandText[4] x control[1] "Outline"
+      *** OVERLAP bandText[4] x control[2] "QA31, Actions Menu"
+  OVERLAP COUNT: 3
+  topmost detail text: "Markdown Viewer QA" (x=24.0 y=-217.0 w=296.7 h=38.3 maxY=-178.7)
+  H1 "Markdown Viewer QA" (x=24.0 y=-217.0 w=296.7 h=38.3 maxY=-178.7)
+  sidebar marker "Files": absent -> DOCUMENT SCREEN
+  cells on screen: 0
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  RENAME-BEARING ELEMENTS: 0
+  all buttons (3): "Back", "Outline", "QA31, Actions Menu"
+
+--- iPhone final: after tapping Back ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 2
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+    navBar[1] (x=8.0 y=350.7 w=386.0 h=51.9 maxY=402.5) id="FullDocumentManagerViewControllerNavigationBar"
+  total nav-bar band height: 340.5pt
+    navBar[0] controls (2):
+      (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton"
+      (x=128.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id=""
+    navBar[1] controls (2):
+      (x=286.5 y=354.5 w=34.6 h=34.6 maxY=389.1) label="More" id="OverflowBarButtonItem"
+      (x=340.2 y=354.5 w=34.6 h=34.6 maxY=389.1) label="Search" id=""
+  controls in top band (y<220): 2
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton" chrome=true
+  control[1] (x=128.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id="" chrome=true
+  detail texts drawn above y=220: 1
+    bandText[0] (x=57.7 y=187.7 w=286.7 h=44.0 maxY=231.7) "MarkdownViewer"
+  OVERLAP COUNT: 0
+  topmost detail text: "MarkdownViewer" (x=57.7 y=187.7 w=286.7 h=44.0 maxY=231.7)
+  sidebar marker "Files": absent -> DOCUMENT SCREEN
+  cells on screen: 3
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  RENAME-BEARING ELEMENTS: 0
+  all buttons (7): "Back", "QA31, Actions Menu", "More", "Search", "Recents", "Shared", "Browse"
+
+  Q5 reached the document browser: true

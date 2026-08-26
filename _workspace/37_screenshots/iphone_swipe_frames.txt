@@ -1,0 +1,52 @@
+document opened on attempt 1
+
+round 1: on outline screen = true
+  slow held drag did not pop; retrying as a flick
+--- iPhone edge-swipe round 1: after swiping back from the outline ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+  total nav-bar band height: 54.0pt
+    navBar[0] controls (2):
+      (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton"
+      (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id=""
+  controls in top band (y<220): 5
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton" chrome=true
+  control[1] (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id="" chrome=true
+  control[2] (x=8.0 y=122.0 w=193.0 h=32.0 maxY=154.0) label="Files" id="" chrome=false
+  control[3] (x=201.0 y=122.0 w=193.0 h=32.0 maxY=154.0) label="Outline" id="" chrome=false
+  control[4] (x=16.0 y=179.3 w=12.0 h=12.0 maxY=191.3) label="Collapse section" id="chevron.right" chrome=false
+  detail texts drawn above y=220: 0
+  OVERLAP COUNT: 0
+  sidebar marker "Files": PRESENT -> SIDEBAR/OUTLINE SCREEN
+  cells on screen: 10
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  RENAME-BEARING ELEMENTS: 0
+  all buttons (14): "Back", "QA31, Actions Menu", "Files", "Outline", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section"
+
+  EDGE SWIPE RETURNED TO THE DOCUMENT: false
+round 2: on outline screen = true
+  slow held drag did not pop; retrying as a flick
+--- iPhone edge-swipe round 2: after swiping back from the outline ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+  total nav-bar band height: 54.0pt
+    navBar[0] controls (2):
+      (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton"
+      (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id=""
+  controls in top band (y<220): 5
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton" chrome=true
+  control[1] (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id="" chrome=true
+  control[2] (x=8.0 y=122.0 w=193.0 h=32.0 maxY=154.0) label="Files" id="" chrome=false
+  control[3] (x=201.0 y=122.0 w=193.0 h=32.0 maxY=154.0) label="Outline" id="" chrome=false
+  control[4] (x=16.0 y=179.3 w=12.0 h=12.0 maxY=191.3) label="Collapse section" id="chevron.right" chrome=false
+  detail texts drawn above y=220: 0
+  OVERLAP COUNT: 0
+  sidebar marker "Files": PRESENT -> SIDEBAR/OUTLINE SCREEN
+  cells on screen: 10
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  RENAME-BEARING ELEMENTS: 0
+  all buttons (14): "Back", "QA31, Actions Menu", "Files", "Outline", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section"
+
+  EDGE SWIPE RETURNED TO THE DOCUMENT: false

@@ -1,0 +1,533 @@
+import XCTest
+
+/// QA driver for `_workspace/37_qa_report.md` — independent verification of
+/// commit 3aaf14e (single navigation bar on the iPhone compact document screen).
+/// Frames come from a whole-tree `XCUIElementSnapshot` per state; the outline-row
+/// taps deliberately go through *live* queries, because the trap the app track
+/// reported (two hosting controllers alive at once) shows up precisely as a live
+/// query enumerating the detail column's text while the outline is on top.
+final class QA37Tests: XCTestCase {
+
+    var log = ""
+    var logName = "frames.txt"
+
+    override func setUp() { continueAfterFailure = true }
+    override func tearDown() { if !log.isEmpty { attachLog(logName) } }
+
+    // MARK: - snapshot plumbing
+
+    struct Node {
+        let type: XCUIElement.ElementType
+        let label: String
+        let identifier: String
+        let frame: CGRect
+        let ancestors: [XCUIElement.ElementType]
+    }
+
+    func flatten(_ s: XCUIElementSnapshot, _ ancestors: [XCUIElement.ElementType] = [], into out: inout [Node]) {
+        out.append(Node(type: s.elementType, label: s.label, identifier: s.identifier,
+                        frame: s.frame, ancestors: ancestors))
+        let next = ancestors + [s.elementType]
+        for c in s.children { flatten(c, next, into: &out) }
+    }
+
+    func nodes(_ app: XCUIApplication) -> [Node] {
+        var out: [Node] = []
+        // swiftlint:disable:next force_try
+        let snap = try! app.snapshot()
+        flatten(snap, [], into: &out)
+        return out
+    }
+
+    func fmt(_ r: CGRect) -> String {
+        String(format: "(x=%.1f y=%.1f w=%.1f h=%.1f maxY=%.1f)",
+               r.minX, r.minY, r.width, r.height, r.maxY)
+    }
+
+    func p(_ s: String) { log += s + "\n"; print(s) }
+
+    func attachLog(_ name: String) {
+        let a = XCTAttachment(string: log)
+        a.name = name
+        a.lifetime = .keepAlways
+        add(a)
+        log = ""
+    }
+
+    func shot(_ app: XCUIApplication, _ name: String) {
+        let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        a.name = name
+        a.lifetime = .keepAlways
+        add(a)
+    }
+
+    // MARK: - classification
+
+    func isDocumentText(_ n: Node) -> Bool {
+        guard n.type == .staticText else { return false }
+        let chrome: Set<XCUIElement.ElementType> = [.navigationBar, .toolbar, .table, .collectionView, .tabBar]
+        return !n.ancestors.contains(where: { chrome.contains($0) })
+    }
+
+    func isChrome(_ n: Node) -> Bool {
+        let chrome: Set<XCUIElement.ElementType> = [.navigationBar, .toolbar, .tabBar]
+        return n.ancestors.contains(where: { chrome.contains($0) })
+    }
+
+    func sidebarVisible(_ ns: [Node]) -> Bool {
+        ns.contains { $0.type == .button && $0.label == "Files" }
+    }
+
+    // MARK: - state dump
+
+    @discardableResult
+    func dumpState(_ app: XCUIApplication, _ title: String, bandLimit: CGFloat = 220) -> [Node] {
+        let ns = nodes(app)
+        p("--- \(title) ---")
+        if let root = ns.first { p("  app.frame \(fmt(root.frame))") }
+
+        let bars = ns.filter { $0.type == .navigationBar }
+        p("  navigation bars: \(bars.count)")
+        for (i, b) in bars.enumerated() { p("    navBar[\(i)] \(fmt(b.frame)) id=\"\(b.identifier)\"") }
+        let chromeHeight = bars.map { $0.frame.maxY }.max().map { $0 - (bars.map { $0.frame.minY }.min() ?? 0) } ?? 0
+        p("  total nav-bar band height: \(String(format: "%.1f", chromeHeight))pt")
+
+        // Every control in each bar, so "are all three in one bar?" is answerable.
+        for (i, b) in bars.enumerated() {
+            let inBar = ns.filter { $0.type == .button && b.frame.intersects($0.frame) && $0.frame.width > 0 }
+                .sorted { $0.frame.minX < $1.frame.minX }
+            p("    navBar[\(i)] controls (\(inBar.count)):")
+            for c in inBar { p("      \(fmt(c.frame)) label=\"\(c.label)\" id=\"\(c.identifier)\"") }
+        }
+
+        let controls = ns.filter { $0.type == .button && $0.frame.minY < bandLimit && $0.frame.width > 0 }
+        p("  controls in top band (y<\(Int(bandLimit))): \(controls.count)")
+        for (i, c) in controls.enumerated() {
+            p("  control[\(i)] \(fmt(c.frame)) label=\"\(c.label)\" id=\"\(c.identifier)\" chrome=\(isChrome(c))")
+        }
+
+        let bandTexts = ns.filter { isDocumentText($0) && $0.frame.minY < bandLimit && !$0.label.isEmpty }
+        p("  detail texts drawn above y=\(Int(bandLimit)): \(bandTexts.count)")
+        var overlaps = 0
+        for (i, t) in bandTexts.enumerated() {
+            p("    bandText[\(i)] \(fmt(t.frame)) \"\(t.label.prefix(40))\"")
+            for (j, c) in controls.enumerated() where t.frame.intersects(c.frame) {
+                p("      *** OVERLAP bandText[\(i)] x control[\(j)] \"\(c.label)\"")
+                overlaps += 1
+            }
+        }
+        p("  OVERLAP COUNT: \(overlaps)")
+
+        let docTexts = ns.filter { isDocumentText($0) && !$0.label.isEmpty && $0.frame.height > 0 }
+            .sorted { $0.frame.minY < $1.frame.minY }
+        if let top = docTexts.first {
+            p("  topmost detail text: \"\(top.label.prefix(40))\" \(fmt(top.frame))")
+        }
+        if let h1 = docTexts.first(where: { $0.label.contains("Markdown Viewer QA") }) {
+            p("  H1 \"Markdown Viewer QA\" \(fmt(h1.frame))")
+        }
+
+        p("  sidebar marker \"Files\": \(sidebarVisible(ns) ? "PRESENT -> SIDEBAR/OUTLINE SCREEN" : "absent -> DOCUMENT SCREEN")")
+        p("  cells on screen: \(ns.filter { $0.type == .cell }.count)")
+
+        let own = ns.filter { $0.type == .button && $0.label == "Toggle Sidebar" }
+        let system = ns.filter { $0.type == .button && ($0.label == "Hide Sidebar" || $0.label == "Show Sidebar") }
+        p("  SIDEBAR-TOGGLE INVENTORY: own=\(own.count) system=\(system.count) total=\(own.count + system.count)")
+        for o in own { p("    own    \(fmt(o.frame))") }
+        for s in system { p("    system \(fmt(s.frame)) label=\"\(s.label)\"") }
+
+        let renameish = ns.filter { $0.label.localizedCaseInsensitiveContains("rename") }
+        p("  RENAME-BEARING ELEMENTS: \(renameish.count)")
+        for r in renameish { p("    \(fmt(r.frame)) type=\(r.type.rawValue) label=\"\(r.label)\"") }
+
+        let allButtons = ns.filter { $0.type == .button }.map { "\"\($0.label)\"" }
+        p("  all buttons (\(allButtons.count)): \(allButtons.joined(separator: ", "))")
+        p("")
+        return ns
+    }
+
+    // MARK: - opening the document
+
+    func openDocument(_ app: XCUIApplication) {
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30))
+        sleep(3)
+        for attempt in 1...12 {
+            let pred = NSPredicate(format: "label BEGINSWITH 'QA31'")
+            var hit: XCUIElement?
+            for q in [app.otherElements, app.cells, app.buttons, app.images, app.staticTexts] {
+                let m = q.matching(pred)
+                if m.count > 0 {
+                    for i in 0..<m.count where m.element(boundBy: i).exists {
+                        let e = m.element(boundBy: i)
+                        if e.frame.width > 20 && e.frame.height > 20 { hit = e; break }
+                    }
+                }
+                if hit != nil { break }
+            }
+            if let hit {
+                hit.doubleTap()
+                sleep(4)
+                if nodes(app).contains(where: { isDocumentText($0) && $0.label.contains("Markdown Viewer QA") }) {
+                    p("document opened on attempt \(attempt)\n")
+                    return
+                }
+                hit.tap()
+                sleep(4)
+                if nodes(app).contains(where: { isDocumentText($0) && $0.label.contains("Markdown Viewer QA") }) {
+                    p("document opened on attempt \(attempt) (single tap)\n")
+                    return
+                }
+            }
+            for name in ["On My iPad", "On My iPhone", "Browse", "Recents"] where app.buttons[name].exists {
+                app.buttons[name].tap()
+                sleep(2)
+            }
+            sleep(1)
+        }
+        XCTFail("could not open QA31.md")
+    }
+
+    /// The trap signature from `_workspace/36_app_summary.md`: while the outline
+    /// is on top, a *live* query must not be able to see the detail column's body
+    /// text. If it can, two hosting controllers are alive and row taps land in
+    /// the wrong input set.
+    @discardableResult
+    func liveQueryPollution(_ app: XCUIApplication, _ tag: String) -> Int {
+        let markers = [
+            "Paragraph text under a level-2 heading. The renderer must keep the paragraph color",
+            "A fenced block with no language tag."
+        ]
+        var total = 0
+        for m in markers {
+            let q = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", String(m.prefix(30))))
+            let c = q.count
+            total += c
+            if c > 0 {
+                for i in 0..<c {
+                    let e = q.element(boundBy: i)
+                    p("      polluting live match \(fmt(e.frame)) \"\(e.label.prefix(34))\"")
+                }
+            }
+        }
+        p("    LIVE-QUERY DETAIL-TEXT MATCHES while \(tag): \(total)")
+        return total
+    }
+
+    /// Live-query outline row tap, with a hard assertion. Returns success.
+    @discardableResult
+    func tapOutlineRow(_ app: XCUIApplication, _ title: String, attempt: Int) -> Bool {
+        let q = app.staticTexts.matching(NSPredicate(format: "label == %@", title))
+        let count = q.count
+        p("    row \"\(title)\": live matches=\(count)")
+        guard count > 0 else {
+            p("    !! FAIL: outline row \"\(title)\" not found on attempt \(attempt)")
+            XCTFail("outline row \"\(title)\" not found (attempt \(attempt))")
+            return false
+        }
+        var picked: XCUIElement?
+        for i in 0..<count {
+            let e = q.element(boundBy: i)
+            guard e.exists else { continue }
+            p("      candidate[\(i)] \(fmt(e.frame)) hittable=\(e.isHittable)")
+            if e.frame.minX < 380 && e.frame.height > 0 { picked = e }
+        }
+        guard let picked else {
+            p("    !! FAIL: no tappable match for \"\(title)\" on attempt \(attempt)")
+            XCTFail("no tappable outline row \"\(title)\" (attempt \(attempt))")
+            return false
+        }
+        picked.tap()
+        sleep(3)
+        let ns = nodes(app)
+        let onDocument = !sidebarVisible(ns)
+        let outlineButtonBack = ns.contains { $0.type == .button && $0.label == "Outline" && $0.frame.width > 0 }
+        p("    after tap: onDocumentScreen=\(onDocument) outlineButtonPresent=\(outlineButtonBack)")
+        XCTAssertTrue(onDocument, "tap on \"\(title)\" did not return to the document (attempt \(attempt))")
+        XCTAssertTrue(outlineButtonBack, "Outline button missing after returning from \"\(title)\" (attempt \(attempt))")
+        // Did it actually scroll? The tapped heading should be near the top.
+        if let heading = ns.filter({ isDocumentText($0) && $0.label == title }).first {
+            p("    scrolled heading \"\(title)\" now at \(fmt(heading.frame))")
+        } else {
+            p("    !! heading \"\(title)\" not in the detail snapshot after the jump")
+        }
+        return onDocument && outlineButtonBack
+    }
+
+    /// Taps whichever sidebar toggle is currently on screen. Returns its label.
+    @discardableResult
+    func tapSidebarToggle(_ app: XCUIApplication) -> String {
+        for label in ["Toggle Sidebar", "Hide Sidebar", "Show Sidebar"] {
+            let b = app.buttons[label]
+            if b.exists && b.isHittable { b.tap(); sleep(2); return label }
+        }
+        XCTFail("no sidebar toggle on screen to tap")
+        return "<none>"
+    }
+
+    // MARK: - iPhone
+
+    func testIPhone() {
+        logName = "iphone_frames.txt"
+        let app = XCUIApplication()
+        app.launch()
+        openDocument(app)
+
+        // ---- Q1: one bar on the document screen, all three controls in it
+        let s0 = dumpState(app, "iPhone state 0: freshly opened document")
+        shot(app, "iphone_00_document")
+        let bars0 = s0.filter { $0.type == .navigationBar }
+        XCTAssertEqual(bars0.count, 1, "document screen should have exactly one navigation bar")
+        if let bar = bars0.first {
+            for label in ["Back", "Outline"] {
+                let hit = s0.contains { $0.type == .button && $0.label == label && bar.frame.intersects($0.frame) }
+                p("  Q1 control \"\(label)\" inside navBar[0]: \(hit)")
+                XCTAssertTrue(hit, "\"\(label)\" is not inside the single navigation bar")
+            }
+            let actions = s0.first { $0.type == .button && $0.label.contains("Actions Menu") }
+            p("  Q1 control Actions Menu present=\(actions != nil) insideBar=\(actions.map { bar.frame.intersects($0.frame) } ?? false)")
+            XCTAssertNotNil(actions, "Actions Menu button missing from the document screen")
+        }
+        // ---- Q5a: the system Rename pill must stay suppressed
+        let renameOnDoc = s0.filter { $0.label.localizedCaseInsensitiveContains("rename") }
+        XCTAssertTrue(renameOnDoc.isEmpty, "system Rename resurfaced on the document screen")
+
+        // ---- Q3: six document -> outline -> heading round trips
+        let targets = [
+            "Chapter 4 — Scroll target",
+            "Chapter 1 — Inline styles",
+            "Chapter 3 — Tables",
+            "1.2 Lists",
+            "Chapter 2 — Code",
+            "1.1 Nested heading"
+        ]
+        var successes = 0
+        for (i, title) in targets.enumerated() {
+            let n = i + 1
+            p("=== round trip \(n): document -> outline -> \"\(title)\" ===")
+            let outlineButton = app.buttons["Outline"]
+            XCTAssertTrue(outlineButton.waitForExistence(timeout: 5), "Outline button missing before round trip \(n)")
+            XCTAssertTrue(outlineButton.isHittable, "Outline button not hittable before round trip \(n)")
+            outlineButton.tap()
+            sleep(2)
+
+            let ns = dumpState(app, "iPhone round trip \(n) — outline screen")
+            if n == 1 || n == targets.count { shot(app, String(format: "iphone_%02d_outline_rt%d", n * 2 - 1, n)) }
+
+            // ---- Q2: outline screen still one bar, no fourth control
+            let bars = ns.filter { $0.type == .navigationBar }
+            XCTAssertEqual(bars.count, 1, "outline screen should have exactly one navigation bar (round trip \(n))")
+            let barFrame = bars.first?.frame ?? .zero
+            let outlineItemLeaked = ns.contains { n in
+                n.type == .button && n.label == "Outline" && n.frame.width > 0 && barFrame.intersects(n.frame)
+            }
+            p("  Q2 \"Outline\" toolbar item present in the outline screen's bar: \(outlineItemLeaked)")
+            XCTAssertFalse(outlineItemLeaked, "the Outline toolbar item leaked onto the outline screen (round trip \(n))")
+
+            // ---- Q3 trap detector
+            let pollution = liveQueryPollution(app, "outline is on top (round trip \(n))")
+            XCTAssertEqual(pollution, 0, "live query saw detail text while the outline was on top (round trip \(n))")
+
+            if tapOutlineRow(app, title, attempt: n) { successes += 1 }
+            if n == 1 || n == targets.count { shot(app, String(format: "iphone_%02d_after_jump_rt%d", n * 2, n)) }
+        }
+        p("OUTLINE-ROW TAP SUCCESSES: \(successes)/\(targets.count)")
+        XCTAssertEqual(successes, targets.count, "not every outline row tap succeeded")
+
+        dumpState(app, "iPhone state after 6 round trips: document screen")
+        shot(app, "iphone_20_document_after_round_trips")
+
+        // ---- Q7: how much document text sits under the remaining bar
+        p("=== scroll-under-chrome exposure (informational, pre-existing issue) ===")
+        dumpState(app, "iPhone scrolled state: band overlap census", bandLimit: 130)
+        shot(app, "iphone_21_scrolled_band")
+
+        // ---- Q5: back to the document browser
+        let back = app.buttons["Back"]
+        XCTAssertTrue(back.exists && back.isHittable, "Back button missing on the document screen")
+        back.tap()
+        sleep(4)
+        let browser = dumpState(app, "iPhone final: after tapping Back")
+        shot(app, "iphone_22_browser")
+        let inBrowser = browser.contains { $0.type == .navigationBar && $0.identifier.contains("DocumentManager") }
+            || browser.contains { $0.type == .button && ["On My iPhone", "Browse", "Recents"].contains($0.label) }
+        p("  Q5 reached the document browser: \(inBrowser)")
+        XCTAssertTrue(inBrowser, "Back did not reach the document browser")
+    }
+
+    // MARK: - iPhone: the document title menu must stay empty of Rename
+
+    func testIPhoneTitleMenu() {
+        logName = "iphone_titlemenu_frames.txt"
+        let app = XCUIApplication()
+        app.launch()
+        openDocument(app)
+
+        let menu = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Actions Menu'")).firstMatch
+        XCTAssertTrue(menu.waitForExistence(timeout: 5), "Actions Menu button missing")
+        menu.tap()
+        sleep(3)
+        let ns = dumpState(app, "title menu state: after tapping the document title menu")
+        shot(app, "iphone_titlemenu_open")
+        let renameish = ns.filter { $0.label.localizedCaseInsensitiveContains("rename") }
+        p("  TITLE-MENU RENAME ITEMS: \(renameish.count)")
+        XCTAssertTrue(renameish.isEmpty, "the system Rename item came back into the document title menu")
+        // Dismiss whatever opened.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)).tap()
+        sleep(2)
+    }
+
+    // MARK: - iPhone: leaving the outline without picking a heading
+
+    /// With `CompactDetailChrome` now hiding the stack's bar on *both* columns,
+    /// nothing on the outline screen says "back to the document" — the doc
+    /// comment says the edge swipe covers it. Check that it actually does, twice.
+    func testIPhoneEdgeSwipeBack() {
+        logName = "iphone_swipe_frames.txt"
+        let app = XCUIApplication()
+        app.launch()
+        openDocument(app)
+
+        for round in 1...2 {
+            XCTAssertTrue(app.buttons["Outline"].waitForExistence(timeout: 5))
+            app.buttons["Outline"].tap()
+            sleep(2)
+            let onOutline = sidebarVisible(nodes(app))
+            p("round \(round): on outline screen = \(onOutline)")
+            XCTAssertTrue(onOutline)
+
+            // Two shapes of the gesture, so a negative result is not just an
+            // artefact of one synthetic drag: a slow held drag, then a flick.
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.005, dy: 0.55))
+            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.55))
+            start.press(forDuration: 0.2, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.5)
+            sleep(3)
+            if sidebarVisible(nodes(app)) {
+                p("  slow held drag did not pop; retrying as a flick")
+                start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0.0)
+                sleep(3)
+            }
+            let ns = dumpState(app, "iPhone edge-swipe round \(round): after swiping back from the outline")
+            shot(app, String(format: "iphone_swipe_%02d", round))
+            let backOnDocument = !sidebarVisible(ns)
+                && ns.contains { $0.type == .button && $0.label == "Outline" && $0.frame.width > 0 }
+            p("  EDGE SWIPE RETURNED TO THE DOCUMENT: \(backOnDocument)")
+            XCTAssertTrue(backOnDocument, "edge swipe did not return to the document (round \(round))")
+        }
+    }
+
+    // MARK: - iPhone: Files-tab rename
+
+    func testIPhoneRename() {
+        logName = "iphone_rename_frames.txt"
+        let app = XCUIApplication()
+        app.launch()
+        openDocument(app)
+
+        app.buttons["Outline"].tap()
+        sleep(2)
+        XCTAssertTrue(app.buttons["Files"].waitForExistence(timeout: 5))
+        app.buttons["Files"].tap()
+        sleep(2)
+        dumpState(app, "rename state 0: Files tab")
+        shot(app, "rename_00_files_tab")
+
+        let row = app.staticTexts["QA31.md"]
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "QA31.md is not listed in the Files tab")
+        row.press(forDuration: 1.2)
+        sleep(2)
+        dumpState(app, "rename state 1: context menu")
+        shot(app, "rename_01_context_menu")
+
+        let renameItem = app.buttons["Rename…"]
+        XCTAssertTrue(renameItem.waitForExistence(timeout: 5), "Rename… missing from the Files-tab context menu")
+        renameItem.tap()
+        sleep(2)
+        dumpState(app, "rename state 2: rename alert")
+        shot(app, "rename_02_alert")
+
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "rename alert has no text field")
+        field.tap()
+        // Clear and type the new name.
+        if let value = field.value as? String, !value.isEmpty {
+            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: value.count + 2))
+        }
+        field.typeText("QA31renamed")
+        let confirm = app.buttons["Rename"]
+        XCTAssertTrue(confirm.exists, "rename alert has no Rename button")
+        confirm.tap()
+        sleep(3)
+        let after = dumpState(app, "rename state 3: after renaming to QA31renamed")
+        shot(app, "rename_03_after_rename")
+        let renamed = after.contains { $0.type == .staticText && $0.label.contains("QA31renamed") }
+        p("  RENAME APPLIED: \(renamed)")
+        XCTAssertTrue(renamed, "the Files-tab rename did not take effect")
+
+        // Put it back so the fixture survives.
+        let row2 = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'QA31renamed'")).firstMatch
+        if row2.waitForExistence(timeout: 5) {
+            row2.press(forDuration: 1.2)
+            sleep(2)
+            if app.buttons["Rename…"].waitForExistence(timeout: 5) {
+                app.buttons["Rename…"].tap()
+                sleep(2)
+                let f2 = app.textFields.firstMatch
+                if f2.waitForExistence(timeout: 5) {
+                    f2.tap()
+                    if let value = f2.value as? String, !value.isEmpty {
+                        f2.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: value.count + 2))
+                    }
+                    f2.typeText("QA31")
+                    if app.buttons["Rename"].exists { app.buttons["Rename"].tap(); sleep(3) }
+                }
+            }
+        }
+        let restored = dumpState(app, "rename state 4: after restoring QA31.md")
+        shot(app, "rename_04_restored")
+        p("  FIXTURE RESTORED: \(restored.contains { $0.type == .staticText && $0.label == "QA31.md" })")
+    }
+
+    // MARK: - iPad regression against the 34_qa_report baseline
+
+    func testIPad() {
+        logName = "ipad_frames.txt"
+        let app = XCUIApplication()
+        app.launch()
+        openDocument(app)
+
+        dumpState(app, "state 0: freshly opened document, nothing touched")
+        shot(app, "ipad_00_fresh_open")
+
+        tapOutlineRowIPad(app, "Chapter 4 — Scroll target")
+        dumpState(app, "state 1: jumped to Chapter 4, sidebar as-is")
+        shot(app, "ipad_01_jump_ch4_sidebar_visible")
+
+        p("tapped: \(tapSidebarToggle(app))")
+        dumpState(app, "state 2: after 1st toggle (expect HIDDEN), still scrolled")
+        shot(app, "ipad_02_jump_ch4_sidebar_hidden")
+
+        for i in 3...8 {
+            p("tapped: \(tapSidebarToggle(app))")
+            dumpState(app, "state \(i): after toggle #\(i - 1)")
+            shot(app, String(format: "ipad_%02d_toggle_%d", i, i - 1))
+        }
+    }
+
+    /// iPad rows use `List(selection:)`, so no push happens — a plain tap, no
+    /// post-tap document assertion.
+    func tapOutlineRowIPad(_ app: XCUIApplication, _ title: String) {
+        let q = app.staticTexts.matching(NSPredicate(format: "label == %@", title))
+        guard q.count > 0 else { p("!! outline row \"\(title)\" not found"); return }
+        var picked: XCUIElement?
+        for i in 0..<q.count {
+            let e = q.element(boundBy: i)
+            guard e.exists else { continue }
+            p("  row candidate[\(i)] \(fmt(e.frame))")
+            if e.frame.minX < 380 && e.frame.height > 0 { picked = e }
+        }
+        guard let picked else { p("!! no sidebar-column match for \"\(title)\""); return }
+        picked.tap()
+        sleep(3)
+        p("tapped outline row \"\(title)\" at \(fmt(picked.frame))")
+    }
+}

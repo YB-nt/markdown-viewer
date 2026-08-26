@@ -1,0 +1,28 @@
+document opened on attempt 1
+
+--- title menu state: after tapping the document title menu ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+  total nav-bar band height: 54.0pt
+    navBar[0] controls (3):
+      (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton"
+      (x=76.0 y=66.0 w=36.0 h=36.0 maxY=102.0) label="Outline" id=""
+      (x=128.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id=""
+  controls in top band (y<220): 3
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton" chrome=true
+  control[1] (x=76.0 y=66.0 w=36.0 h=36.0 maxY=102.0) label="Outline" id="" chrome=true
+  control[2] (x=128.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id="" chrome=true
+  detail texts drawn above y=220: 2
+    bandText[0] (x=24.0 y=154.0 w=296.7 h=38.3 maxY=192.3) "Markdown Viewer QA"
+    bandText[1] (x=24.0 y=204.3 w=353.7 h=64.0 maxY=268.3) "An iOS/iPadOS on-device verification doc"
+  OVERLAP COUNT: 0
+  topmost detail text: "Markdown Viewer QA" (x=24.0 y=154.0 w=296.7 h=38.3 maxY=192.3)
+  H1 "Markdown Viewer QA" (x=24.0 y=154.0 w=296.7 h=38.3 maxY=192.3)
+  sidebar marker "Files": absent -> DOCUMENT SCREEN
+  cells on screen: 0
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  RENAME-BEARING ELEMENTS: 0
+  all buttons (3): "Back", "Outline", "QA31, Actions Menu"
+
+  TITLE-MENU RENAME ITEMS: 0
