@@ -1,0 +1,46 @@
+open attempt 1 via 75 (x=314.2 y=550.4 w=126.5 h=187.1 maxY=737.4)
+document opened on attempt 1
+app.frame w=1032.0 h=1376.0
+--- state 1: sidebar visible, document at top ---
+floating controls in detail top band: 1
+  control[0] (x=270.0 y=86.0 w=44.0 h=44.0 maxY=130.0) label="Back" id="BackButton"
+static texts labelled "Markdown Viewer QA": 2
+  text[0] (x=58.0 y=201.5 w=134.5 h=16.0 maxY=217.5)
+  text[1] (x=274.0 y=226.0 w=297.0 h=38.5 maxY=264.5)
+  OVERLAP control[0] x "Markdown Viewer QA": NONE  (vertical gap 96.0pt)
+  topmost detail text: "Markdown Viewer QA" (x=274.0 y=226.0 w=297.0 h=38.5 maxY=264.5)
+  OVERLAP control[0] x topmostText: NONE (vertical gap 96.0pt)
+outline row "Chapter 4 — Scroll target" (x=70.0 y=618.2 w=146.5 h=14.5 maxY=632.8)
+tapping via cell
+--- state 2: after outline jump to Chapter 4 — Scroll target (sidebar visible) ---
+floating controls in detail top band: 1
+  control[0] (x=270.0 y=86.0 w=44.0 h=44.0 maxY=130.0) label="Back" id="BackButton"
+static texts labelled "Chapter 4 — Scroll target": 2
+  text[0] (x=70.0 y=618.2 w=146.5 h=14.5 maxY=632.8)
+  text[1] (x=274.0 y=1164.5 w=272.0 h=29.0 maxY=1193.5)
+  OVERLAP control[0] x "Chapter 4 — Scroll target": NONE  (vertical gap 1034.5pt)
+  topmost detail text: "Level-4 heading to push the outline tree one more level in." (x=274.0 y=62.0 w=397.5 h=18.0 maxY=80.0)
+  OVERLAP control[0] x topmostText: NONE (vertical gap -68.0pt)
+sidebar toggle (x=191.5 y=90.0 w=54.5 h=36.0 maxY=126.0) label="Hide Sidebar" id=""
+--- state 3: sidebar collapsed, after outline jump ---
+floating controls in detail top band: 2
+  control[0] (x=66.0 y=86.0 w=44.0 h=44.0 maxY=130.0) label="Back" id="BackButton"
+  control[1] (x=14.0 y=90.0 w=36.0 h=36.0 maxY=126.0) label="Show Sidebar" id=""
+static texts labelled "Chapter 4 — Scroll target": 1
+  text[0] (x=24.0 y=1164.5 w=272.0 h=29.0 maxY=1193.5)
+  OVERLAP control[0] x "Chapter 4 — Scroll target": NONE  (vertical gap 1034.5pt)
+  OVERLAP control[1] x "Chapter 4 — Scroll target": NONE  (vertical gap 1038.5pt)
+  topmost detail text: "Level-4 heading to push the outline tree one more level in." (x=24.0 y=62.0 w=397.5 h=18.0 maxY=80.0)
+  OVERLAP control[0] x topmostText: NONE (vertical gap -68.0pt)
+  OVERLAP control[1] x topmostText: NONE (vertical gap -64.0pt)
+--- state 4: sidebar collapsed, scrolled to top ---
+floating controls in detail top band: 2
+  control[0] (x=66.0 y=86.0 w=44.0 h=44.0 maxY=130.0) label="Back" id="BackButton"
+  control[1] (x=14.0 y=90.0 w=36.0 h=36.0 maxY=126.0) label="Show Sidebar" id=""
+static texts labelled "Markdown Viewer QA": 1
+  text[0] (x=24.0 y=226.0 w=297.0 h=38.5 maxY=264.5)
+  OVERLAP control[0] x "Markdown Viewer QA": NONE  (vertical gap 96.0pt)
+  OVERLAP control[1] x "Markdown Viewer QA": NONE  (vertical gap 100.0pt)
+  topmost detail text: "Markdown Viewer QA" (x=24.0 y=226.0 w=297.0 h=38.5 maxY=264.5)
+  OVERLAP control[0] x topmostText: NONE (vertical gap 96.0pt)
+  OVERLAP control[1] x topmostText: NONE (vertical gap 100.0pt)

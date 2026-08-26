@@ -1,0 +1,94 @@
+open attempt 1: live query matches=1
+  candidate[0] (x=17.6 y=412.1 w=117.1 h=182.1 maxY=594.3) label="QA31, md, 7:47 AM, 2 KB"
+document opened on attempt 1
+
+--- iPhone state 0: freshly opened document ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  controls in top band (y<220): 3
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) type=9 label="Back" id="BackButton" chrome=true
+  control[1] (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) type=9 label="QA31, Actions Menu" id="" chrome=true
+  control[2] (x=20.0 y=120.0 w=36.0 h=36.0 maxY=156.0) type=9 label="Outline" id="" chrome=true
+  detail texts drawn above y=220: 1
+    bandText[0] (x=24.0 y=208.0 w=296.7 h=38.3 maxY=246.3) "Markdown Viewer QA"
+  OVERLAP COUNT: 0
+  topmost detail text: "Markdown Viewer QA" (x=24.0 y=208.0 w=296.7 h=38.3 maxY=246.3)
+  sidebar marker "Files" absent -> SIDEBAR HIDDEN
+  cells on screen: 0
+  SIDEBAR-TOGGLE INVENTORY: own("Toggle Sidebar")=0 system("Hide/Show Sidebar")=0 total=0
+  navigation bars: 2
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+    navBar[1] (x=0.0 y=116.0 w=402.0 h=54.0 maxY=170.0) id="_TtGC7SwiftUI32NavigationStackHosting"
+  all buttons (3): "Back", "QA31, Actions Menu", "Outline"
+
+--- iPhone state 1: outline screen ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  controls in top band (y<220): 5
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) type=9 label="Back" id="BackButton" chrome=true
+  control[1] (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) type=9 label="QA31, Actions Menu" id="" chrome=true
+  control[2] (x=8.0 y=122.0 w=193.0 h=32.0 maxY=154.0) type=9 label="Files" id="" chrome=false
+  control[3] (x=201.0 y=122.0 w=193.0 h=32.0 maxY=154.0) type=9 label="Outline" id="" chrome=false
+  control[4] (x=16.0 y=179.3 w=12.0 h=12.0 maxY=191.3) type=9 label="Collapse section" id="chevron.right" chrome=false
+  detail texts drawn above y=220: 0
+  OVERLAP COUNT: 0
+  sidebar marker "Files" (x=8.0 y=122.0 w=193.0 h=32.0 maxY=154.0) -> SIDEBAR VISIBLE
+  cells on screen: 10
+  SIDEBAR-TOGGLE INVENTORY: own("Toggle Sidebar")=0 system("Hide/Show Sidebar")=0 total=0
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+  all buttons (14): "Back", "QA31, Actions Menu", "Files", "Outline", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section"
+
+  row candidate[0] (x=44.0 y=594.2 w=146.3 h=14.3 maxY=608.5)
+tapped outline row "Chapter 4 — Scroll target" at (x=24.0 y=608.7 w=271.7 h=28.7 maxY=637.3)
+--- iPhone state 2: after jump to Chapter 4 ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  controls in top band (y<220): 3
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) type=9 label="Back" id="BackButton" chrome=true
+  control[1] (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) type=9 label="QA31, Actions Menu" id="" chrome=true
+  control[2] (x=20.0 y=120.0 w=36.0 h=36.0 maxY=156.0) type=9 label="Outline" id="" chrome=true
+  detail texts drawn above y=220: 31
+    bandText[0] (x=24.0 y=-661.0 w=308.0 h=41.0 maxY=-620.0) "Deeper nesting exists so the outline tre"
+    bandText[1] (x=24.0 y=-594.0 w=118.3 h=20.3 maxY=-573.7) "1.1.1 Third level"
+    bandText[2] (x=24.0 y=-561.7 w=346.0 h=41.0 maxY=-520.7) "Level-4 heading to push the outline tree"
+    bandText[3] (x=24.0 y=-494.7 w=74.3 h=24.0 maxY=-470.7) "1.2 Lists"
+    bandText[4] (x=39.0 y=-458.7 w=7.0 h=18.0 maxY=-440.7) "•"
+    bandText[5] (x=52.0 y=-458.7 w=136.3 h=18.0 maxY=-440.7) "Unordered item one"
+    bandText[6] (x=39.0 y=-434.7 w=7.0 h=18.0 maxY=-416.7) "•"
+    bandText[7] (x=52.0 y=-434.7 w=136.0 h=18.0 maxY=-416.7) "Unordered item two"
+    bandText[8] (x=67.0 y=-404.7 w=7.0 h=18.0 maxY=-386.7) "•"
+    bandText[9] (x=80.0 y=-404.7 w=161.0 h=18.0 maxY=-386.7) "Nested unordered child"
+    bandText[10] (x=67.0 y=-380.7 w=7.0 h=18.0 maxY=-362.7) "•"
+    bandText[11] (x=80.0 y=-380.7 w=142.3 h=18.0 maxY=-362.7) "Another nested child"
+    bandText[12] (x=39.0 y=-356.7 w=7.0 h=18.0 maxY=-338.7) "•"
+    bandText[13] (x=52.0 y=-356.7 w=146.7 h=18.0 maxY=-338.7) "Unordered item three"
+    bandText[14] (x=35.3 y=-326.7 w=10.7 h=18.0 maxY=-308.7) "1."
+    bandText[15] (x=52.0 y=-326.7 w=119.7 h=18.0 maxY=-308.7) "Ordered item one"
+    bandText[16] (x=33.0 y=-302.7 w=13.0 h=18.0 maxY=-284.7) "2."
+    bandText[17] (x=52.0 y=-302.7 w=119.3 h=18.0 maxY=-284.7) "Ordered item two"
+    bandText[18] (x=33.0 y=-278.7 w=13.0 h=18.0 maxY=-260.7) "3."
+    bandText[19] (x=52.0 y=-278.7 w=130.0 h=18.0 maxY=-260.7) "Ordered item three"
+    bandText[20] (x=52.0 y=-248.7 w=141.7 h=18.0 maxY=-230.7) "Completed task item"
+    bandText[21] (x=52.0 y=-224.7 w=142.7 h=18.0 maxY=-206.7) "Incomplete task item"
+    bandText[22] (x=24.0 y=-180.7 w=197.0 h=28.7 maxY=-152.0) "Chapter 2 — Code"
+    bandText[23] (x=24.0 y=-140.0 w=338.3 h=41.0 maxY=-99.0) "Fenced block with a language tag (highli"
+    bandText[24] (x=36.0 y=-75.0 w=273.3 h=77.7 maxY=2.7) "struct OutlineItem: Identifiable {
+    l"
+    bandText[25] (x=36.0 y=38.7 w=345.7 h=31.3 maxY=70.0) "A fenced block with no language tag.
+Sec"
+      *** OVERLAP bandText[25] x control[0] "Back"
+    bandText[26] (x=24.0 y=108.0 w=209.7 h=28.7 maxY=136.7) "Chapter 3 — Tables"
+      *** OVERLAP bandText[26] x control[2] "Outline"
+    bandText[27] (x=24.0 y=148.7 w=229.0 h=18.0 maxY=166.7) "A plain GFM table with alignment:"
+      *** OVERLAP bandText[27] x control[2] "Outline"
+    bandText[28] (x=36.0 y=190.7 w=28.3 h=18.0 maxY=208.7) "Left"
+    bandText[29] (x=80.3 y=190.7 w=48.7 h=18.0 maxY=208.7) "Center"
+    bandText[30] (x=145.0 y=190.7 w=38.0 h=18.0 maxY=208.7) "Right"
+  OVERLAP COUNT: 3
+  topmost detail text: "Deeper nesting exists so the outline tre" (x=24.0 y=-661.0 w=308.0 h=41.0 maxY=-620.0)
+  sidebar marker "Files" absent -> SIDEBAR HIDDEN
+  cells on screen: 0
+  SIDEBAR-TOGGLE INVENTORY: own("Toggle Sidebar")=0 system("Hide/Show Sidebar")=0 total=0
+  navigation bars: 2
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+    navBar[1] (x=0.0 y=116.0 w=402.0 h=54.0 maxY=170.0) id="_TtGC7SwiftUI32NavigationStackHosting"
+  all buttons (3): "Back", "QA31, Actions Menu", "Outline"
+

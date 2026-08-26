@@ -1,0 +1,18 @@
+Pixel bleed-through measurement — detail top band, sidebar collapsed, scrolled to Chapter 4
+Rects are in POINTS and deliberately exclude every control glyph, so any bright
+pixel inside them can only be document text drawn through the chrome.
+Grayscale 0-255; theme.background measures 39.
+
+== BEFORE 5bc388d  (_workspace/31_screenshots/ipad_09_jump_ch4_collapsed.png)
+   "Level-4 heading..." row  (x120..420, y62..80)   max= 65 min= 39 mean= 42.4  px>90:     0 / 21600 (0.0%)
+   "1.2 Lists" row           (x50..98,  y106..130)  max=246 min= 38 mean= 57.3  px>90:   180 / 4608 (3.9%)
+   blank control rect        (x600..900,y40..80)    max= 39 min= 39 mean= 39.0  px>90:     0 / 48000 (0.0%)
+
+== AFTER  d219fa5  (_workspace/32_screenshots/ipad_03_jump_ch4_sidebar_hidden.png)
+   "Level-4 heading..." row  (x120..420, y62..80)   max= 65 min= 39 mean= 39.0  px>90:     0 / 21600 (0.0%)
+   "1.2 Lists" row           (x50..98,  y106..130)  max= 39 min= 39 mean= 39.0  px>90:     0 / 4608 (0.0%)
+   blank control rect        (x600..900,y40..80)    max= 39 min= 39 mean= 39.0  px>90:     0 / 48000 (0.0%)
+
+Reading: BEFORE, the "1.2 Lists" row reaches luminance 246 with 3.9% of its pixels
+above the text threshold — the heading is legibly showing through. AFTER, the same
+rect is a flat 39, identical to the blank control rect: nothing is drawn there at all.

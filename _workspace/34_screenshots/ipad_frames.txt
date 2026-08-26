@@ -1,0 +1,324 @@
+open attempt 1: live query matches=1
+  candidate[0] (x=37.5 y=550.4 w=126.5 h=187.1 maxY=737.4) label="QA31, md, Today, 11:14 AM, 2 KB"
+document opened on attempt 1
+
+--- state 0: freshly opened document, nothing touched ---
+  app.frame (x=0.0 y=0.0 w=1032.0 h=1376.0 maxY=1376.0)
+  controls in top band (y<220): 6
+  control[0] (x=10.0 y=32.0 w=44.0 h=44.0 maxY=76.0) type=9 label="Back" id="BackButton" chrome=true
+  control[1] (x=66.0 y=43.5 w=43.0 h=21.0 maxY=64.5) type=9 label="QA31, Actions Menu" id="" chrome=true
+  control[2] (x=191.5 y=90.0 w=54.5 h=36.0 maxY=126.0) type=9 label="Hide Sidebar" id="" chrome=true
+  control[3] (x=18.0 y=146.0 w=112.0 h=32.0 maxY=178.0) type=9 label="Files" id="" chrome=false
+  control[4] (x=130.0 y=146.0 w=112.0 h=32.0 maxY=178.0) type=9 label="Outline" id="" chrome=false
+  control[5] (x=42.0 y=203.5 w=12.0 h=12.0 maxY=215.5) type=9 label="Collapse section" id="chevron.right" chrome=false
+  detail texts drawn above y=220: 1
+    bandText[0] (x=274.0 y=172.0 w=297.0 h=38.5 maxY=210.5) "Markdown Viewer QA"
+  OVERLAP COUNT: 0
+  topmost detail text: "Markdown Viewer QA" (x=274.0 y=172.0 w=297.0 h=38.5 maxY=210.5)
+  sidebar marker "Files" (x=18.0 y=146.0 w=112.0 h=32.0 maxY=178.0) -> SIDEBAR VISIBLE
+  cells on screen: 10
+  SIDEBAR-TOGGLE INVENTORY: own("Toggle Sidebar")=0 system("Hide/Show Sidebar")=1 total=1
+    system (x=191.5 y=90.0 w=54.5 h=36.0 maxY=126.0) label="Hide Sidebar"
+  navigation bars: 2
+    navBar[0] (x=0.0 y=32.0 w=1032.0 h=54.0 maxY=86.0) id="QA31"
+    navBar[1] (x=10.0 y=86.0 w=240.0 h=54.0 maxY=140.0) id="_TtGC7SwiftUI32NavigationStackHosting"
+  all buttons (15): "Back", "QA31, Actions Menu", "Hide Sidebar", "Files", "Outline", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section"
+
+  row candidate[0] (x=274.0 y=1665.5 w=272.0 h=29.0 maxY=1694.5)
+  row candidate[1] (x=70.0 y=618.2 w=146.5 h=14.5 maxY=632.8)
+tapped outline row "Chapter 4 — Scroll target" at (x=70.0 y=618.2 w=146.5 h=14.5 maxY=632.8)
+--- state 1: jumped to Chapter 4, sidebar as-is ---
+  app.frame (x=0.0 y=0.0 w=1032.0 h=1376.0 maxY=1376.0)
+  controls in top band (y<220): 6
+  control[0] (x=10.0 y=32.0 w=44.0 h=44.0 maxY=76.0) type=9 label="Back" id="BackButton" chrome=true
+  control[1] (x=66.0 y=43.5 w=43.0 h=21.0 maxY=64.5) type=9 label="QA31, Actions Menu" id="" chrome=true
+  control[2] (x=191.5 y=90.0 w=54.5 h=36.0 maxY=126.0) type=9 label="Hide Sidebar" id="" chrome=true
+  control[3] (x=18.0 y=146.0 w=112.0 h=32.0 maxY=178.0) type=9 label="Files" id="" chrome=false
+  control[4] (x=130.0 y=146.0 w=112.0 h=32.0 maxY=178.0) type=9 label="Outline" id="" chrome=false
+  control[5] (x=42.0 y=203.5 w=12.0 h=12.0 maxY=215.5) type=9 label="Collapse section" id="chevron.right" chrome=false
+  detail texts drawn above y=220: 16
+    bandText[0] (x=274.0 y=-329.0 w=297.0 h=38.5 maxY=-290.5) "Markdown Viewer QA"
+    bandText[1] (x=274.0 y=-278.5 w=731.0 h=41.0 maxY=-237.5) "An iOS/iPadOS on-device verification doc"
+    bandText[2] (x=300.0 y=-225.5 w=706.5 h=41.0 maxY=-184.5) "A blockquote line, used to check the lef"
+    bandText[3] (x=274.0 y=-158.5 w=264.0 h=29.0 maxY=-129.5) "Chapter 1 — Inline styles"
+    bandText[4] (x=274.0 y=-117.5 w=698.0 h=41.0 maxY=-76.5) "Paragraph text under a level-2 heading. "
+    bandText[5] (x=274.0 y=-50.5 w=172.5 h=24.0 maxY=-26.5) "1.1 Nested heading"
+    bandText[6] (x=274.0 y=-14.5 w=508.5 h=18.0 maxY=3.5) "Deeper nesting exists so the outline tre"
+    bandText[7] (x=274.0 y=29.5 w=118.5 h=20.5 maxY=50.0) "1.1.1 Third level"
+    bandText[8] (x=274.0 y=62.0 w=397.5 h=18.0 maxY=80.0) "Level-4 heading to push the outline tree"
+    bandText[9] (x=274.0 y=106.0 w=74.5 h=24.0 maxY=130.0) "1.2 Lists"
+    bandText[10] (x=289.0 y=142.0 w=7.0 h=18.0 maxY=160.0) "•"
+    bandText[11] (x=302.0 y=142.0 w=136.5 h=18.0 maxY=160.0) "Unordered item one"
+    bandText[12] (x=289.0 y=166.0 w=7.0 h=18.0 maxY=184.0) "•"
+    bandText[13] (x=302.0 y=166.0 w=136.0 h=18.0 maxY=184.0) "Unordered item two"
+    bandText[14] (x=317.0 y=196.0 w=7.0 h=18.0 maxY=214.0) "•"
+    bandText[15] (x=330.0 y=196.0 w=161.0 h=18.0 maxY=214.0) "Nested unordered child"
+  OVERLAP COUNT: 0
+  topmost detail text: "Markdown Viewer QA" (x=274.0 y=-329.0 w=297.0 h=38.5 maxY=-290.5)
+  sidebar marker "Files" (x=18.0 y=146.0 w=112.0 h=32.0 maxY=178.0) -> SIDEBAR VISIBLE
+  cells on screen: 10
+  SIDEBAR-TOGGLE INVENTORY: own("Toggle Sidebar")=0 system("Hide/Show Sidebar")=1 total=1
+    system (x=191.5 y=90.0 w=54.5 h=36.0 maxY=126.0) label="Hide Sidebar"
+  navigation bars: 2
+    navBar[0] (x=0.0 y=32.0 w=1032.0 h=54.0 maxY=86.0) id="QA31"
+    navBar[1] (x=10.0 y=86.0 w=240.0 h=54.0 maxY=140.0) id="_TtGC7SwiftUI32NavigationStackHosting"
+  all buttons (15): "Back", "QA31, Actions Menu", "Hide Sidebar", "Files", "Outline", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section"
+
+tapped: Hide Sidebar
+--- state 2: after 1st toggle (expect HIDDEN), still scrolled ---
+  app.frame (x=0.0 y=0.0 w=1032.0 h=1376.0 maxY=1376.0)
+  controls in top band (y<220): 3
+  control[0] (x=10.0 y=32.0 w=44.0 h=44.0 maxY=76.0) type=9 label="Back" id="BackButton" chrome=true
+  control[1] (x=66.0 y=43.5 w=43.0 h=21.0 maxY=64.5) type=9 label="QA31, Actions Menu" id="" chrome=true
+  control[2] (x=4.0 y=88.0 w=44.0 h=44.0 maxY=132.0) type=9 label="Toggle Sidebar" id="sidebar.left" chrome=false
+  detail texts drawn above y=220: 16
+    bandText[0] (x=24.0 y=-260.0 w=297.0 h=38.5 maxY=-221.5) "Markdown Viewer QA"
+    bandText[1] (x=24.0 y=-209.5 w=856.0 h=18.0 maxY=-191.5) "An iOS/iPadOS on-device verification doc"
+    bandText[2] (x=50.0 y=-179.5 w=788.5 h=18.0 maxY=-161.5) "A blockquote line, used to check the lef"
+    bandText[3] (x=24.0 y=-135.5 w=264.0 h=29.0 maxY=-106.5) "Chapter 1 — Inline styles"
+    bandText[4] (x=24.0 y=-94.5 w=903.5 h=18.0 maxY=-76.5) "Paragraph text under a level-2 heading. "
+    bandText[5] (x=24.0 y=-50.5 w=172.5 h=24.0 maxY=-26.5) "1.1 Nested heading"
+    bandText[6] (x=24.0 y=-14.5 w=508.5 h=18.0 maxY=3.5) "Deeper nesting exists so the outline tre"
+    bandText[7] (x=24.0 y=29.5 w=118.5 h=20.5 maxY=50.0) "1.1.1 Third level"
+      *** OVERLAP bandText[7] x control[0] "Back"
+      *** OVERLAP bandText[7] x control[1] "QA31, Actions Menu"
+    bandText[8] (x=24.0 y=62.0 w=397.5 h=18.0 maxY=80.0) "Level-4 heading to push the outline tree"
+      *** OVERLAP bandText[8] x control[0] "Back"
+      *** OVERLAP bandText[8] x control[1] "QA31, Actions Menu"
+    bandText[9] (x=24.0 y=106.0 w=74.5 h=24.0 maxY=130.0) "1.2 Lists"
+      *** OVERLAP bandText[9] x control[2] "Toggle Sidebar"
+    bandText[10] (x=39.0 y=142.0 w=7.0 h=18.0 maxY=160.0) "•"
+    bandText[11] (x=52.0 y=142.0 w=136.5 h=18.0 maxY=160.0) "Unordered item one"
+    bandText[12] (x=39.0 y=166.0 w=7.0 h=18.0 maxY=184.0) "•"
+    bandText[13] (x=52.0 y=166.0 w=136.0 h=18.0 maxY=184.0) "Unordered item two"
+    bandText[14] (x=67.0 y=196.0 w=7.0 h=18.0 maxY=214.0) "•"
+    bandText[15] (x=80.0 y=196.0 w=161.0 h=18.0 maxY=214.0) "Nested unordered child"
+  OVERLAP COUNT: 5
+  topmost detail text: "Markdown Viewer QA" (x=24.0 y=-260.0 w=297.0 h=38.5 maxY=-221.5)
+  sidebar marker "Files" absent -> SIDEBAR HIDDEN
+  cells on screen: 0
+  SIDEBAR-TOGGLE INVENTORY: own("Toggle Sidebar")=1 system("Hide/Show Sidebar")=0 total=1
+    own    (x=4.0 y=88.0 w=44.0 h=44.0 maxY=132.0) label="Toggle Sidebar"
+  navigation bars: 1
+    navBar[0] (x=0.0 y=32.0 w=1032.0 h=54.0 maxY=86.0) id="QA31"
+  all buttons (3): "Back", "QA31, Actions Menu", "Toggle Sidebar"
+
+tapped: Toggle Sidebar
+--- state 3: after toggle #2 ---
+  app.frame (x=0.0 y=0.0 w=1032.0 h=1376.0 maxY=1376.0)
+  controls in top band (y<220): 6
+  control[0] (x=10.0 y=32.0 w=44.0 h=44.0 maxY=76.0) type=9 label="Back" id="BackButton" chrome=true
+  control[1] (x=66.0 y=43.5 w=43.0 h=21.0 maxY=64.5) type=9 label="QA31, Actions Menu" id="" chrome=true
+  control[2] (x=191.5 y=90.0 w=54.5 h=36.0 maxY=126.0) type=9 label="Hide Sidebar" id="" chrome=true
+  control[3] (x=18.0 y=146.0 w=112.0 h=32.0 maxY=178.0) type=9 label="Files" id="" chrome=false
+  control[4] (x=130.0 y=146.0 w=112.0 h=32.0 maxY=178.0) type=9 label="Outline" id="" chrome=false
+  control[5] (x=42.0 y=203.5 w=12.0 h=12.0 maxY=215.5) type=9 label="Collapse section" id="chevron.right" chrome=false
+  detail texts drawn above y=220: 12
+    bandText[0] (x=274.0 y=-260.0 w=297.0 h=38.5 maxY=-221.5) "Markdown Viewer QA"
+    bandText[1] (x=274.0 y=-209.5 w=731.0 h=41.0 maxY=-168.5) "An iOS/iPadOS on-device verification doc"
+    bandText[2] (x=300.0 y=-156.5 w=706.5 h=41.0 maxY=-115.5) "A blockquote line, used to check the lef"
+    bandText[3] (x=274.0 y=-89.5 w=264.0 h=29.0 maxY=-60.5) "Chapter 1 — Inline styles"
+    bandText[4] (x=274.0 y=-48.5 w=698.0 h=41.0 maxY=-7.5) "Paragraph text under a level-2 heading. "
+    bandText[5] (x=274.0 y=18.5 w=172.5 h=24.0 maxY=42.5) "1.1 Nested heading"
+    bandText[6] (x=274.0 y=54.5 w=508.5 h=18.0 maxY=72.5) "Deeper nesting exists so the outline tre"
+    bandText[7] (x=274.0 y=98.5 w=118.5 h=20.5 maxY=119.0) "1.1.1 Third level"
+    bandText[8] (x=274.0 y=131.0 w=397.5 h=18.0 maxY=149.0) "Level-4 heading to push the outline tree"
+    bandText[9] (x=274.0 y=175.0 w=74.5 h=24.0 maxY=199.0) "1.2 Lists"
+    bandText[10] (x=289.0 y=211.0 w=7.0 h=18.0 maxY=229.0) "•"
+    bandText[11] (x=302.0 y=211.0 w=136.5 h=18.0 maxY=229.0) "Unordered item one"
+  OVERLAP COUNT: 0
+  topmost detail text: "Markdown Viewer QA" (x=274.0 y=-260.0 w=297.0 h=38.5 maxY=-221.5)
+  sidebar marker "Files" (x=18.0 y=146.0 w=112.0 h=32.0 maxY=178.0) -> SIDEBAR VISIBLE
+  cells on screen: 10
+  SIDEBAR-TOGGLE INVENTORY: own("Toggle Sidebar")=0 system("Hide/Show Sidebar")=1 total=1
+    system (x=191.5 y=90.0 w=54.5 h=36.0 maxY=126.0) label="Hide Sidebar"
+  navigation bars: 2
+    navBar[0] (x=0.0 y=32.0 w=1032.0 h=54.0 maxY=86.0) id="QA31"
+    navBar[1] (x=10.0 y=86.0 w=240.0 h=54.0 maxY=140.0) id="_TtGC7SwiftUI32NavigationStackHosting"
+  all buttons (15): "Back", "QA31, Actions Menu", "Hide Sidebar", "Files", "Outline", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section"
+
+tapped: Hide Sidebar
+--- state 4: after toggle #3 ---
+  app.frame (x=0.0 y=0.0 w=1032.0 h=1376.0 maxY=1376.0)
+  controls in top band (y<220): 3
+  control[0] (x=10.0 y=32.0 w=44.0 h=44.0 maxY=76.0) type=9 label="Back" id="BackButton" chrome=true
+  control[1] (x=66.0 y=43.5 w=43.0 h=21.0 maxY=64.5) type=9 label="QA31, Actions Menu" id="" chrome=true
+  control[2] (x=4.0 y=88.0 w=44.0 h=44.0 maxY=132.0) type=9 label="Toggle Sidebar" id="sidebar.left" chrome=false
+  detail texts drawn above y=220: 16
+    bandText[0] (x=24.0 y=-260.0 w=297.0 h=38.5 maxY=-221.5) "Markdown Viewer QA"
+    bandText[1] (x=24.0 y=-209.5 w=856.0 h=18.0 maxY=-191.5) "An iOS/iPadOS on-device verification doc"
+    bandText[2] (x=50.0 y=-179.5 w=788.5 h=18.0 maxY=-161.5) "A blockquote line, used to check the lef"
+    bandText[3] (x=24.0 y=-135.5 w=264.0 h=29.0 maxY=-106.5) "Chapter 1 — Inline styles"
+    bandText[4] (x=24.0 y=-94.5 w=903.5 h=18.0 maxY=-76.5) "Paragraph text under a level-2 heading. "
+    bandText[5] (x=24.0 y=-50.5 w=172.5 h=24.0 maxY=-26.5) "1.1 Nested heading"
+    bandText[6] (x=24.0 y=-14.5 w=508.5 h=18.0 maxY=3.5) "Deeper nesting exists so the outline tre"
+    bandText[7] (x=24.0 y=29.5 w=118.5 h=20.5 maxY=50.0) "1.1.1 Third level"
+      *** OVERLAP bandText[7] x control[0] "Back"
+      *** OVERLAP bandText[7] x control[1] "QA31, Actions Menu"
+    bandText[8] (x=24.0 y=62.0 w=397.5 h=18.0 maxY=80.0) "Level-4 heading to push the outline tree"
+      *** OVERLAP bandText[8] x control[0] "Back"
+      *** OVERLAP bandText[8] x control[1] "QA31, Actions Menu"
+    bandText[9] (x=24.0 y=106.0 w=74.5 h=24.0 maxY=130.0) "1.2 Lists"
+      *** OVERLAP bandText[9] x control[2] "Toggle Sidebar"
+    bandText[10] (x=39.0 y=142.0 w=7.0 h=18.0 maxY=160.0) "•"
+    bandText[11] (x=52.0 y=142.0 w=136.5 h=18.0 maxY=160.0) "Unordered item one"
+    bandText[12] (x=39.0 y=166.0 w=7.0 h=18.0 maxY=184.0) "•"
+    bandText[13] (x=52.0 y=166.0 w=136.0 h=18.0 maxY=184.0) "Unordered item two"
+    bandText[14] (x=67.0 y=196.0 w=7.0 h=18.0 maxY=214.0) "•"
+    bandText[15] (x=80.0 y=196.0 w=161.0 h=18.0 maxY=214.0) "Nested unordered child"
+  OVERLAP COUNT: 5
+  topmost detail text: "Markdown Viewer QA" (x=24.0 y=-260.0 w=297.0 h=38.5 maxY=-221.5)
+  sidebar marker "Files" absent -> SIDEBAR HIDDEN
+  cells on screen: 0
+  SIDEBAR-TOGGLE INVENTORY: own("Toggle Sidebar")=1 system("Hide/Show Sidebar")=0 total=1
+    own    (x=4.0 y=88.0 w=44.0 h=44.0 maxY=132.0) label="Toggle Sidebar"
+  navigation bars: 1
+    navBar[0] (x=0.0 y=32.0 w=1032.0 h=54.0 maxY=86.0) id="QA31"
+  all buttons (3): "Back", "QA31, Actions Menu", "Toggle Sidebar"
+
+tapped: Toggle Sidebar
+--- state 5: after toggle #4 ---
+  app.frame (x=0.0 y=0.0 w=1032.0 h=1376.0 maxY=1376.0)
+  controls in top band (y<220): 6
+  control[0] (x=10.0 y=32.0 w=44.0 h=44.0 maxY=76.0) type=9 label="Back" id="BackButton" chrome=true
+  control[1] (x=66.0 y=43.5 w=43.0 h=21.0 maxY=64.5) type=9 label="QA31, Actions Menu" id="" chrome=true
+  control[2] (x=191.5 y=90.0 w=54.5 h=36.0 maxY=126.0) type=9 label="Hide Sidebar" id="" chrome=true
+  control[3] (x=18.0 y=146.0 w=112.0 h=32.0 maxY=178.0) type=9 label="Files" id="" chrome=false
+  control[4] (x=130.0 y=146.0 w=112.0 h=32.0 maxY=178.0) type=9 label="Outline" id="" chrome=false
+  control[5] (x=42.0 y=203.5 w=12.0 h=12.0 maxY=215.5) type=9 label="Collapse section" id="chevron.right" chrome=false
+  detail texts drawn above y=220: 12
+    bandText[0] (x=274.0 y=-260.0 w=297.0 h=38.5 maxY=-221.5) "Markdown Viewer QA"
+    bandText[1] (x=274.0 y=-209.5 w=731.0 h=41.0 maxY=-168.5) "An iOS/iPadOS on-device verification doc"
+    bandText[2] (x=300.0 y=-156.5 w=706.5 h=41.0 maxY=-115.5) "A blockquote line, used to check the lef"
+    bandText[3] (x=274.0 y=-89.5 w=264.0 h=29.0 maxY=-60.5) "Chapter 1 — Inline styles"
+    bandText[4] (x=274.0 y=-48.5 w=698.0 h=41.0 maxY=-7.5) "Paragraph text under a level-2 heading. "
+    bandText[5] (x=274.0 y=18.5 w=172.5 h=24.0 maxY=42.5) "1.1 Nested heading"
+    bandText[6] (x=274.0 y=54.5 w=508.5 h=18.0 maxY=72.5) "Deeper nesting exists so the outline tre"
+    bandText[7] (x=274.0 y=98.5 w=118.5 h=20.5 maxY=119.0) "1.1.1 Third level"
+    bandText[8] (x=274.0 y=131.0 w=397.5 h=18.0 maxY=149.0) "Level-4 heading to push the outline tree"
+    bandText[9] (x=274.0 y=175.0 w=74.5 h=24.0 maxY=199.0) "1.2 Lists"
+    bandText[10] (x=289.0 y=211.0 w=7.0 h=18.0 maxY=229.0) "•"
+    bandText[11] (x=302.0 y=211.0 w=136.5 h=18.0 maxY=229.0) "Unordered item one"
+  OVERLAP COUNT: 0
+  topmost detail text: "Markdown Viewer QA" (x=274.0 y=-260.0 w=297.0 h=38.5 maxY=-221.5)
+  sidebar marker "Files" (x=18.0 y=146.0 w=112.0 h=32.0 maxY=178.0) -> SIDEBAR VISIBLE
+  cells on screen: 10
+  SIDEBAR-TOGGLE INVENTORY: own("Toggle Sidebar")=0 system("Hide/Show Sidebar")=1 total=1
+    system (x=191.5 y=90.0 w=54.5 h=36.0 maxY=126.0) label="Hide Sidebar"
+  navigation bars: 2
+    navBar[0] (x=0.0 y=32.0 w=1032.0 h=54.0 maxY=86.0) id="QA31"
+    navBar[1] (x=10.0 y=86.0 w=240.0 h=54.0 maxY=140.0) id="_TtGC7SwiftUI32NavigationStackHosting"
+  all buttons (15): "Back", "QA31, Actions Menu", "Hide Sidebar", "Files", "Outline", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section"
+
+tapped: Hide Sidebar
+--- state 6: after toggle #5 ---
+  app.frame (x=0.0 y=0.0 w=1032.0 h=1376.0 maxY=1376.0)
+  controls in top band (y<220): 3
+  control[0] (x=10.0 y=32.0 w=44.0 h=44.0 maxY=76.0) type=9 label="Back" id="BackButton" chrome=true
+  control[1] (x=66.0 y=43.5 w=43.0 h=21.0 maxY=64.5) type=9 label="QA31, Actions Menu" id="" chrome=true
+  control[2] (x=4.0 y=88.0 w=44.0 h=44.0 maxY=132.0) type=9 label="Toggle Sidebar" id="sidebar.left" chrome=false
+  detail texts drawn above y=220: 16
+    bandText[0] (x=24.0 y=-260.0 w=297.0 h=38.5 maxY=-221.5) "Markdown Viewer QA"
+    bandText[1] (x=24.0 y=-209.5 w=856.0 h=18.0 maxY=-191.5) "An iOS/iPadOS on-device verification doc"
+    bandText[2] (x=50.0 y=-179.5 w=788.5 h=18.0 maxY=-161.5) "A blockquote line, used to check the lef"
+    bandText[3] (x=24.0 y=-135.5 w=264.0 h=29.0 maxY=-106.5) "Chapter 1 — Inline styles"
+    bandText[4] (x=24.0 y=-94.5 w=903.5 h=18.0 maxY=-76.5) "Paragraph text under a level-2 heading. "
+    bandText[5] (x=24.0 y=-50.5 w=172.5 h=24.0 maxY=-26.5) "1.1 Nested heading"
+    bandText[6] (x=24.0 y=-14.5 w=508.5 h=18.0 maxY=3.5) "Deeper nesting exists so the outline tre"
+    bandText[7] (x=24.0 y=29.5 w=118.5 h=20.5 maxY=50.0) "1.1.1 Third level"
+      *** OVERLAP bandText[7] x control[0] "Back"
+      *** OVERLAP bandText[7] x control[1] "QA31, Actions Menu"
+    bandText[8] (x=24.0 y=62.0 w=397.5 h=18.0 maxY=80.0) "Level-4 heading to push the outline tree"
+      *** OVERLAP bandText[8] x control[0] "Back"
+      *** OVERLAP bandText[8] x control[1] "QA31, Actions Menu"
+    bandText[9] (x=24.0 y=106.0 w=74.5 h=24.0 maxY=130.0) "1.2 Lists"
+      *** OVERLAP bandText[9] x control[2] "Toggle Sidebar"
+    bandText[10] (x=39.0 y=142.0 w=7.0 h=18.0 maxY=160.0) "•"
+    bandText[11] (x=52.0 y=142.0 w=136.5 h=18.0 maxY=160.0) "Unordered item one"
+    bandText[12] (x=39.0 y=166.0 w=7.0 h=18.0 maxY=184.0) "•"
+    bandText[13] (x=52.0 y=166.0 w=136.0 h=18.0 maxY=184.0) "Unordered item two"
+    bandText[14] (x=67.0 y=196.0 w=7.0 h=18.0 maxY=214.0) "•"
+    bandText[15] (x=80.0 y=196.0 w=161.0 h=18.0 maxY=214.0) "Nested unordered child"
+  OVERLAP COUNT: 5
+  topmost detail text: "Markdown Viewer QA" (x=24.0 y=-260.0 w=297.0 h=38.5 maxY=-221.5)
+  sidebar marker "Files" absent -> SIDEBAR HIDDEN
+  cells on screen: 0
+  SIDEBAR-TOGGLE INVENTORY: own("Toggle Sidebar")=1 system("Hide/Show Sidebar")=0 total=1
+    own    (x=4.0 y=88.0 w=44.0 h=44.0 maxY=132.0) label="Toggle Sidebar"
+  navigation bars: 1
+    navBar[0] (x=0.0 y=32.0 w=1032.0 h=54.0 maxY=86.0) id="QA31"
+  all buttons (3): "Back", "QA31, Actions Menu", "Toggle Sidebar"
+
+tapped: Toggle Sidebar
+--- state 7: after toggle #6 ---
+  app.frame (x=0.0 y=0.0 w=1032.0 h=1376.0 maxY=1376.0)
+  controls in top band (y<220): 6
+  control[0] (x=10.0 y=32.0 w=44.0 h=44.0 maxY=76.0) type=9 label="Back" id="BackButton" chrome=true
+  control[1] (x=66.0 y=43.5 w=43.0 h=21.0 maxY=64.5) type=9 label="QA31, Actions Menu" id="" chrome=true
+  control[2] (x=191.5 y=90.0 w=54.5 h=36.0 maxY=126.0) type=9 label="Hide Sidebar" id="" chrome=true
+  control[3] (x=18.0 y=146.0 w=112.0 h=32.0 maxY=178.0) type=9 label="Files" id="" chrome=false
+  control[4] (x=130.0 y=146.0 w=112.0 h=32.0 maxY=178.0) type=9 label="Outline" id="" chrome=false
+  control[5] (x=42.0 y=203.5 w=12.0 h=12.0 maxY=215.5) type=9 label="Collapse section" id="chevron.right" chrome=false
+  detail texts drawn above y=220: 12
+    bandText[0] (x=274.0 y=-260.0 w=297.0 h=38.5 maxY=-221.5) "Markdown Viewer QA"
+    bandText[1] (x=274.0 y=-209.5 w=731.0 h=41.0 maxY=-168.5) "An iOS/iPadOS on-device verification doc"
+    bandText[2] (x=300.0 y=-156.5 w=706.5 h=41.0 maxY=-115.5) "A blockquote line, used to check the lef"
+    bandText[3] (x=274.0 y=-89.5 w=264.0 h=29.0 maxY=-60.5) "Chapter 1 — Inline styles"
+    bandText[4] (x=274.0 y=-48.5 w=698.0 h=41.0 maxY=-7.5) "Paragraph text under a level-2 heading. "
+    bandText[5] (x=274.0 y=18.5 w=172.5 h=24.0 maxY=42.5) "1.1 Nested heading"
+    bandText[6] (x=274.0 y=54.5 w=508.5 h=18.0 maxY=72.5) "Deeper nesting exists so the outline tre"
+    bandText[7] (x=274.0 y=98.5 w=118.5 h=20.5 maxY=119.0) "1.1.1 Third level"
+    bandText[8] (x=274.0 y=131.0 w=397.5 h=18.0 maxY=149.0) "Level-4 heading to push the outline tree"
+    bandText[9] (x=274.0 y=175.0 w=74.5 h=24.0 maxY=199.0) "1.2 Lists"
+    bandText[10] (x=289.0 y=211.0 w=7.0 h=18.0 maxY=229.0) "•"
+    bandText[11] (x=302.0 y=211.0 w=136.5 h=18.0 maxY=229.0) "Unordered item one"
+  OVERLAP COUNT: 0
+  topmost detail text: "Markdown Viewer QA" (x=274.0 y=-260.0 w=297.0 h=38.5 maxY=-221.5)
+  sidebar marker "Files" (x=18.0 y=146.0 w=112.0 h=32.0 maxY=178.0) -> SIDEBAR VISIBLE
+  cells on screen: 10
+  SIDEBAR-TOGGLE INVENTORY: own("Toggle Sidebar")=0 system("Hide/Show Sidebar")=1 total=1
+    system (x=191.5 y=90.0 w=54.5 h=36.0 maxY=126.0) label="Hide Sidebar"
+  navigation bars: 2
+    navBar[0] (x=0.0 y=32.0 w=1032.0 h=54.0 maxY=86.0) id="QA31"
+    navBar[1] (x=10.0 y=86.0 w=240.0 h=54.0 maxY=140.0) id="_TtGC7SwiftUI32NavigationStackHosting"
+  all buttons (15): "Back", "QA31, Actions Menu", "Hide Sidebar", "Files", "Outline", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section"
+
+tapped: Hide Sidebar
+--- state 8: after toggle #7 ---
+  app.frame (x=0.0 y=0.0 w=1032.0 h=1376.0 maxY=1376.0)
+  controls in top band (y<220): 3
+  control[0] (x=10.0 y=32.0 w=44.0 h=44.0 maxY=76.0) type=9 label="Back" id="BackButton" chrome=true
+  control[1] (x=66.0 y=43.5 w=43.0 h=21.0 maxY=64.5) type=9 label="QA31, Actions Menu" id="" chrome=true
+  control[2] (x=4.0 y=88.0 w=44.0 h=44.0 maxY=132.0) type=9 label="Toggle Sidebar" id="sidebar.left" chrome=false
+  detail texts drawn above y=220: 16
+    bandText[0] (x=24.0 y=-260.0 w=297.0 h=38.5 maxY=-221.5) "Markdown Viewer QA"
+    bandText[1] (x=24.0 y=-209.5 w=856.0 h=18.0 maxY=-191.5) "An iOS/iPadOS on-device verification doc"
+    bandText[2] (x=50.0 y=-179.5 w=788.5 h=18.0 maxY=-161.5) "A blockquote line, used to check the lef"
+    bandText[3] (x=24.0 y=-135.5 w=264.0 h=29.0 maxY=-106.5) "Chapter 1 — Inline styles"
+    bandText[4] (x=24.0 y=-94.5 w=903.5 h=18.0 maxY=-76.5) "Paragraph text under a level-2 heading. "
+    bandText[5] (x=24.0 y=-50.5 w=172.5 h=24.0 maxY=-26.5) "1.1 Nested heading"
+    bandText[6] (x=24.0 y=-14.5 w=508.5 h=18.0 maxY=3.5) "Deeper nesting exists so the outline tre"
+    bandText[7] (x=24.0 y=29.5 w=118.5 h=20.5 maxY=50.0) "1.1.1 Third level"
+      *** OVERLAP bandText[7] x control[0] "Back"
+      *** OVERLAP bandText[7] x control[1] "QA31, Actions Menu"
+    bandText[8] (x=24.0 y=62.0 w=397.5 h=18.0 maxY=80.0) "Level-4 heading to push the outline tree"
+      *** OVERLAP bandText[8] x control[0] "Back"
+      *** OVERLAP bandText[8] x control[1] "QA31, Actions Menu"
+    bandText[9] (x=24.0 y=106.0 w=74.5 h=24.0 maxY=130.0) "1.2 Lists"
+      *** OVERLAP bandText[9] x control[2] "Toggle Sidebar"
+    bandText[10] (x=39.0 y=142.0 w=7.0 h=18.0 maxY=160.0) "•"
+    bandText[11] (x=52.0 y=142.0 w=136.5 h=18.0 maxY=160.0) "Unordered item one"
+    bandText[12] (x=39.0 y=166.0 w=7.0 h=18.0 maxY=184.0) "•"
+    bandText[13] (x=52.0 y=166.0 w=136.0 h=18.0 maxY=184.0) "Unordered item two"
+    bandText[14] (x=67.0 y=196.0 w=7.0 h=18.0 maxY=214.0) "•"
+    bandText[15] (x=80.0 y=196.0 w=161.0 h=18.0 maxY=214.0) "Nested unordered child"
+  OVERLAP COUNT: 5
+  topmost detail text: "Markdown Viewer QA" (x=24.0 y=-260.0 w=297.0 h=38.5 maxY=-221.5)
+  sidebar marker "Files" absent -> SIDEBAR HIDDEN
+  cells on screen: 0
+  SIDEBAR-TOGGLE INVENTORY: own("Toggle Sidebar")=1 system("Hide/Show Sidebar")=0 total=1
+    own    (x=4.0 y=88.0 w=44.0 h=44.0 maxY=132.0) label="Toggle Sidebar"
+  navigation bars: 1
+    navBar[0] (x=0.0 y=32.0 w=1032.0 h=54.0 maxY=86.0) id="QA31"
+  all buttons (3): "Back", "QA31, Actions Menu", "Toggle Sidebar"
+

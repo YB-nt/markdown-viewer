@@ -1,0 +1,38 @@
+Pixel bleed-through measurement — detail top band, iPad Pro 13-inch (M5), scrolled to Chapter 4.
+Same method as _workspace/32_screenshots/pixel_bleedthrough.txt: rects are in POINTS
+and deliberately exclude every control glyph, so any bright pixel inside them can
+only be document text drawn through the chrome. Grayscale 0-255; theme.background
+measures 39. Bright-pixel threshold 90 (31_qa_report's legibility threshold).
+
+The two SIDEBAR HIDDEN rects are byte-for-byte the same rects 32_qa_report used;
+the accessibility frames confirm the text landed in the same place
+(bandText[8] Level-4 heading at y=62..80, bandText[9] "1.2 Lists" at x=24..98 y=106..130),
+and the only control in that column is Toggle Sidebar at x=4..48 — excluded.
+
+The SIDEBAR VISIBLE rects are new to this round: ae27a28 hides the band's own button
+when the sidebar shows, so the band has to be re-measured in that state. With the
+sidebar out, every control on screen sits at x<246 and the detail column starts at
+x=250, so rects at x>=274 contain no glyph at all.
+
+== ae27a28 SIDEBAR HIDDEN, scrolled to Ch.4 (band draws its own button)  (ipad_02_jump_ch4_sidebar_hidden.png)
+   "Level-4 heading..." row           (x120..420, y62..80)  max= 64 min= 39 mean= 39.0  px>90:      0 /  21600 (0.0%)
+   "1.2 Lists" row                    (x50..98, y106..130)  max= 39 min= 39 mean= 39.0  px>90:      0 /   4608 (0.0%)
+   blank control rect                 (x600..900, y40..80)  max= 39 min= 39 mean= 39.0  px>90:      0 /  48000 (0.0%)
+
+== ae27a28 SIDEBAR VISIBLE, scrolled to Ch.4 (band draws NO button - new branch)  (ipad_01_jump_ch4_sidebar_visible.png)
+   "1.1.1 Third level" row            (x274..395, y29..50)  max= 39 min= 39 mean= 39.0  px>90:      0 /  10164 (0.0%)
+   "Level-4 heading..." row           (x274..675, y62..80)  max= 39 min= 39 mean= 39.0  px>90:      0 /  28872 (0.0%)
+   "1.2 Lists" row                    (x274..350, y106..130)  max= 39 min= 39 mean= 39.0  px>90:      0 /   7296 (0.0%)
+   blank control rect                 (x700..1000, y40..80)  max= 39 min= 39 mean= 39.0  px>90:      0 /  48000 (0.0%)
+
+== ae27a28 SIDEBAR VISIBLE, fresh open, unscrolled (reference)  (ipad_00_fresh_open.png)
+   "1.1.1 Third level" row            (x274..395, y29..50)  max= 39 min= 39 mean= 39.0  px>90:      0 /  10164 (0.0%)
+   "Level-4 heading..." row           (x274..675, y62..80)  max= 39 min= 39 mean= 39.0  px>90:      0 /  28872 (0.0%)
+   "1.2 Lists" row                    (x274..350, y106..130)  max= 39 min= 39 mean= 39.0  px>90:      0 /   7296 (0.0%)
+   blank control rect                 (x700..1000, y40..80)  max= 39 min= 39 mean= 39.0  px>90:      0 /  48000 (0.0%)
+
+Reading: every rect in every state is a flat 39 - max, min and mean identical to the
+blank control rect, i.e. nothing is drawn there at all. F-3 stays fixed, and the new
+isSidebarHidden branch did not reopen it in the sidebar-visible state it introduced.
+For contrast, 31_qa_report measured max=246 / 3.9% bright on the "1.2 Lists" rect
+before the band existed.

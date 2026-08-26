@@ -1,0 +1,64 @@
+=== CONTROL d219fa5 — macOS accessibility tree (app running from control_d219fa5/DD) ===
+--- markers ---
+  MARKER "Files" as AXRadioButton (x=163 y=158 w=65 h=24)
+  MARKER "Outline" as AXRadioButton (x=229 y=158 w=64 h=24)
+  MARKER "Markdown Viewer QA" as AXStaticText (x=140 y=197 w=135 h=16)
+  MARKER "Chapter 1 — Inline styles" as AXStaticText (x=152 y=230 w=142 h=15)
+  MARKER "1.2 Lists" as AXStaticText (x=124 y=326 w=208 h=15)
+  MARKER "Chapter 4 — Scroll target" as AXStaticText (x=152 y=454 w=147 h=15)
+  MARKER "Markdown Viewer QA" as AXStaticText (x=372 y=190 w=297 h=38)
+  MARKER "Chapter 1 — Inline styles" as AXStaticText (x=372 y=316 w=264 h=28)
+  MARKER "1.2 Lists" as AXStaticText (x=372 y=583 w=75 h=24)
+  MARKER "Outline" as AXStaticText (x=384 y=990 w=274 h=80)
+  MARKER "Hide Sidebar" as AXButton (x=301 y=100 w=47 h=52)
+--- tree (125 nodes) ---
+AXWindow/AXStandardWindow (x=100 y=100 w=1200 h=800) "QA31.md"
+ AXGroup/AXHostingView (x=100 y=100 w=1200 h=800) ""
+  AXSplitGroup (x=100 y=100 w=1200 h=800) ""
+   AXGroup/AXHostingView (x=108 y=108 w=240 h=784) ""
+    AXRadioGroup (x=163 y=158 w=130 h=24) "Sidebar"
+     AXRadioButton/AXSegment (x=163 y=158 w=65 h=24) "Files"
+     AXRadioButton/AXSegment (x=229 y=158 w=64 h=24) "Outline"
+    AXScrollArea (x=108 y=189 w=240 h=703) ""
+     AXOutline (x=108 y=189 w=240 h=703) "Sidebar"
+      AXRow/AXOutlineRow (x=108 y=189 w=240 h=32) ""
+       AXCell (x=118 y=189 w=220 h=32) ""
+        AXButton (x=124 y=199 w=12 h=12) "Collapse section"
+        AXStaticText (x=140 y=197 w=135 h=16) "Markdown Viewer QA"
+      AXRow/AXOutlineRow (x=108 y=221 w=240 h=32) ""
+       AXCell (x=118 y=221 w=220 h=32) ""
+        AXButton (x=136 y=231 w=12 h=12) "Collapse section"
+        AXStaticText (x=152 y=230 w=142 h=15) "Chapter 1 — Inline styles"
+
+=== ae27a28 — macOS accessibility tree ===
+12987 /Users/yyb/Library/Developer/Xcode/DerivedData/MarkdownViewer-aobgaxdtjrnddebtafxshabccdyc/Build/Products/Debug/MarkdownViewer.app/Contents/MacOS/MarkdownViewer
+--- markers ---
+  MARKER "Files" as AXRadioButton (x=2983 y=573 w=65 h=24)
+  MARKER "Outline" as AXRadioButton (x=3049 y=573 w=64 h=24)
+  MARKER "Markdown Viewer QA" as AXStaticText (x=2960 y=612 w=135 h=16)
+  MARKER "Chapter 1 — Inline styles" as AXStaticText (x=2972 y=644 w=142 h=15)
+  MARKER "1.2 Lists" as AXStaticText (x=2944 y=741 w=208 h=15)
+  MARKER "Chapter 4 — Scroll target" as AXStaticText (x=2972 y=868 w=147 h=15)
+  MARKER "Markdown Viewer QA" as AXStaticText (x=3192 y=605 w=297 h=38)
+  MARKER "Chapter 1 — Inline styles" as AXStaticText (x=3192 y=731 w=264 h=28)
+  MARKER "1.2 Lists" as AXStaticText (x=3192 y=998 w=75 h=24)
+  MARKER "Outline" as AXStaticText (x=3204 y=1405 w=274 h=80)
+  MARKER "Hide Sidebar" as AXButton (x=3121 y=515 w=47 h=52)
+--- tree (124 nodes) ---
+AXWindow/AXStandardWindow (x=2920 y=515 w=1200 h=800) "QA31.md"
+ AXGroup/AXHostingView (x=2920 y=515 w=1200 h=800) ""
+  AXSplitGroup (x=2920 y=515 w=1200 h=800) ""
+   AXGroup/AXHostingView (x=2928 y=523 w=240 h=784) ""
+    AXRadioGroup (x=2983 y=573 w=130 h=24) "Sidebar"
+     AXRadioButton/AXSegment (x=2983 y=573 w=65 h=24) "Files"
+     AXRadioButton/AXSegment (x=3049 y=573 w=64 h=24) "Outline"
+    AXScrollArea (x=2928 y=604 w=240 h=703) ""
+     AXOutline (x=2928 y=604 w=240 h=703) "Sidebar"
+      AXRow/AXOutlineRow (x=2928 y=604 w=240 h=32) ""
+       AXCell (x=2938 y=604 w=220 h=32) ""
+        AXButton (x=2944 y=614 w=12 h=12) "Collapse section"
+        AXStaticText (x=2960 y=612 w=135 h=16) "Markdown Viewer QA"
+      AXRow/AXOutlineRow (x=2928 y=636 w=240 h=32) ""
+       AXCell (x=2938 y=636 w=220 h=32) ""
+        AXButton (x=2956 y=646 w=12 h=12) "Collapse section"
+        AXStaticText (x=2972 y=644 w=142 h=15) "Chapter 1 — Inline styles"

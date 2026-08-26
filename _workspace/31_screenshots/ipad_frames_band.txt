@@ -1,0 +1,85 @@
+open attempt 1 via 75 (x=314.2 y=550.4 w=126.5 h=187.1 maxY=737.4)
+document opened on attempt 1
+app.frame w=1032.0 h=1376.0
+--- state 1: sidebar visible, document at top ---
+floating controls in detail top band: 1
+  control[0] (x=270.0 y=86.0 w=44.0 h=44.0 maxY=130.0) label="Back" id="BackButton"
+static texts labelled "Markdown Viewer QA": 2
+  text[0] (x=58.0 y=201.5 w=134.5 h=16.0 maxY=217.5)
+  text[1] (x=274.0 y=226.0 w=297.0 h=38.5 maxY=264.5)
+  OVERLAP control[0] x "Markdown Viewer QA": NONE  (vertical gap 96.0pt)
+  detail texts drawn above y=220: 0
+  topmost detail text: "Markdown Viewer QA" (x=274.0 y=226.0 w=297.0 h=38.5 maxY=264.5)
+  OVERLAP control[0] x topmostText: NONE (vertical gap 96.0pt)
+outline row "Chapter 4 — Scroll target" (x=70.0 y=618.2 w=146.5 h=14.5 maxY=632.8)
+tapping via cell
+--- state 2: after outline jump to Chapter 4 — Scroll target (sidebar visible) ---
+floating controls in detail top band: 1
+  control[0] (x=270.0 y=86.0 w=44.0 h=44.0 maxY=130.0) label="Back" id="BackButton"
+static texts labelled "Chapter 4 — Scroll target": 2
+  text[0] (x=70.0 y=618.2 w=146.5 h=14.5 maxY=632.8)
+  text[1] (x=274.0 y=1164.5 w=272.0 h=29.0 maxY=1193.5)
+  OVERLAP control[0] x "Chapter 4 — Scroll target": NONE  (vertical gap 1034.5pt)
+  detail texts drawn above y=220: 16
+    bandText[0] (x=274.0 y=-329.0 w=297.0 h=38.5 maxY=-290.5) "Markdown Viewer QA"
+    bandText[1] (x=274.0 y=-278.5 w=731.0 h=41.0 maxY=-237.5) "An iOS/iPadOS on-device verification document. It "
+    bandText[2] (x=300.0 y=-225.5 w=706.5 h=41.0 maxY=-184.5) "A blockquote line, used to check the left rule and"
+    bandText[3] (x=274.0 y=-158.5 w=264.0 h=29.0 maxY=-129.5) "Chapter 1 — Inline styles"
+    bandText[4] (x=274.0 y=-117.5 w=698.0 h=41.0 maxY=-76.5) "Paragraph text under a level-2 heading. The render"
+    bandText[5] (x=274.0 y=-50.5 w=172.5 h=24.0 maxY=-26.5) "1.1 Nested heading"
+    bandText[6] (x=274.0 y=-14.5 w=508.5 h=18.0 maxY=3.5) "Deeper nesting exists so the outline tree has some"
+    bandText[7] (x=274.0 y=29.5 w=118.5 h=20.5 maxY=50.0) "1.1.1 Third level"
+    bandText[8] (x=274.0 y=62.0 w=397.5 h=18.0 maxY=80.0) "Level-4 heading to push the outline tree one more "
+    bandText[9] (x=274.0 y=106.0 w=74.5 h=24.0 maxY=130.0) "1.2 Lists"
+    *** OVERLAP bandText[9] x control[0] (Back): (x=274.0 y=106.0 w=40.0 h=24.0 maxY=130.0)
+    bandText[10] (x=289.0 y=142.0 w=7.0 h=18.0 maxY=160.0) "•"
+    bandText[11] (x=302.0 y=142.0 w=136.5 h=18.0 maxY=160.0) "Unordered item one"
+    bandText[12] (x=289.0 y=166.0 w=7.0 h=18.0 maxY=184.0) "•"
+    bandText[13] (x=302.0 y=166.0 w=136.0 h=18.0 maxY=184.0) "Unordered item two"
+    bandText[14] (x=317.0 y=196.0 w=7.0 h=18.0 maxY=214.0) "•"
+    bandText[15] (x=330.0 y=196.0 w=161.0 h=18.0 maxY=214.0) "Nested unordered child"
+  topmost detail text: "Level-4 heading to push the outline tree one more level in." (x=274.0 y=62.0 w=397.5 h=18.0 maxY=80.0)
+  OVERLAP control[0] x topmostText: NONE (vertical gap -68.0pt)
+sidebar toggle (x=191.5 y=90.0 w=54.5 h=36.0 maxY=126.0) label="Hide Sidebar" id=""
+--- state 3: sidebar collapsed, after outline jump ---
+floating controls in detail top band: 2
+  control[0] (x=66.0 y=86.0 w=44.0 h=44.0 maxY=130.0) label="Back" id="BackButton"
+  control[1] (x=14.0 y=90.0 w=36.0 h=36.0 maxY=126.0) label="Show Sidebar" id=""
+static texts labelled "Chapter 4 — Scroll target": 1
+  text[0] (x=24.0 y=1164.5 w=272.0 h=29.0 maxY=1193.5)
+  OVERLAP control[0] x "Chapter 4 — Scroll target": NONE  (vertical gap 1034.5pt)
+  OVERLAP control[1] x "Chapter 4 — Scroll target": NONE  (vertical gap 1038.5pt)
+  detail texts drawn above y=220: 16
+    bandText[0] (x=24.0 y=-260.0 w=297.0 h=38.5 maxY=-221.5) "Markdown Viewer QA"
+    bandText[1] (x=24.0 y=-209.5 w=856.0 h=18.0 maxY=-191.5) "An iOS/iPadOS on-device verification document. It "
+    bandText[2] (x=50.0 y=-179.5 w=788.5 h=18.0 maxY=-161.5) "A blockquote line, used to check the left rule and"
+    bandText[3] (x=24.0 y=-135.5 w=264.0 h=29.0 maxY=-106.5) "Chapter 1 — Inline styles"
+    bandText[4] (x=24.0 y=-94.5 w=903.5 h=18.0 maxY=-76.5) "Paragraph text under a level-2 heading. The render"
+    bandText[5] (x=24.0 y=-50.5 w=172.5 h=24.0 maxY=-26.5) "1.1 Nested heading"
+    bandText[6] (x=24.0 y=-14.5 w=508.5 h=18.0 maxY=3.5) "Deeper nesting exists so the outline tree has some"
+    bandText[7] (x=24.0 y=29.5 w=118.5 h=20.5 maxY=50.0) "1.1.1 Third level"
+    bandText[8] (x=24.0 y=62.0 w=397.5 h=18.0 maxY=80.0) "Level-4 heading to push the outline tree one more "
+    bandText[9] (x=24.0 y=106.0 w=74.5 h=24.0 maxY=130.0) "1.2 Lists"
+    *** OVERLAP bandText[9] x control[0] (Back): (x=66.0 y=106.0 w=32.5 h=24.0 maxY=130.0)
+    *** OVERLAP bandText[9] x control[1] (Show Sidebar): (x=24.0 y=106.0 w=26.0 h=20.0 maxY=126.0)
+    bandText[10] (x=39.0 y=142.0 w=7.0 h=18.0 maxY=160.0) "•"
+    bandText[11] (x=52.0 y=142.0 w=136.5 h=18.0 maxY=160.0) "Unordered item one"
+    bandText[12] (x=39.0 y=166.0 w=7.0 h=18.0 maxY=184.0) "•"
+    bandText[13] (x=52.0 y=166.0 w=136.0 h=18.0 maxY=184.0) "Unordered item two"
+    bandText[14] (x=67.0 y=196.0 w=7.0 h=18.0 maxY=214.0) "•"
+    bandText[15] (x=80.0 y=196.0 w=161.0 h=18.0 maxY=214.0) "Nested unordered child"
+  topmost detail text: "Level-4 heading to push the outline tree one more level in." (x=24.0 y=62.0 w=397.5 h=18.0 maxY=80.0)
+  OVERLAP control[0] x topmostText: NONE (vertical gap -68.0pt)
+  OVERLAP control[1] x topmostText: NONE (vertical gap -64.0pt)
+--- state 4: sidebar collapsed, scrolled to top ---
+floating controls in detail top band: 2
+  control[0] (x=66.0 y=86.0 w=44.0 h=44.0 maxY=130.0) label="Back" id="BackButton"
+  control[1] (x=14.0 y=90.0 w=36.0 h=36.0 maxY=126.0) label="Show Sidebar" id=""
+static texts labelled "Markdown Viewer QA": 1
+  text[0] (x=24.0 y=226.0 w=297.0 h=38.5 maxY=264.5)
+  OVERLAP control[0] x "Markdown Viewer QA": NONE  (vertical gap 96.0pt)
+  OVERLAP control[1] x "Markdown Viewer QA": NONE  (vertical gap 100.0pt)
+  detail texts drawn above y=220: 0
+  topmost detail text: "Markdown Viewer QA" (x=24.0 y=226.0 w=297.0 h=38.5 maxY=264.5)
+  OVERLAP control[0] x topmostText: NONE (vertical gap 96.0pt)
+  OVERLAP control[1] x topmostText: NONE (vertical gap 100.0pt)

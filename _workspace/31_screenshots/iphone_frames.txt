@@ -1,0 +1,19 @@
+open attempt 1 via 75 (x=267.3 y=412.1 w=117.1 h=182.1 maxY=594.3)
+document opened on attempt 1
+app.frame w=402.0 h=874.0
+navigation bars: 2
+  navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+  navBar[1] (x=0.0 y=116.0 w=402.0 h=54.0 maxY=170.0) id="_TtGC7SwiftUI32NavigationStackHosting"
+buttons in top 220pt: 3
+  button[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton"
+  button[1] (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id=""
+  button[2] (x=20.0 y=120.0 w=36.0 h=36.0 maxY=156.0) label="Outline" id=""
+topmost text: "Markdown Viewer QA" (x=24.0 y=208.0 w=296.7 h=38.3 maxY=246.3)
+H1 (x=24.0 y=208.0 w=296.7 h=38.3 maxY=246.3)
+outline button (x=20.0 y=120.0 w=36.0 h=36.0 maxY=156.0) label="Outline"
+outline screen navigation bars: 1
+  outline.button[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back"
+  outline.button[1] (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu"
+  outline.button[2] (x=8.0 y=122.0 w=193.0 h=32.0 maxY=154.0) label="Files"
+  outline.button[3] (x=201.0 y=122.0 w=193.0 h=32.0 maxY=154.0) label="Outline"
+  outline.button[4] (x=16.0 y=179.3 w=12.0 h=12.0 maxY=191.3) label="Collapse section"

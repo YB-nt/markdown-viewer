@@ -1,0 +1,23 @@
+app.frame (x=0.0 y=0.0 w=1032.0 h=1376.0 maxY=1376.0)
+open attempt 1: live query matches=2
+  candidate[0] (x=314.2 y=550.4 w=126.5 h=187.1 maxY=737.4) type=75 label="QA31, md, Today, 6:28 AM, 2 KB"
+document opened on attempt 1 via candidate[0]
+--- CONTROL: freshly opened document, nothing touched ---
+controls in top band (y<220): 7
+  control[0] (x=10.0 y=32.0 w=44.0 h=44.0 maxY=76.0) type=9 label="Back" id="BackButton" chrome=true
+  control[1] (x=66.0 y=43.5 w=43.0 h=21.0 maxY=64.5) type=9 label="QA31, Actions Menu" id="" chrome=true
+  control[2] (x=191.5 y=90.0 w=54.5 h=36.0 maxY=126.0) type=9 label="Hide Sidebar" id="" chrome=true
+  control[3] (x=18.0 y=146.0 w=112.0 h=32.0 maxY=178.0) type=9 label="Files" id="" chrome=false
+  control[4] (x=130.0 y=146.0 w=112.0 h=32.0 maxY=178.0) type=9 label="Outline" id="" chrome=false
+  control[5] (x=42.0 y=203.5 w=12.0 h=12.0 maxY=215.5) type=9 label="Collapse section" id="chevron.right" chrome=true
+  control[6] (x=254.0 y=88.0 w=44.0 h=44.0 maxY=132.0) type=9 label="Toggle Sidebar" id="sidebar.left" chrome=false
+  detail texts drawn above y=220: 1
+    bandText[0] (x=274.0 y=172.0 w=297.0 h=38.5 maxY=210.5) "Markdown Viewer QA"
+  OVERLAP COUNT: 0
+  topmost detail text: "Markdown Viewer QA" (x=274.0 y=172.0 w=297.0 h=38.5 maxY=210.5)
+  sidebar marker "Files" (x=18.0 y=146.0 w=112.0 h=32.0 maxY=178.0) -> SIDEBAR VISIBLE
+  cells on screen: 10
+  all buttons (16): "Back", "QA31, Actions Menu", "Hide Sidebar", "Files", "Outline", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Toggle Sidebar"
+  navigation bars: 2
+    navBar[0] (x=0.0 y=32.0 w=1032.0 h=54.0 maxY=86.0) id="QA31"
+    navBar[1] (x=10.0 y=86.0 w=240.0 h=54.0 maxY=140.0) id="_TtGC7SwiftUI32NavigationStackHosting"
