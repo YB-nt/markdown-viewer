@@ -459,9 +459,10 @@ private struct CompactSidebarChrome: ViewModifier {
 /// the merge actually happens.
 ///
 /// `navigationBarBackButtonHidden` is no longer needed either: there is no bar
-/// left to draw a back button in. Back-to-the-outline is the same edge swipe the
-/// outline screen has always relied on to get back to the document, plus the
-/// Outline button in the remaining bar.
+/// left to draw a back button in. That is not a new gap — measured against
+/// `3aaf14e~1` too — a left-edge swipe on the outline screen has never returned
+/// to the document; the only way back is picking a row, which already sets
+/// `compactColumn = .detail` (see `onActivate` at the outline `List` call site).
 private struct CompactDetailChrome: ViewModifier {
     let isEnabled: Bool
 
