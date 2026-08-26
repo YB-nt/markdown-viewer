@@ -236,11 +236,44 @@ struct OutlineTreeView: View {
 
 cmd+클릭(새 창/분리 열람) 동작은 macOS `NavigationSplitView` 구조상 별도 창 분리가 자연스럽지 않으므로 **v1은 일반 클릭 = 스크롤 이동으로 단순화**하고, cmd+클릭 특수 동작은 PLAN에 없는 추가 스코프로 명시적으로 보류.
 
-## 5. App — Files 탭 (PLAN Phase 5)
+## 5. App — Files 탭 (PLAN Phase 5) — ~~구현됨~~ → **2026-08-26 제거됨**
 
-- v1 스텁 범위: "최근 연 문서" 목록만. `RecentDocumentsStore`(`UserDefaults` 기반, URL bookmark 배열 저장)를 App 타겟에 신규 추가.
-- 사이드바 상단에 `Picker`(Files/Outline 세그먼트) 추가, 선택에 따라 `List(recentDocuments)` ↔ `OutlineTreeView` 전환.
-- 파일 트리 탐색기(디렉터리 브라우징)는 **범위 밖** — PLAN.md 5.1의 "최소 스텁"에 해당.
+> **상태: 아래 명세대로 구현했다가 되돌렸다.** 사양 자체를 지우지 않고 남겨 두는 이유는
+> "왜 없는가"가 "무엇이었는가"보다 추적하기 어렵기 때문이다.
+>
+> - **제거 사유**: 사용자가 실제로 써 본 결과 **행을 탭해도 그 문서가 열리지 않는다**는
+>   것이 결정적이었다. 열 수 없는 파일 목록은 읽을 수만 있는 목록이고, 그 대가로
+>   사이드바에 2-세그먼트 컨트롤이 상주했다. 세그먼트가 하나만 남으면 피커 자체가
+>   "이미 보고 있는 것을 다시 고르는" 컨트롤이 되므로 피커도 함께 제거했다.
+> - **함께 사라진 것**: `RecentDocumentsStore.swift`(파일 삭제), `SidebarTab`,
+>   사이드바 `Picker`, `filesList`, 앱 자체 rename UI(alert 2개 + 상태 4개).
+> - **rename 대체**: 이 탭의 rename은 원래 "세 플랫폼에서 똑같이 동작하는 한 벌"이
+>   목적이었고, 그래서 iOS의 시스템 Rename 메뉴를 `DocumentTitleMenuSuppression`으로
+>   비워 두고 있었다. 탭이 사라지면서 그 억제도 제거해 **iOS 시스템 rename을
+>   복원**했다(§5.1). macOS는 원래부터 윈도우 타이틀바 프록시 아이콘이 담당했다.
+> - **근거 문서**: `_workspace/38_input.md`(결정), `_workspace/39_app_summary.md`(측정).
+
+원래 명세(구현되었던 내용, 이제는 존재하지 않음):
+
+- ~~v1 스텁 범위: "최근 연 문서" 목록만. `RecentDocumentsStore`(`UserDefaults` 기반, URL bookmark 배열 저장)를 App 타겟에 신규 추가.~~
+- ~~사이드바 상단에 `Picker`(Files/Outline 세그먼트) 추가, 선택에 따라 `List(recentDocuments)` ↔ `OutlineTreeView` 전환.~~
+- ~~파일 트리 탐색기(디렉터리 브라우징)는 **범위 밖** — PLAN.md 5.1의 "최소 스텁"에 해당.~~
+
+### 5.1 rename — 플랫폼 기본 동작에 위임 (2026-08-26)
+
+앱은 rename UI를 직접 갖지 않는다. 각 플랫폼이 이미 제공하는 것을 그대로 쓴다:
+
+- **iOS/iPadOS**: `DocumentGroup`의 문서 제목 메뉴(내비게이션 바의 파일명 pill)의 "Rename".
+  앱 코드에는 이를 위한 아무 모디파이어도 없다 — **아무것도 하지 않는 것**이 구현이다.
+- **macOS**: 윈도우 타이틀바의 프록시 아이콘. 원래부터 손대지 않았다.
+
+이 결정으로 §5의 원래 명세가 피하려던 "플랫폼마다 다른 모양의 rename"은 그대로 받아들인다.
+사이드바에서 rename을 걸 대상(파일 목록)이 없어진 이상, 통일할 실익이 없기 때문이다.
+
+시스템 rename 경로는 `_workspace/26_qa_report.md` FAIL-1(앱 자체 `NSFileCoordinator` rename이
+메인 액터에서 `UIDocument` 파일 프레젠터와 데드락)과 **다른 코드 경로**다 — iPhone 17에서
+열려 있는 문서를 연속 2회 rename하고 매번 0.10s 안에 AX 스냅샷이 돌아오는 것으로 확인했다
+(`_workspace/39_app_summary.md`).
 
 ## 6. 검증 매핑
 
@@ -251,7 +284,7 @@ cmd+클릭(새 창/분리 열람) 동작은 macOS `NavigationSplitView` 구조�
 | **§2.3 헤딩 인덱스 패리티** | Phase 1·2가 **모두** 머지된 뒤 실행하는 별도 게이트 — 골든 fixture로 `MarkdownOutline`과 `MarkdownRenderer`의 heading id 시퀀스 일치 확인. Phase 4 착수 전 필수 |
 | §3 SwiftUI 렌더러 | `xcodegen generate` → `xcodebuild -scheme MarkdownViewer_macOS build` (CLAUDE.md Commands 참고), `ref1.png` 육안 대조 |
 | §4 아웃라인 UX | 시뮬레이터/실기기 수동 확인: 클릭 시 스크롤 위치 정확성 |
-| §5 Files 탭 | `ref3.png` 대조, 최근 문서 목록 지속성(재실행 후 유지) 확인 |
+| ~~§5 Files 탭~~ | ~~`ref3.png` 대조, 최근 문서 목록 지속성(재실행 후 유지) 확인~~ — **기능 제거됨(2026-08-26)**, 검증 대상 아님. 대신 §5.1 검증: iOS 문서 제목 메뉴에 Rename 항목 존재 + 실제 rename이 디스크에 반영되고 열린 문서가 따라가는지, 그리고 사이드바에 Files 잔재가 0인지 (iPhone/iPad 시뮬레이터 XCUITest) |
 | 전체 | `swift-boundary-qa` 서브에이전트로 Core↔App 시그니처 정합성 점검 |
 
 ## 진행 방식 — 병렬 실행 트랙
@@ -260,9 +293,9 @@ cmd+클릭(새 창/분리 열람) 동작은 macOS `NavigationSplitView` 구조�
 
 - **트랙 A (Core-RenderTree)**: 1.1 → 1.2 → 1.3 → 1.4. 지금 바로 시작 가능.
 - **트랙 B (Core-Outline)**: 2.1(재귀 워크 + nesting, §2.2) → 2.2(유닛 테스트). **트랙 A와 동시에** 지금 바로 시작 가능 — `MarkdownOutline`이 `RenderBlock`을 더 이상 참조하지 않으므로.
-- **트랙 C (App-독립)**: 3.4(테마 상수, §3.2) + 5.1(Files 탭 `RecentDocumentsStore`) + 5.2(iPhone 컴팩트 폭 확인). RenderTree/Outline 어느 쪽도 참조하지 않으므로 트랙 A·B와 동시에 시작 가능.
+- **트랙 C (App-독립)**: 3.4(테마 상수, §3.2) + ~~5.1(Files 탭 `RecentDocumentsStore`)~~ + 5.2(iPhone 컴팩트 폭 확인). RenderTree/Outline 어느 쪽도 참조하지 않으므로 트랙 A·B와 동시에 시작 가능. (5.1은 구현 후 2026-08-26 제거 — §5 참고.)
 - **병합 게이트**: 트랙 A·B가 모두 머지되면 §2.3 헤딩 인덱스 패리티 테스트를 돌린다 — 이게 통과해야 다음 단계로 넘어간다.
 - **트랙 D (App-렌더러)**: 3.1 → 3.2, 3.3. 트랙 A(RenderBlock 타입·매핑) 완료 후 시작.
 - **트랙 E (아웃라인 UX)**: 4.1, 4.2. 트랙 B(`OutlineItem.children`) + 트랙 D(`.id()` 스크롤 앵커) + 패리티 게이트, 셋 다 필요.
 
-병렬로 진행할 때 유일한 파일 충돌 소지는 5.1과 4.1이 둘 다 `ContentView.swift` 사이드바 부분을 건드리는 것 — 로직 의존은 없지만 머지 순서는 신경 쓸 것 (앞선 대화 기록 참고).
+병렬로 진행할 때 유일한 파일 충돌 소지는 5.1과 4.1이 둘 다 `ContentView.swift` 사이드바 부분을 건드리는 것 — 로직 의존은 없지만 머지 순서는 신경 쓸 것 (앞선 대화 기록 참고). (5.1이 제거된 지금은 이 충돌 자체가 없어졌다 — 사이드바는 4.1의 아웃라인 하나만 소유한다.)

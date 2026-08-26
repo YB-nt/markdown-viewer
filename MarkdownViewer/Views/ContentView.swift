@@ -1,14 +1,17 @@
 import SwiftUI
 import MarkdownViewerCore
 
-/// Which sidebar pane is showing (SPEC §5 / ref3.png's Files-Outline segments).
-enum SidebarTab: String, CaseIterable, Identifiable {
-    case files = "Files"
-    case outline = "Outline"
-
-    var id: Self { self }
-}
-
+/// The sidebar is the outline, and only the outline.
+///
+/// It used to be two panes behind a segmented `Files`/`Outline` picker, per
+/// SPEC §5 and `ref3.png`. The Files pane shipped as the v1 stub that spec
+/// described — a recents list with rename/remove — and was removed on
+/// 2026-08-26 (`_workspace/38_input.md`) once the owner used it: its rows never
+/// opened the document they named, which is the one thing a file list is for,
+/// so the pane cost a permanent segmented control for a list you could only
+/// read. Rename went back to the platform's own affordance rather than
+/// disappearing with it — see the note on `body` where the suppression of
+/// `DocumentGroup`'s title menu used to be.
 struct ContentView: View {
     @Binding var document: MarkdownFile
 
@@ -31,8 +34,6 @@ struct ContentView: View {
     /// to it, but SwiftUI itself writes back when the user works the sidebar
     /// column's own toggle, which is what keeps `toggleSidebar` in sync.
     @State private var columnVisibility: NavigationSplitViewVisibility = .all
-    @StateObject private var recentDocuments = RecentDocumentsStore.shared
-    @State private var sidebarTab: SidebarTab = .outline
     /// Parsed once per document change instead of on every `body` evaluation —
     /// re-parsing the whole file while scrolling would be wasteful.
     @State private var blocks: [RenderBlock] = []
@@ -46,18 +47,6 @@ struct ContentView: View {
     /// Folded outline rows; see `OutlineTreeView.collapsed` for why it stores
     /// the closed items rather than the open ones.
     @State private var collapsedHeadings: Set<Int> = []
-    /// The Files-tab row a rename was started on, and the name being typed for
-    /// it. Non-nil is what presents the rename alert.
-    @State private var renameTarget: RecentDocument?
-    @State private var renameText: String = ""
-    /// The name the alert's message quotes, held separately so it survives the
-    /// dismissal that clears `renameTarget`.
-    @State private var renameSubject: String = ""
-    /// Set when a rename is refused, to be shown in its own alert — the rename
-    /// alert has already been dismissed by then, so the message needs somewhere
-    /// else to go.
-    @State private var renameFailure: String?
-    @Environment(\.documentConfiguration) private var documentConfiguration
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     #endif
@@ -103,9 +92,10 @@ struct ContentView: View {
                 .navigationSplitViewColumnWidth(min: 180, ideal: 240)
                 // No `.navigationTitle` here: `DocumentGroup` already puts the
                 // document's name in the navigation bar, and stacking a second
-                // "Outline"/"Files" bar on top of it cost ~26% of an iPhone
-                // screen and produced two back buttons to the same place
-                // (FAIL-4). The segmented picker below already names the pane.
+                // "Outline" bar on top of it cost ~26% of an iPhone screen and
+                // produced two back buttons to the same place (FAIL-4). The
+                // sidebar has exactly one pane, so nothing on this screen needs
+                // naming.
                 .modifier(CompactSidebarChrome(isEnabled: isCompactSidebar))
         } detail: {
             // SPEC §4.2: the outline scrolls the document. `MarkdownDocumentView`
@@ -163,17 +153,28 @@ struct ContentView: View {
                 compactColumn = .sidebar
             }
         )
-        // Removes `DocumentGroup`'s document title menu — the "Rename" pill that
-        // iOS puts in the document's navigation bar. Rename lives in the Files
-        // tab now (see `filesList`) so that it works the same way on every
-        // platform, and leaving the system one in place would give iOS a second,
-        // differently-shaped entry point to the same operation.
-        .modifier(DocumentTitleMenuSuppression())
+        // `DocumentGroup`'s document title menu — the tappable file-name pill in
+        // iOS's document bar, which is where the system's own "Rename" lives —
+        // is deliberately left alone.
+        //
+        // It used to be emptied out by a `DocumentTitleMenuSuppression`
+        // modifier here: rename had been moved into the Files tab so it would
+        // behave identically on all three platforms, and two differently-shaped
+        // entry points to one operation was worse than one. Removing the Files
+        // tab (2026-08-26, `_workspace/38_input.md`) removed that rename with
+        // it, so suppressing the system menu would now leave iOS with no rename
+        // at all. Dropping the modifier restores it. macOS never had an
+        // equivalent suppression — its rename is the window title bar's proxy
+        // icon, which is system behaviour this app never touched.
+        //
+        // The system path is also not the one that deadlocked in
+        // `_workspace/26_qa_report.md` FAIL-1: that was this app's own
+        // `NSFileCoordinator` move being driven synchronously from the main
+        // actor while `UIDocument`'s file presenter needed the main queue to
+        // relinquish. `UIDocumentBrowserViewController`'s rename runs inside the
+        // browser, on the document it already owns, and never crosses that call.
         .onAppear {
             reload(document.text)
-            if let url = documentConfiguration?.fileURL {
-                recentDocuments.record(url)
-            }
         }
         .onChange(of: document.text) { _, newText in
             reload(newText)
@@ -207,98 +208,17 @@ struct ContentView: View {
 
     // MARK: - Sidebar
 
+    /// The outline, with no chrome above it — the segmented `Files`/`Outline`
+    /// picker and the `VStack` that held it went out with the Files pane, since
+    /// a two-segment control over a single pane is a control that can only ever
+    /// select what is already showing.
     private var sidebar: some View {
-        VStack(spacing: 0) {
-            Picker("Sidebar", selection: $sidebarTab) {
-                ForEach(SidebarTab.allCases) { tab in
-                    Text(tab.rawValue).tag(tab)
-                }
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .padding(.horizontal, 8)
-            .padding(.vertical, 6)
-
-            Divider()
-
-            switch sidebarTab {
-            case .files:
-                filesList
-            case .outline:
-                outlineList
-            }
-        }
-        // SPEC §3.2: the app is dark whatever the system colorScheme is, so the
-        // chrome takes its color from the palette too, not from the platform.
-        .background(theme.sidebarBackground)
-        .foregroundStyle(theme.foreground)
-        // Both alerts hang off the sidebar rather than off `filesList`, which is
-        // torn down whenever the segmented picker switches to Outline — an alert
-        // attached there would go with it.
-        .alert("Rename File", isPresented: isRenamePresented) {
-            // `.alert(_:isPresented:presenting:)` would rebuild these actions
-            // from `renameTarget`, which the Cancel/Rename buttons clear — the
-            // plain overload keeps the text field stable while it is on screen.
-            TextField("Name", text: $renameText)
-                #if os(iOS)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                #endif
-            Button("Cancel", role: .cancel) { renameTarget = nil }
-            Button("Rename") { commitRename() }
-        } message: {
-            // Not `renameTarget?.name`: dismissing clears the target, and the
-            // message would blank out mid-animation.
-            Text("Enter a new name for “\(renameSubject)”.")
-        }
-        .alert(
-            "Couldn't Rename",
-            isPresented: Binding(
-                get: { renameFailure != nil },
-                set: { if !$0 { renameFailure = nil } }
-            )
-        ) {
-            Button("OK", role: .cancel) { renameFailure = nil }
-        } message: {
-            Text(renameFailure ?? "")
-        }
-    }
-
-    private var isRenamePresented: Binding<Bool> {
-        Binding(
-            get: { renameTarget != nil },
-            set: { if !$0 { renameTarget = nil } }
-        )
-    }
-
-    /// Seeds the field with the full current name, extension included: the user
-    /// can change or keep it, and dropping it re-attaches the original one (see
-    /// `RecentDocumentsStore.sanitize`).
-    private func beginRename(_ document: RecentDocument) {
-        renameText = document.name
-        renameSubject = document.name
-        renameTarget = document
-    }
-
-    private func commitRename() {
-        guard let target = renameTarget else { return }
-        // Read out of the state before the alert's dismissal can touch it.
-        let newName = renameText
-        renameTarget = nil
-        // `rename` is async because the coordinated move it performs has to run
-        // off the main actor — doing it inline froze the app whenever the file
-        // being renamed was the one `DocumentGroup` had open (26_qa_report.md
-        // FAIL-1). The `Task` also keeps the failure alert one turn away from the
-        // update that dismisses the rename alert: raising the second alert inside
-        // that same update makes SwiftUI drop it, and the rename would then fail
-        // silently.
-        Task { @MainActor in
-            do {
-                try await recentDocuments.rename(target, to: newName)
-            } catch {
-                renameFailure = error.localizedDescription
-            }
-        }
+        outlineList
+            // SPEC §3.2: the app is dark whatever the system colorScheme is, so
+            // the chrome takes its color from the palette too, not from the
+            // platform.
+            .background(theme.sidebarBackground)
+            .foregroundStyle(theme.foreground)
     }
 
     @ViewBuilder
@@ -348,58 +268,6 @@ struct ContentView: View {
                 )
             }
             .listStyle(.sidebar)
-            .scrollContentBackground(.hidden)
-        }
-    }
-
-    @ViewBuilder
-    private var filesList: some View {
-        if recentDocuments.documents.isEmpty {
-            // v1 stub: recents only, no directory browsing (SPEC §5).
-            VStack {
-                Spacer()
-                Text("No recent documents")
-                    .foregroundStyle(.secondary)
-                Spacer()
-            }
-            .frame(maxWidth: .infinity)
-        } else {
-            List(recentDocuments.documents) { recent in
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(recent.name)
-                    Text(recent.location)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .truncationMode(.head)
-                }
-                // The row fills its width so the whole strip is right-clickable
-                // on macOS, not just the text.
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
-                // Same FAIL-3 white-card problem as the outline list, and the
-                // same fix. Safe to apply unconditionally here: this list has no
-                // selection binding, so there is no highlight to erase.
-                .listRowBackground(Color.clear)
-                // Two affordances for one action, because the platforms disagree
-                // about which one people reach for: a context menu (right-click
-                // on macOS, long-press on iOS) plus the iOS swipe. `swipeActions`
-                // exists on macOS too and simply never triggers there.
-                .contextMenu {
-                    Button("Rename…") { beginRename(recent) }
-                    Button("Remove from Recents", role: .destructive) {
-                        recentDocuments.remove(recent)
-                    }
-                }
-                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                    Button {
-                        beginRename(recent)
-                    } label: {
-                        Label("Rename", systemImage: "pencil")
-                    }
-                    .tint(.accentColor)
-                }
-            }
             .scrollContentBackground(.hidden)
         }
     }
@@ -456,7 +324,10 @@ private struct CompactSidebarChrome: ViewModifier {
 /// *outside* `NavigationSplitView`, where it merges into `DocumentGroup`'s bar
 /// instead — so the item survives hiding this one, and the constraint that forced
 /// the second bar to stay is gone. See that type for the measurement confirming
-/// the merge actually happens.
+/// the merge actually happens. (It notes an adjacent
+/// `DocumentTitleMenuSuppression` that no longer exists — that modifier was
+/// removed on 2026-08-26 to give iOS its system Rename back; the resolution rule
+/// it illustrated is unchanged.)
 ///
 /// `navigationBarBackButtonHidden` is no longer needed either: there is no bar
 /// left to draw a back button in. That is not a new gap — measured against
@@ -487,11 +358,10 @@ private struct CompactDetailChrome: ViewModifier {
 /// ## Why this works
 ///
 /// A `.toolbar` modifier resolves against the nearest navigation container
-/// *above* it. Applied here — outside `NavigationSplitView`, alongside
-/// `DocumentTitleMenuSuppression`, which already reaches `DocumentGroup`'s bar
-/// the same way — the nearest container is the one `DocumentGroup` wraps the
-/// document in on iOS, not the stack the split view collapses into. So the item
-/// lands in bar #1 and is unaffected by `CompactDetailChrome` hiding bar #2.
+/// *above* it. Applied here — outside `NavigationSplitView` — the nearest
+/// container is the one `DocumentGroup` wraps the document in on iOS, not the
+/// stack the split view collapses into. So the item lands in bar #1 and is
+/// unaffected by `CompactDetailChrome` hiding bar #2.
 ///
 /// Measured on an iPhone 17 (402x874pt) against the two-bar baseline in
 /// `_workspace/31_qa_report.md` §8:
@@ -515,11 +385,12 @@ private struct CompactDetailChrome: ViewModifier {
 ///
 /// `isDetailShowing` is false once the stack has pushed to the sidebar column,
 /// and the button is dropped there. On that screen it would be a control that
-/// re-selects the column already on screen, sitting next to the segmented
-/// Files/Outline picker that names it — and the outline screen's single bar is
-/// the state `_workspace/31_qa_report.md` §8 signed off on, so it is left exactly
-/// as it was — measured after the change as `Back`, `Actions Menu`, and the
-/// segmented picker, with no fourth control.
+/// re-selects the column already on screen — and the outline screen's single bar
+/// is the state `_workspace/31_qa_report.md` §8 signed off on, so it is left
+/// exactly as it was: `Back` and `Actions Menu`, with no third control. (The
+/// segmented Files/Outline picker that used to sit under that bar and name the
+/// pane is gone with the Files tab; the outline is now the only thing the
+/// sidebar can be showing, so there is nothing left to label.)
 ///
 /// The glyph is `sidebar.left`, not a chevron: `DocumentGroup`'s own back button
 /// is 60pt to its left in the same bar, and the whole point of the 24/28 track's
@@ -673,43 +544,4 @@ private struct RegularDetailChrome: ViewModifier {
         .background(theme.background.ignoresSafeArea(edges: .top))
     }
     #endif
-}
-
-/// Empties `DocumentGroup`'s document title menu on iOS — the menu behind the
-/// tappable file-name pill, which is where the system's own "Rename" lives.
-///
-/// `.toolbar(removing: .title)` alone does nothing here, on any iOS version: the
-/// title bar belongs to `DocumentGroup`'s browser, not to a toolbar this view
-/// owns, so the modifier never reaches it (measured on iOS 26.5 — the earlier
-/// claim that this was an iOS 17 deployment-target limitation was wrong,
-/// `_workspace/26_qa_report.md` FAIL-2). What *does* reach it is
-/// `.toolbarTitleMenu`, which replaces the menu's contents: giving it an
-/// `EmptyView` removes the system "Rename" item. That modifier is iOS 16+, so it
-/// applies across the whole iOS 17 deployment range and needs no availability
-/// guard; only the `toolbar(removing:)` half does, and it is kept because
-/// removing the title outright is still the better outcome where it is available.
-///
-/// Known limit: the file-name pill and its chevron stay on screen, now opening an
-/// empty menu. Removing the control itself needs UIKit-level access to
-/// `UINavigationItem` (`renameDelegate` / `documentProperties`), which this app
-/// has no hook into — out of scope.
-///
-/// macOS is deliberately untouched: there the equivalent is the window title, and
-/// removing it would strip the document's name from the title bar rather than
-/// just an extra rename affordance.
-private struct DocumentTitleMenuSuppression: ViewModifier {
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        #if os(iOS)
-        if #available(iOS 18.0, *) {
-            content
-                .toolbar(removing: .title)
-                .toolbarTitleMenu { EmptyView() }
-        } else {
-            content.toolbarTitleMenu { EmptyView() }
-        }
-        #else
-        content
-        #endif
-    }
 }

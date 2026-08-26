@@ -36,10 +36,11 @@
 - [x] 4.1 사이드바 아웃라인을 접이식 트리로 변경 (`ref2.png`), `OutlineItem.children` 재귀 소비 (`OutlineTreeView.swift`, 커밋 `9cb7503`). **SPEC §4.1의 `DisclosureGroup` 스케치와 다르게 구현**: `DisclosureGroup`의 label이 탭을 흡수해 부모 헤딩 클릭 시 4.2(스크롤 이동) 대신 접기만 동작하는 문제를 macOS 앱에서 3가지 변형으로 실측 확인 후, `List(selection:)` + 평탄화된 행 + 별도 chevron 버튼 방식으로 대체 — QA가 런타임에서 접기/펼치기·선택 독립성 확인함(`_workspace/11_qa_report_trackE.md`)
 - [x] 4.2 항목 클릭 시 본문 해당 섹션으로 스크롤 이동 (`ScrollViewReader` + heading id anchor, §2.3 패리티 게이트로 `OutlineItem.id == RenderBlock.heading(id:)` 보장돼 별도 매핑 없이 그대로 사용). **cmd+클릭(새 창 분리)은 SPEC §4.2가 명시적으로 범위 밖으로 보류 — 구현 안 함**(QA가 관련 코드 부재 확인). blockquote 내부 중첩 헤딩까지 스크롤 이동 런타임 검증됨.
 
-## Phase 5 — App: 사이드바 Files/Outline 탭
+## Phase 5 — App: 사이드바 Files/Outline 탭 → **Outline 단일 사이드바 (2026-08-26 되돌림)**
 
-- [x] 5.1 `ref3.png` 기준 Files/Outline 탭 스위처 추가 (Files 탭은 최소 스텁 — 최근 연 문서 목록 등으로 시작 가능)
-- [x] 5.2 iPhone 컴팩트 폭에서 `NavigationSplitView` 스택 collapse 동작 수동 확인 (자동 지원되지만 실기기/시뮬레이터 확인 필요) — **코드 리뷰 수준만 완료, 실기기/시뮬레이터 미검증** (iOS 런타임 미설치). 리뷰 중 발견: 사이드바 `List`에 selection 바인딩이 없어 컴팩트 폭에서 detail 도달 불가 — 트랙 E(4.1)에서 함께 해소 필요.
+- [x] ~~5.1 `ref3.png` 기준 Files/Outline 탭 스위처 추가 (Files 탭은 최소 스텁 — 최근 연 문서 목록 등으로 시작 가능)~~ — **구현 후 제거됨(2026-08-26).** 사용자가 실사용 후 "행을 탭해도 문서가 열리지 않는 목록"의 가치가 상주 세그먼트 컨트롤 비용보다 낮다고 판단. `RecentDocumentsStore.swift` 삭제, `SidebarTab`/`Picker`/`filesList`/앱 자체 rename UI 제거. 사이드바는 이제 `outlineList` 하나만 소유한다. 사유·범위는 `_workspace/38_input.md`, 측정은 `_workspace/39_app_summary.md`, 사양 갱신은 `SPEC.md` §5 참고.
+- [x] **5.3 (신규, 5.1을 대체) iOS 시스템 rename 복원** — 5.1의 Files 탭이 앱 자체 rename을 갖고 있었기 때문에 `DocumentTitleMenuSuppression`으로 iOS `DocumentGroup`의 제목 메뉴를 비워 두고 있었다(`b3e31a2`/`7cfb4f0`). 탭 제거와 함께 그 모디파이어도 삭제해 시스템 Rename을 되살렸다. iPhone 17 실측: 제목 메뉴 항목 1건("Rename"), 열린 문서 연속 2회 rename이 디스크(`QA31.md`→`3939.md`→`4040.md`)와 내비 바 타이틀에 모두 반영, 매회 AX 스냅샷 0.10s 응답으로 `_workspace/26_qa_report.md` FAIL-1 데드락 미재현. 자세한 근거는 `SPEC.md` §5.1.
+- [x] 5.2 iPhone 컴팩트 폭에서 `NavigationSplitView` 스택 collapse 동작 수동 확인 (자동 지원되지만 실기기/시뮬레이터 확인 필요) — **코드 리뷰 수준만 완료, 실기기/시뮬레이터 미검증** (iOS 런타임 미설치). 리뷰 중 발견: 사이드바 `List`에 selection 바인딩이 없어 컴팩트 폭에서 detail 도달 불가 — 트랙 E(4.1)에서 함께 해소 필요. **이후 iOS 런타임 설치 후 실기 검증 완료**(6.4 참고).
 
 ## Phase 6 — 검증
 
@@ -58,9 +59,9 @@
 |---|---|---|
 | A — Core RenderTree | 1.1 → 1.2 → 1.3 → 1.4 | 지금 바로 |
 | B — Core Outline | 2.1 → 2.2 | 지금 바로, **트랙 A와 병렬** (SPEC §2.3) |
-| C — App 독립 | 3.4(테마 상수) + 5.1(Files 탭) + 5.2(iPhone 폭 확인) | 지금 바로, 트랙 A·B와 무관 |
+| C — App 독립 | 3.4(테마 상수) + ~~5.1(Files 탭)~~ + 5.2(iPhone 폭 확인) | 지금 바로, 트랙 A·B와 무관 |
 | — 병합 게이트 | 2.3 헤딩 인덱스 패리티 테스트 | 트랙 A·B 둘 다 머지된 후 |
 | D — App 렌더러 | 3.1 → 3.2, 3.3 | 트랙 A 완료 후 |
 | E — 아웃라인 UX | 4.1, 4.2 | 트랙 B + 트랙 D + 병합 게이트 통과 후 |
 
-- 트랙 A/B/C는 서로 다른 파일을 건드리므로 세 개의 워크트리/서브에이전트로 동시 진행 가능. 단 5.1과 4.1이 둘 다 `ContentView.swift` 사이드바를 건드리므로 — 로직 의존은 없지만 — 머지 순서(5.1 먼저 권장)에 유의.
+- 트랙 A/B/C는 서로 다른 파일을 건드리므로 세 개의 워크트리/서브에이전트로 동시 진행 가능. 단 5.1과 4.1이 둘 다 `ContentView.swift` 사이드바를 건드리므로 — 로직 의존은 없지만 — 머지 순서(5.1 먼저 권장)에 유의. (2026-08-26에 5.1이 되돌려지면서 이 충돌 지점은 사라졌다 — 사이드바는 4.1의 아웃라인만 소유한다.)

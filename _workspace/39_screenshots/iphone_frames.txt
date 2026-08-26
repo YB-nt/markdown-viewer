@@ -1,0 +1,119 @@
+document opened on attempt 1
+
+--- iPhone state 0: freshly opened document ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+  total nav-bar band height: 54.0pt
+    navBar[0] controls (3):
+      (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton"
+      (x=76.0 y=66.0 w=36.0 h=36.0 maxY=102.0) label="Outline" id=""
+      (x=128.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id=""
+  controls in top band (y<220): 3
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" chrome=true
+  control[1] (x=76.0 y=66.0 w=36.0 h=36.0 maxY=102.0) label="Outline" chrome=true
+  control[2] (x=128.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" chrome=true
+  screen: DOCUMENT (Outline item present)
+  cells on screen: 0
+  FILES-TAB RESIDUE: 0
+  RENAME-BEARING ELEMENTS: 0
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  all buttons (3): "Back", "Outline", "QA31, Actions Menu"
+
+=== round trip 1: document -> outline -> "Chapter 4 — Scroll target" ===
+--- iPhone round trip 1 — outline screen ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+  total nav-bar band height: 54.0pt
+    navBar[0] controls (2):
+      (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton"
+      (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id=""
+  controls in top band (y<220): 4
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" chrome=true
+  control[1] (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" chrome=true
+  control[2] (x=16.0 y=136.0 w=12.0 h=12.0 maxY=148.0) label="Collapse section" chrome=false
+  control[3] (x=28.0 y=188.0 w=12.0 h=12.0 maxY=200.0) label="Collapse section" chrome=false
+  screen: OUTLINE (no Outline item)
+  cells on screen: 10
+  FILES-TAB RESIDUE: 0
+  RENAME-BEARING ELEMENTS: 0
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  all buttons (12): "Back", "QA31, Actions Menu", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section"
+
+  topmost outline cell (x=0.0 y=116.0 w=402.0 h=52.0 maxY=168.0); gap below the bar = 0.0pt
+  after tap: onDocumentScreen=true
+  scrolled heading "Chapter 4 — Scroll target" now at (x=24.0 y=608.7 w=271.7 h=28.7 maxY=637.3)
+=== round trip 2: document -> outline -> "Chapter 1 — Inline styles" ===
+--- iPhone round trip 2 — outline screen ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+  total nav-bar band height: 54.0pt
+    navBar[0] controls (2):
+      (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton"
+      (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id=""
+  controls in top band (y<220): 4
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" chrome=true
+  control[1] (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" chrome=true
+  control[2] (x=16.0 y=136.0 w=12.0 h=12.0 maxY=148.0) label="Collapse section" chrome=false
+  control[3] (x=28.0 y=188.0 w=12.0 h=12.0 maxY=200.0) label="Collapse section" chrome=false
+  screen: OUTLINE (no Outline item)
+  cells on screen: 10
+  FILES-TAB RESIDUE: 0
+  RENAME-BEARING ELEMENTS: 0
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  all buttons (12): "Back", "QA31, Actions Menu", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section"
+
+  topmost outline cell (x=0.0 y=116.0 w=402.0 h=52.0 maxY=168.0); gap below the bar = 0.0pt
+  after tap: onDocumentScreen=true
+  scrolled heading "Chapter 1 — Inline styles" now at (x=24.0 y=130.0 w=264.0 h=28.7 maxY=158.7)
+=== round trip 3: document -> outline -> "1.2 Lists" ===
+--- iPhone round trip 3 — outline screen ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+  total nav-bar band height: 54.0pt
+    navBar[0] controls (2):
+      (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton"
+      (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id=""
+  controls in top band (y<220): 4
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" chrome=true
+  control[1] (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" chrome=true
+  control[2] (x=16.0 y=136.0 w=12.0 h=12.0 maxY=148.0) label="Collapse section" chrome=false
+  control[3] (x=28.0 y=188.0 w=12.0 h=12.0 maxY=200.0) label="Collapse section" chrome=false
+  screen: OUTLINE (no Outline item)
+  cells on screen: 10
+  FILES-TAB RESIDUE: 0
+  RENAME-BEARING ELEMENTS: 0
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  all buttons (12): "Back", "QA31, Actions Menu", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section"
+
+  topmost outline cell (x=0.0 y=116.0 w=402.0 h=52.0 maxY=168.0); gap below the bar = 0.0pt
+  after tap: onDocumentScreen=true
+  scrolled heading "1.2 Lists" now at (x=24.0 y=130.0 w=74.3 h=24.0 maxY=154.0)
+=== round trip 4: document -> outline -> "Chapter 2 — Code" ===
+--- iPhone round trip 4 — outline screen ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+  total nav-bar band height: 54.0pt
+    navBar[0] controls (2):
+      (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton"
+      (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id=""
+  controls in top band (y<220): 4
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" chrome=true
+  control[1] (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" chrome=true
+  control[2] (x=16.0 y=136.0 w=12.0 h=12.0 maxY=148.0) label="Collapse section" chrome=false
+  control[3] (x=28.0 y=188.0 w=12.0 h=12.0 maxY=200.0) label="Collapse section" chrome=false
+  screen: OUTLINE (no Outline item)
+  cells on screen: 10
+  FILES-TAB RESIDUE: 0
+  RENAME-BEARING ELEMENTS: 0
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  all buttons (12): "Back", "QA31, Actions Menu", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section"
+
+  topmost outline cell (x=0.0 y=116.0 w=402.0 h=52.0 maxY=168.0); gap below the bar = 0.0pt
+  after tap: onDocumentScreen=true
+  scrolled heading "Chapter 2 — Code" now at (x=24.0 y=130.0 w=197.0 h=28.7 maxY=158.7)
+OUTLINE-ROW TAP SUCCESSES: 4/4

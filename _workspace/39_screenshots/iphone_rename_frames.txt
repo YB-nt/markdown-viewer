@@ -1,0 +1,141 @@
+document opened on attempt 1
+
+--- rename state 0: freshly opened document ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+  total nav-bar band height: 54.0pt
+    navBar[0] controls (3):
+      (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton"
+      (x=76.0 y=66.0 w=36.0 h=36.0 maxY=102.0) label="Outline" id=""
+      (x=128.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" id=""
+  controls in top band (y<220): 3
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" chrome=true
+  control[1] (x=76.0 y=66.0 w=36.0 h=36.0 maxY=102.0) label="Outline" chrome=true
+  control[2] (x=128.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" chrome=true
+  screen: DOCUMENT (Outline item present)
+  cells on screen: 0
+  FILES-TAB RESIDUE: 0
+  RENAME-BEARING ELEMENTS: 0
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  all buttons (3): "Back", "Outline", "QA31, Actions Menu"
+
+--- rename state 1: document title menu open ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 0
+  total nav-bar band height: 0.0pt
+  controls in top band (y<220): 1
+  control[0] (x=128.0 y=83.7 w=250.0 h=42.0 maxY=125.7) label="Rename" chrome=false
+  screen: OUTLINE (no Outline item)
+  cells on screen: 1
+  FILES-TAB RESIDUE: 0
+  RENAME-BEARING ELEMENTS: 1
+    (x=128.0 y=83.7 w=250.0 h=42.0 maxY=125.7) type=9 label="Rename" value=""
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  all buttons (1): "Rename"
+
+  Q1 TITLE-MENU RENAME ITEMS: 1
+--- rename state 2: after choosing Rename ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+  total nav-bar band height: 54.0pt
+    navBar[0] controls (0):
+  controls in top band (y<220): 0
+  screen: OUTLINE (no Outline item)
+  cells on screen: 0
+  FILES-TAB RESIDUE: 0
+  RENAME-BEARING ELEMENTS: 0
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  all buttons (0): 
+
+  system rename field before: value="QA31" frame=(x=16.0 y=67.0 w=370.0 h=34.0 maxY=101.0)
+  system rename field after typing: value="QA31"
+  RESPONSIVENESS PROBE (immediately after committing the rename): snapshot returned in 0.10s, 106 nodes / 3 buttons
+--- rename state 3: after renaming to 3939 ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="3939"
+  total nav-bar band height: 54.0pt
+    navBar[0] controls (3):
+      (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton"
+      (x=76.0 y=66.0 w=36.0 h=36.0 maxY=102.0) label="Outline" id=""
+      (x=128.0 y=73.7 w=43.3 h=20.7 maxY=94.3) label="3939, Actions Menu" id=""
+  controls in top band (y<220): 3
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" chrome=true
+  control[1] (x=76.0 y=66.0 w=36.0 h=36.0 maxY=102.0) label="Outline" chrome=true
+  control[2] (x=128.0 y=73.7 w=43.3 h=20.7 maxY=94.3) label="3939, Actions Menu" chrome=true
+  screen: DOCUMENT (Outline item present)
+  cells on screen: 0
+  FILES-TAB RESIDUE: 0
+  RENAME-BEARING ELEMENTS: 0
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  all buttons (3): "Back", "Outline", "3939, Actions Menu"
+
+  Q2 NEW NAME VISIBLE IN CHROME: true
+  Q2 nav-bar identifiers now: "3939"
+  Q2 DOCUMENT STILL RENDERED AFTER RENAME: true
+--- rename state 4: outline screen after the rename ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="3939"
+  total nav-bar band height: 54.0pt
+    navBar[0] controls (2):
+      (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton"
+      (x=72.0 y=73.7 w=43.3 h=20.7 maxY=94.3) label="3939, Actions Menu" id=""
+  controls in top band (y<220): 4
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" chrome=true
+  control[1] (x=72.0 y=73.7 w=43.3 h=20.7 maxY=94.3) label="3939, Actions Menu" chrome=true
+  control[2] (x=16.0 y=136.0 w=12.0 h=12.0 maxY=148.0) label="Collapse section" chrome=false
+  control[3] (x=28.0 y=188.0 w=12.0 h=12.0 maxY=200.0) label="Collapse section" chrome=false
+  screen: OUTLINE (no Outline item)
+  cells on screen: 10
+  FILES-TAB RESIDUE: 0
+  RENAME-BEARING ELEMENTS: 0
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  all buttons (12): "Back", "3939, Actions Menu", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section"
+
+--- rename state 5: back on the document after a jump ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="3939"
+  total nav-bar band height: 54.0pt
+    navBar[0] controls (3):
+      (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton"
+      (x=76.0 y=66.0 w=36.0 h=36.0 maxY=102.0) label="Outline" id=""
+      (x=128.0 y=73.7 w=43.3 h=20.7 maxY=94.3) label="3939, Actions Menu" id=""
+  controls in top band (y<220): 3
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" chrome=true
+  control[1] (x=76.0 y=66.0 w=36.0 h=36.0 maxY=102.0) label="Outline" chrome=true
+  control[2] (x=128.0 y=73.7 w=43.3 h=20.7 maxY=94.3) label="3939, Actions Menu" chrome=true
+  screen: DOCUMENT (Outline item present)
+  cells on screen: 0
+  FILES-TAB RESIDUE: 0
+  RENAME-BEARING ELEMENTS: 0
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  all buttons (3): "Back", "Outline", "3939, Actions Menu"
+
+=== second rename, 3939 -> 4040 ===
+  system rename field before: value="QA31" frame=(x=16.0 y=67.0 w=370.0 h=34.0 maxY=101.0)
+  system rename field after typing: value="QA31"
+  RESPONSIVENESS PROBE (after the second rename): snapshot returned in 0.10s, 118 nodes / 3 buttons
+--- rename state 7: after renaming 3939 -> 4040 ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="4040"
+  total nav-bar band height: 54.0pt
+    navBar[0] controls (3):
+      (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" id="BackButton"
+      (x=76.0 y=66.0 w=36.0 h=36.0 maxY=102.0) label="Outline" id=""
+      (x=128.0 y=73.7 w=44.0 h=20.7 maxY=94.3) label="4040, Actions Menu" id=""
+  controls in top band (y<220): 3
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" chrome=true
+  control[1] (x=76.0 y=66.0 w=36.0 h=36.0 maxY=102.0) label="Outline" chrome=true
+  control[2] (x=128.0 y=73.7 w=44.0 h=20.7 maxY=94.3) label="4040, Actions Menu" chrome=true
+  screen: DOCUMENT (Outline item present)
+  cells on screen: 0
+  FILES-TAB RESIDUE: 0
+  RENAME-BEARING ELEMENTS: 0
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  all buttons (3): "Back", "Outline", "4040, Actions Menu"
+
