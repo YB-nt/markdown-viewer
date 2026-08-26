@@ -41,7 +41,8 @@ markdown-viewer/
 ├── MarkdownViewer/                 # SwiftUI multiplatform app target
 │   ├── MarkdownViewerApp.swift     # @main, DocumentGroup(viewing: MarkdownFile.self)
 │   ├── MarkdownFile.swift          # FileDocument for .md files
-│   └── Views/ContentView.swift     # NavigationSplitView: outline sidebar + rendered detail pane
+│   ├── Views/ContentView.swift     # NavigationSplitView: outline sidebar + rendered detail pane
+│   └── Assets.xcassets/AppIcon.appiconset/  # generated from MarkdownTheme.dark's palette, see 2026-08-26 below
 ├── project.yml                     # xcodegen source of truth for MarkdownViewer.xcodeproj
 ├── MarkdownViewer.xcodeproj        # generated, gitignored — run `xcodegen generate`
 ├── .claude/
@@ -77,6 +78,7 @@ The `markdown-viewer-harness` orchestrator (`.claude/skills/markdown-viewer-harn
 
 - **Core**: `MarkdownRenderer.render(_:) -> [RenderBlock]` (`RenderTree.swift`/`MarkdownRenderer.swift`) walks the swift-markdown AST into a SwiftUI-independent render tree — headings, paragraphs, blockquotes, lists (ordered/unordered/task), fenced code blocks, tables (with colspan/rowspan), and GFM inlines. `MarkdownOutline.extract(from:)` returns a nested `[OutlineItem]` tree. Both independently derive the same heading-index sequence for a given document — enforced by `HeadingIndexParityTests` (the §2.3 "parity gate").
 - **App**: `MarkdownDocumentView`/`RenderBlockView`/`MarkdownTableView`/`InlineTextBuilder` (in `MarkdownViewer/Views/`) render the tree natively, replacing the old `AttributedString(markdown:)` placeholder — themed via the fixed `MarkdownTheme.dark` palette. The sidebar has a collapsible outline tree (`OutlineTreeView.swift`, deliberately not `DisclosureGroup`-based — see its doc comment) that scrolls the detail pane to the clicked heading via `ScrollViewReader`. The sidebar holds nothing else — see "What's not built yet" for the Files tab that briefly sat next to it behind a segmented picker.
+- **AppIcon** (as of 2026-08-26, `_workspace/41_input.md`): `MarkdownViewer/Assets.xcassets/AppIcon.appiconset` — a folded-corner document icon generated from `MarkdownTheme.dark`'s exact colors (no more Xcode's default empty-gray placeholder), covering every idiom (iphone/ipad/ios-marketing/mac) in one catalog since the app is a single multiplatform target. Wired via `ASSETCATALOG_COMPILER_APPICON_NAME` in `project.yml`.
 
 ### What's not built yet
 
