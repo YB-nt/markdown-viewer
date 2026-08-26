@@ -1,0 +1,9 @@
+16:37:57  iPad: QA-Other.md QA-Sample.md QA31.md 
+16:41:04  iPad: QA-Other.md QA-Sample.md QA40iPadA.md 
+16:41:24  iPad: QA-Other.md QA-Sample.md QA40iPadB.md 
+16:42:34  iPad: QA-Other.md QA-Sample.md QA31.md 
+16:43:49  iPad: QA-Other.md QA-Sample.md QA40iPadA.md 
+16:44:10  iPad: QA-Other.md QA-Sample.md QA40iPadB.md 
+16:45:12  iPad: QA-Other.md QA-Sample.md QA31.md 
+16:46:03  iPad: QA-Other.md QA-Sample.md QA40iPadA.md 
+16:46:23  iPad: QA-Other.md QA-Sample.md QA40iPadB.md 

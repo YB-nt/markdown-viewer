@@ -1,0 +1,146 @@
+document "QA31" opened on attempt 1
+
+--- iPhone 0: freshly opened document ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+    navBar[0] controls (3):
+      (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back"
+      (x=76.0 y=66.0 w=36.0 h=36.0 maxY=102.0) label="Outline"
+      (x=128.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu"
+  controls in top band (y<220): 3
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" chrome=true
+  control[1] (x=76.0 y=66.0 w=36.0 h=36.0 maxY=102.0) label="Outline" chrome=true
+  control[2] (x=128.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" chrome=true
+  cells on screen: 0
+  segmented controls: 0
+  FILES-TAB RESIDUE: 0
+  RENAME-BEARING ELEMENTS: 0
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  all buttons (3): "Back", "Outline", "QA31, Actions Menu"
+
+  §4 single-bar contents: ["Back", "Outline", "QA31, Actions Menu"]
+--- iPhone 1: outline screen ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA31"
+    navBar[0] controls (2):
+      (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back"
+      (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu"
+  controls in top band (y<220): 4
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" chrome=true
+  control[1] (x=72.0 y=73.7 w=42.7 h=20.7 maxY=94.3) label="QA31, Actions Menu" chrome=true
+  control[2] (x=16.0 y=136.0 w=12.0 h=12.0 maxY=148.0) label="Collapse section" chrome=false
+  control[3] (x=28.0 y=188.0 w=12.0 h=12.0 maxY=200.0) label="Collapse section" chrome=false
+  cells on screen: 10
+  segmented controls: 0
+  FILES-TAB RESIDUE: 0
+  RENAME-BEARING ELEMENTS: 0
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  all buttons (12): "Back", "QA31, Actions Menu", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section"
+
+  topmost outline cell (x=0.0 y=116.0 w=402.0 h=52.0 maxY=168.0); gap below the bar = 0.0pt
+  jump "Chapter 4 — Scroll target" -> onDocument=true, heading at (x=24.0 y=608.7 w=271.7 h=28.7 maxY=637.3)
+  jump "Chapter 1 — Inline styles" -> onDocument=true, heading at (x=24.0 y=130.0 w=264.0 h=28.7 maxY=158.7)
+  jump "1.2 Lists" -> onDocument=true, heading at (x=24.0 y=130.0 w=74.3 h=24.0 maxY=154.0)
+  §4 HEADING JUMPS: 3/3
+=== rename open document -> QA40iPhoneA ===
+--- iphone_r1: document title menu open ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 0
+  controls in top band (y<220): 1
+  control[0] (x=128.0 y=83.7 w=250.0 h=42.0 maxY=125.7) label="Rename" chrome=false
+  cells on screen: 1
+  segmented controls: 0
+  FILES-TAB RESIDUE: 0
+  RENAME-BEARING ELEMENTS: 1
+    (x=128.0 y=83.7 w=250.0 h=42.0 maxY=125.7) type=9 label="Rename" value=""
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  all buttons (1): "Rename"
+
+  TITLE-MENU RENAME ITEMS: 1
+  rename field before: value="QA31" frame=(x=16.0 y=67.0 w=370.0 h=34.0 maxY=101.0)
+  rename field after typing: value="QA40iPhoneA"
+  RESPONSIVENESS PROBE (immediately after committing QA40iPhoneA): snapshot returned in 0.08s, 103 nodes / 3 buttons
+--- iphone_r1: after renaming to QA40iPhoneA ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA40iPhoneA"
+    navBar[0] controls (3):
+      (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back"
+      (x=76.0 y=66.0 w=36.0 h=36.0 maxY=102.0) label="Outline"
+      (x=128.0 y=73.7 w=111.7 h=20.7 maxY=94.3) label="QA40iPhoneA, Actions Menu"
+  controls in top band (y<220): 3
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" chrome=true
+  control[1] (x=76.0 y=66.0 w=36.0 h=36.0 maxY=102.0) label="Outline" chrome=true
+  control[2] (x=128.0 y=73.7 w=111.7 h=20.7 maxY=94.3) label="QA40iPhoneA, Actions Menu" chrome=true
+  cells on screen: 0
+  segmented controls: 0
+  FILES-TAB RESIDUE: 0
+  RENAME-BEARING ELEMENTS: 0
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  all buttons (3): "Back", "Outline", "QA40iPhoneA, Actions Menu"
+
+  NEW NAME VISIBLE IN CHROME: true
+  nav-bar identifiers now: "QA40iPhoneA"
+  DOCUMENT STILL RENDERED AFTER RENAME: true
+=== rename open document -> QA40iPhoneB ===
+--- iphone_r2: document title menu open ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 0
+  controls in top band (y<220): 1
+  control[0] (x=71.7 y=83.7 w=250.0 h=42.0 maxY=125.7) label="Rename" chrome=false
+  cells on screen: 1
+  segmented controls: 0
+  FILES-TAB RESIDUE: 0
+  RENAME-BEARING ELEMENTS: 1
+    (x=71.7 y=83.7 w=250.0 h=42.0 maxY=125.7) type=9 label="Rename" value=""
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  all buttons (1): "Rename"
+
+  TITLE-MENU RENAME ITEMS: 1
+  rename field before: value="QA40iPhoneA" frame=(x=16.0 y=67.0 w=370.0 h=34.0 maxY=101.0)
+  rename field after typing: value="QA40iPhoneB"
+  RESPONSIVENESS PROBE (immediately after committing QA40iPhoneB): snapshot returned in 0.10s, 103 nodes / 3 buttons
+--- iphone_r2: after renaming to QA40iPhoneB ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA40iPhoneB"
+    navBar[0] controls (3):
+      (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back"
+      (x=76.0 y=66.0 w=36.0 h=36.0 maxY=102.0) label="Outline"
+      (x=128.0 y=73.7 w=111.7 h=20.7 maxY=94.3) label="QA40iPhoneB, Actions Menu"
+  controls in top band (y<220): 3
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" chrome=true
+  control[1] (x=76.0 y=66.0 w=36.0 h=36.0 maxY=102.0) label="Outline" chrome=true
+  control[2] (x=128.0 y=73.7 w=111.7 h=20.7 maxY=94.3) label="QA40iPhoneB, Actions Menu" chrome=true
+  cells on screen: 0
+  segmented controls: 0
+  FILES-TAB RESIDUE: 0
+  RENAME-BEARING ELEMENTS: 0
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  all buttons (3): "Back", "Outline", "QA40iPhoneB, Actions Menu"
+
+  NEW NAME VISIBLE IN CHROME: true
+  nav-bar identifiers now: "QA40iPhoneB"
+  DOCUMENT STILL RENDERED AFTER RENAME: true
+--- iPhone 2: outline screen after both renames ---
+  app.frame (x=0.0 y=0.0 w=402.0 h=874.0 maxY=874.0)
+  navigation bars: 1
+    navBar[0] (x=0.0 y=62.0 w=402.0 h=54.0 maxY=116.0) id="QA40iPhoneB"
+    navBar[0] controls (2):
+      (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back"
+      (x=72.0 y=73.7 w=111.7 h=20.7 maxY=94.3) label="QA40iPhoneB, Actions Menu"
+  controls in top band (y<220): 4
+  control[0] (x=16.0 y=62.0 w=44.0 h=44.0 maxY=106.0) label="Back" chrome=true
+  control[1] (x=72.0 y=73.7 w=111.7 h=20.7 maxY=94.3) label="QA40iPhoneB, Actions Menu" chrome=true
+  control[2] (x=16.0 y=136.0 w=12.0 h=12.0 maxY=148.0) label="Collapse section" chrome=false
+  control[3] (x=28.0 y=188.0 w=12.0 h=12.0 maxY=200.0) label="Collapse section" chrome=false
+  cells on screen: 10
+  segmented controls: 0
+  FILES-TAB RESIDUE: 0
+  RENAME-BEARING ELEMENTS: 0
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  all buttons (12): "Back", "QA40iPhoneB, Actions Menu", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section", "Collapse section"
+
+  post-rename outline jump: OK

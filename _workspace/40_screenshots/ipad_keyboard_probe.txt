@@ -1,0 +1,26 @@
+document "QA31" opened on attempt 1
+
+SCREEN (screenshot points): 1032.0 x 1376.0
+APP FRAME: (x=0.0 y=0.0 w=1032.0 h=1376.0 maxY=1376.0)
+--- probe: document title menu open ---
+  app.frame (x=0.0 y=0.0 w=1032.0 h=1376.0 maxY=1376.0)
+  navigation bars: 0
+  controls in top band (y<220): 1
+  control[0] (x=66.0 y=51.5 w=224.0 h=38.0 maxY=89.5) label="Rename" chrome=false
+  cells on screen: 1
+  segmented controls: 0
+  FILES-TAB RESIDUE: 0
+  RENAME-BEARING ELEMENTS: 1
+    (x=66.0 y=51.5 w=224.0 h=38.0 maxY=89.5) type=9 label="Rename" value=""
+  SIDEBAR-TOGGLE INVENTORY: own=0 system=0 total=0
+  all buttons (1): "Rename"
+
+=== APP tree: 206 nodes ===
+  keyboards=0 keys=0 textFields=0
+=== SPRINGBOARD tree: 111 nodes ===
+  keyboards=0 keys=0 textFields=1
+  textField (x=0.0 y=0.0 w=280.0 h=34.0 maxY=34.0) value="QA31"
+springboard.keys.count = 0
+system rename field exists=true hittable=true
+  frame (x=59.0 y=37.0 w=280.0 h=34.0 maxY=71.0) value="QA31"
+  after springboard.typeText("77"): value="77"
