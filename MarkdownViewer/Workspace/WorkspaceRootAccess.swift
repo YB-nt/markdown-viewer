@@ -106,16 +106,34 @@ enum WorkspaceBookmark {
     static func resolve(_ data: Data) throws -> (url: URL, isStale: Bool) {
         var isStale = false
         #if os(macOS)
-        let options: URL.BookmarkResolutionOptions = [.withSecurityScope, .withoutUI]
+        do {
+            let url = try URL(
+                resolvingBookmarkData: data,
+                options: [.withSecurityScope, .withoutUI],
+                relativeTo: nil,
+                bookmarkDataIsStale: &isStale
+            )
+            return (url, isStale)
+        } catch {
+            // `data(for:)`'s non-sandboxed fallback writes a bookmark with no
+            // scope at all — resolving that with `.withSecurityScope` throws, so
+            // retry without it rather than treating the bookmark as dead.
+            let url = try URL(
+                resolvingBookmarkData: data,
+                options: [.withoutUI],
+                relativeTo: nil,
+                bookmarkDataIsStale: &isStale
+            )
+            return (url, isStale)
+        }
         #else
-        let options: URL.BookmarkResolutionOptions = []
-        #endif
         let url = try URL(
             resolvingBookmarkData: data,
-            options: options,
+            options: [],
             relativeTo: nil,
             bookmarkDataIsStale: &isStale
         )
         return (url, isStale)
+        #endif
     }
 }

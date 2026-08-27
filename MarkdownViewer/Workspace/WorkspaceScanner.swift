@@ -88,7 +88,7 @@ enum WorkspaceScanner {
             let isDirectory = (try? url.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory ?? false
 
             if isDirectory {
-                if excludedDirectories.contains(url.lastPathComponent) || walker.level >= maxDepth {
+                if excludedDirectories.contains(url.lastPathComponent) || walker.level > maxDepth {
                     walker.skipDescendants()
                 }
                 continue

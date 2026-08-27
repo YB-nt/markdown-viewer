@@ -128,9 +128,22 @@ final class WorkspaceStore {
             let resolved = try WorkspaceBookmark.resolve(data)
             adopt(resolved.url, rewriteBookmark: resolved.isStale)
         } catch {
-            // A folder that has been moved, deleted, or (on iOS) had its grant
-            // revoked. Drop the bookmark rather than retrying it every launch.
-            defaults.removeObject(forKey: Self.bookmarkKey)
+            let nsError = error as NSError
+            let isPermanentlyGone = nsError.domain == NSCocoaErrorDomain
+                && (nsError.code == NSFileReadNoSuchFileError || nsError.code == NSFileNoSuchFileError)
+            if isPermanentlyGone {
+                // The folder was actually moved or deleted (or, on iOS, had its
+                // grant revoked) — retrying it every launch would fail the same
+                // way, so drop the bookmark.
+                defaults.removeObject(forKey: Self.bookmarkKey)
+            } else {
+                // A transient failure — e.g. the folder lives on an external or
+                // network volume that isn't mounted yet, and `.withoutUI`
+                // suppresses the mount prompt. Keep the bookmark so the next
+                // launch can retry, and surface it instead of silently losing
+                // the workspace.
+                lastError = "Couldn't reopen the last workspace folder. It may be unavailable right now."
+            }
         }
     }
 
