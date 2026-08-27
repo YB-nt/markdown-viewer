@@ -20,6 +20,8 @@ targets:
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1,2"
+        DEVELOPMENT_TEAM: J5QAJKV2K9
+        CODE_SIGN_STYLE: Automatic
         SWIFT_VERSION: "6.0"
         GENERATE_INFOPLIST_FILE: YES
         # MarkdownViewer/Assets.xcassets/AppIcon.appiconset carries every idiom
