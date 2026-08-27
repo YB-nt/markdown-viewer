@@ -1,7 +1,7 @@
 import SwiftUI
 import MarkdownViewerCore
 
-/// The sidebar is the outline, and only the outline.
+/// The sidebar is the outline, plus the workspace's files when a folder is open.
 ///
 /// It used to be two panes behind a segmented `Files`/`Outline` picker, per
 /// SPEC §5 and `ref3.png`. The Files pane shipped as the v1 stub that spec
@@ -12,8 +12,27 @@ import MarkdownViewerCore
 /// read. Rename went back to the platform's own affordance rather than
 /// disappearing with it — see the note on `body` where the suppression of
 /// `DocumentGroup`'s title menu used to be.
+///
+/// A file list came back on 2026-08-27 (`_workspace/42_input.md`), built to
+/// avoid both halves of that verdict. Its rows open the file they name — see
+/// `WorkspaceStore` for how, and why the app reads the file itself rather than
+/// handing it to `openDocument` — and there is no picker: the files are a
+/// foldable section *above* the outline in the same list, present only while a
+/// workspace folder is registered. With no folder open, everything below is the
+/// sidebar exactly as it was, plus one footer button.
 struct ContentView: View {
     @Binding var document: MarkdownFile
+    /// The file this window was opened with, when it has one on disk.
+    /// `DocumentGroup` supplies it; the workspace list pins it as a row so the
+    /// window's own document stays reachable once workspace files are open.
+    var documentURL: URL?
+
+    /// App-wide, injected by `MarkdownViewerApp` — a registered folder belongs to
+    /// the app, not to whichever file a window happens to have open.
+    @Environment(WorkspaceStore.self) private var workspace
+    /// Whether the workspace file section is unfolded. Per-window, like the
+    /// outline's own fold state.
+    @State private var filesExpanded = true
 
     /// `preferredCompactColumn` is set because the collapsed stack's default root
     /// is the sidebar, which left an iPhone user looking at an outline with the
@@ -104,7 +123,11 @@ struct ContentView: View {
             // goes straight into `scrollTo` with no mapping in between.
             ScrollViewReader { proxy in
                 ScrollView {
-                    MarkdownDocumentView(blocks: blocks)
+                    VStack(alignment: .leading, spacing: 0) {
+                        breadcrumb
+                        MarkdownDocumentView(blocks: blocks)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .background(theme.background)
                 // Replaces the split view's own floating controls with one
@@ -174,10 +197,54 @@ struct ContentView: View {
         // relinquish. `UIDocumentBrowserViewController`'s rename runs inside the
         // browser, on the document it already owns, and never crosses that call.
         .onAppear {
-            reload(document.text)
+            // Idempotent across windows — see `restoreIfNeeded`. Called from a
+            // view rather than from the store's initializer because resolving a
+            // bookmark touches the file system.
+            workspace.restoreIfNeeded()
+            reload(renderedText)
         }
-        .onChange(of: document.text) { _, newText in
+        // One trigger covers both sources of document text: the window's own
+        // document being edited underneath us, and the workspace switching which
+        // file is active. `renderedText` is derived from both, so watching it
+        // rather than each input keeps a single `reload` path — and, since it
+        // compares by value, a switch between two identical files correctly does
+        // no work.
+        .onChange(of: renderedText) { _, newText in
             reload(newText)
+        }
+    }
+
+    /// The text the detail pane renders: the active workspace file if there is
+    /// one, otherwise the document `DocumentGroup` opened this window with.
+    private var renderedText: String {
+        workspace.activeText ?? document.text
+    }
+
+    /// Names the workspace file being read, when it is not the window's own
+    /// document.
+    ///
+    /// Option B (see `WorkspaceStore`) renders a file the window's title bar does
+    /// not know about: on iOS that title comes from
+    /// `UIDocumentBrowserViewController`, and on macOS it is the document's proxy
+    /// icon — neither is this app's to retitle, and overriding them would put the
+    /// wrong name on the system's own rename affordance. So the name is stated in
+    /// the content instead. It scrolls away with the document rather than
+    /// occupying permanent chrome, which also keeps it clear of the carefully
+    /// measured navigation bars on both platforms.
+    @ViewBuilder
+    private var breadcrumb: some View {
+        if let name = workspace.activeName {
+            HStack(spacing: 5) {
+                Image(systemName: "doc.text.fill")
+                    .font(.system(size: 10))
+                Text(name)
+                    .font(.caption)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
+            .foregroundStyle(theme.secondaryForeground)
+            .padding(.horizontal, MarkdownLayout.documentPadding)
+            .padding(.top, 10)
         }
     }
 
@@ -208,22 +275,32 @@ struct ContentView: View {
 
     // MARK: - Sidebar
 
-    /// The outline, with no chrome above it — the segmented `Files`/`Outline`
-    /// picker and the `VStack` that held it went out with the Files pane, since
-    /// a two-segment control over a single pane is a control that can only ever
-    /// select what is already showing.
+    /// The list, plus the workspace footer under it.
+    ///
+    /// The footer is the *only* piece of chrome that is always there, and it sits
+    /// below the list on purpose: the outline still begins at the top of the
+    /// sidebar, and a button at the bottom edge reads as an action rather than as
+    /// the mode switch the removed segmented picker was. Everything else about
+    /// the workspace — the file rows, the folder's name — appears only once a
+    /// folder has been registered.
     private var sidebar: some View {
-        outlineList
-            // SPEC §3.2: the app is dark whatever the system colorScheme is, so
-            // the chrome takes its color from the palette too, not from the
-            // platform.
-            .background(theme.sidebarBackground)
-            .foregroundStyle(theme.foreground)
+        VStack(spacing: 0) {
+            sidebarContent
+            WorkspaceSidebarFooter(workspace: workspace)
+        }
+        // SPEC §3.2: the app is dark whatever the system colorScheme is, so
+        // the chrome takes its color from the palette too, not from the
+        // platform.
+        .background(theme.sidebarBackground)
+        .foregroundStyle(theme.foreground)
     }
 
     @ViewBuilder
-    private var outlineList: some View {
-        if outline.isEmpty {
+    private var sidebarContent: some View {
+        if outline.isEmpty && !workspace.hasWorkspace {
+            // Nothing to list at all. Kept as the centred placeholder it has
+            // always been rather than folded into the `List` below, so the
+            // no-workspace sidebar is unchanged by this feature.
             VStack {
                 Spacer()
                 Text("No headings")
@@ -243,14 +320,12 @@ struct ContentView: View {
             //   white row backgrounds `.scrollContentBackground(.hidden)` does
             //   not reach — 1.6:1 contrast against `theme.foreground` (FAIL-3).
             //   `.plain` plus a cleared row background keeps the palette.
+            //
+            // The workspace rows are unaffected by either: they are `Button`s
+            // that never went through `List(selection:)` in the first place — see
+            // `WorkspaceFilesSection`.
             List {
-                OutlineTreeView(
-                    items: outline,
-                    collapsed: $collapsedHeadings,
-                    selection: $selectedHeading,
-                    activation: .rowTap,
-                    onActivate: { _ in compactColumn = .detail }
-                )
+                sidebarRows(activation: .rowTap)
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
@@ -258,17 +333,65 @@ struct ContentView: View {
             // Selection is the `List`'s, not each row's own tap handler: that is
             // what keeps native row highlighting and arrow-key navigation on
             // macOS and regular-width iPad. Folding is separate — see
-            // `OutlineRow`.
+            // `OutlineRow`. The binding is the *heading* index, so the workspace
+            // rows above simply carry no tag and are never selected by it.
             List(selection: $selectedHeading) {
-                OutlineTreeView(
-                    items: outline,
-                    collapsed: $collapsedHeadings,
-                    selection: $selectedHeading,
-                    activation: .listSelection
-                )
+                sidebarRows(activation: .listSelection)
             }
             .listStyle(.sidebar)
             .scrollContentBackground(.hidden)
+        }
+    }
+
+    /// The rows both lists share: the workspace files (when there is a
+    /// workspace) above the outline.
+    ///
+    /// Files above outline, not the other way round: the file list navigates
+    /// *between* documents and the outline navigates *within* one, so the coarser
+    /// control comes first — the same order `ref3.png` shows and the same order
+    /// Finder- and Xcode-style sidebars use. The file section folds precisely
+    /// because it is on top: a workspace with fifty files must not be able to
+    /// push the outline out of reach.
+    @ViewBuilder
+    private func sidebarRows(activation: OutlineTreeView.Activation) -> some View {
+        if workspace.hasWorkspace {
+            WorkspaceFilesSection(
+                workspace: workspace,
+                hostDocumentURL: documentURL,
+                hostDocumentName: documentURL?.lastPathComponent ?? "Current Document",
+                isExpanded: $filesExpanded
+            ) {
+                // Compact width has pushed to the sidebar to reach this row, so
+                // opening a file has to navigate back to the document — the same
+                // thing picking an outline heading does. Ignored at regular
+                // width, where the detail is already on screen.
+                compactColumn = .detail
+            }
+        }
+
+        if outline.isEmpty {
+            Text("No headings")
+                .font(.caption)
+                .foregroundStyle(theme.secondaryForeground)
+                .listRowBackground(Color.clear)
+        } else {
+            if workspace.hasWorkspace {
+                // Labelled only when something else is above it. On its own the
+                // outline is the whole sidebar and needs no naming — the reason
+                // there has been no header here since the Files pane was removed.
+                Text("Outline")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(theme.secondaryForeground)
+                    .listRowBackground(Color.clear)
+            }
+
+            OutlineTreeView(
+                items: outline,
+                collapsed: $collapsedHeadings,
+                selection: $selectedHeading,
+                activation: activation,
+                onActivate: { _ in compactColumn = .detail }
+            )
         }
     }
 

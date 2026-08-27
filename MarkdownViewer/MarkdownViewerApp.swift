@@ -2,9 +2,21 @@ import SwiftUI
 
 @main
 struct MarkdownViewerApp: App {
+    /// One workspace for the whole app, shared by every document window.
+    ///
+    /// A registered folder is a property of the app, not of whichever file the
+    /// user happened to open — so it lives here rather than in `ContentView`,
+    /// where each `DocumentGroup` scene would otherwise get its own copy, its own
+    /// security-scoped access on the same URL, and its own idea of which files
+    /// are open. The store's `init` is `nonisolated` and does nothing but stash
+    /// the defaults; the file system is not touched until `restoreIfNeeded()`
+    /// runs from `ContentView.onAppear`.
+    @State private var workspace = WorkspaceStore()
+
     var body: some Scene {
         DocumentGroup(viewing: MarkdownFile.self) { file in
-            ContentView(document: file.$document)
+            ContentView(document: file.$document, documentURL: file.fileURL)
+                .environment(workspace)
                 // SPEC §3.2: the viewer is dark regardless of the system
                 // colorScheme. Without this the *content* followed
                 // `MarkdownTheme.dark` but the system chrome did not — an iOS
