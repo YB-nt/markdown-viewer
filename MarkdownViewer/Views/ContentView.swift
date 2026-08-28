@@ -117,47 +117,72 @@ struct ContentView: View {
                 // naming.
                 .modifier(CompactSidebarChrome(isEnabled: isCompactSidebar))
         } detail: {
-            // SPEC §4.2: the outline scrolls the document. `MarkdownDocumentView`
-            // already tags every block with `.id(block.id)`, and a heading's id is
-            // the same heading index `OutlineItem` uses, so the selection value
-            // goes straight into `scrollTo` with no mapping in between.
-            ScrollViewReader { proxy in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        breadcrumb
-                        MarkdownDocumentView(blocks: blocks)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .background(theme.background)
-                // Replaces the split view's own floating controls with one
-                // sidebar button, on an opaque band that scrolled document text
-                // cannot show through — see `RegularDetailChrome`.
-                .modifier(
-                    RegularDetailChrome(
-                        isEnabled: isRegularWidthSplit,
-                        isSidebarHidden: columnVisibility == .detailOnly,
-                        theme: theme
-                    ) {
-                        toggleSidebar()
-                    }
+            // The tab strip is a sibling *above* the scroll view, not an overlay
+            // or a `safeAreaInset` on it. Both of those layer over the scrolling
+            // content, which is exactly the failure `RegularDetailChrome`'s doc
+            // comment records — scrolled document text reading straight through
+            // floating chrome. A `VStack` gives the scroll view a smaller frame
+            // instead, so the document simply cannot pass behind the tabs. It
+            // also puts the strip below the regular-width band and below
+            // `DocumentGroup`'s bar on compact width, which is the order the
+            // chrome reads in: window, then which document, then the document.
+            VStack(spacing: 0) {
+                OpenDocumentTabBar(
+                    workspace: workspace,
+                    hostDocumentName: hostDocumentName
                 )
-                .onChange(of: selectedHeading) { _, heading in
-                    guard let heading else { return }
-                    withAnimation {
+
+                // SPEC §4.2: the outline scrolls the document.
+                // `MarkdownDocumentView` already tags every block with
+                // `.id(block.id)`, and a heading's id is the same heading index
+                // `OutlineItem` uses, so the selection value goes straight into
+                // `scrollTo` with no mapping in between.
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 0) {
+                            breadcrumb
+                            MarkdownDocumentView(blocks: blocks)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .onChange(of: selectedHeading) { _, heading in
+                        guard let heading else { return }
+                        withAnimation {
+                            proxy.scrollTo(heading, anchor: .top)
+                        }
+                    }
+                    // On compact width the detail is pushed *after* the selection
+                    // changes, so it misses the `onChange` above — this catches up
+                    // once the column is on screen. On macOS/iPad the detail is
+                    // already visible and `selectedHeading` is nil on appear, so
+                    // this is a no-op there.
+                    .onAppear {
+                        guard let heading = selectedHeading else { return }
                         proxy.scrollTo(heading, anchor: .top)
                     }
                 }
-                // On compact width the detail is pushed *after* the selection
-                // changes, so it misses the `onChange` above — this catches up
-                // once the column is on screen. On macOS/iPad the detail is
-                // already visible and `selectedHeading` is nil on appear, so
-                // this is a no-op there.
-                .onAppear {
-                    guard let heading = selectedHeading else { return }
-                    proxy.scrollTo(heading, anchor: .top)
-                }
             }
+            // `ignoresSafeArea` because this fill used to be the `ScrollView`'s
+            // own, and a scroll view's frame runs edge to edge while a `VStack`'s
+            // stops at the safe area — without it the pane would gain an
+            // unpainted band under the home indicator that was never there
+            // before. Backgrounds do not participate in layout, so nothing moves.
+            .background(theme.background.ignoresSafeArea())
+            // Replaces the split view's own floating controls with one
+            // sidebar button, on an opaque band that scrolled document text
+            // cannot show through — see `RegularDetailChrome`. Applied to the
+            // whole detail column rather than to the scroll view alone so the
+            // band stays above the tab strip; the modifier never touched the
+            // `ScrollViewReader` proxy, so moving it out changes nothing else.
+            .modifier(
+                RegularDetailChrome(
+                    isEnabled: isRegularWidthSplit,
+                    isSidebarHidden: columnVisibility == .detailOnly,
+                    theme: theme
+                ) {
+                    toggleSidebar()
+                }
+            )
             // Compact width is a different situation from the regular-width one
             // `RegularDetailChrome` handles: there the split view really has
             // collapsed into a stack, and its bar is redundant with
@@ -218,6 +243,14 @@ struct ContentView: View {
     /// one, otherwise the document `DocumentGroup` opened this window with.
     private var renderedText: String {
         workspace.activeText ?? document.text
+    }
+
+    /// What the window's own document is called, for the two places that name it:
+    /// the sidebar's pinned row and the tab strip. One property so the two cannot
+    /// drift apart — including on the fallback, which is what an untitled or
+    /// URL-less document gets.
+    private var hostDocumentName: String {
+        documentURL?.lastPathComponent ?? "Current Document"
     }
 
     /// Names the workspace file being read, when it is not the window's own
@@ -358,7 +391,7 @@ struct ContentView: View {
             WorkspaceFilesSection(
                 workspace: workspace,
                 hostDocumentURL: documentURL,
-                hostDocumentName: documentURL?.lastPathComponent ?? "Current Document",
+                hostDocumentName: hostDocumentName,
                 isExpanded: $filesExpanded
             ) {
                 // Compact width has pushed to the sidebar to reach this row, so
