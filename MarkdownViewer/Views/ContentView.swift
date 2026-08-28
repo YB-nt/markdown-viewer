@@ -321,9 +321,9 @@ struct ContentView: View {
             //   not reach — 1.6:1 contrast against `theme.foreground` (FAIL-3).
             //   `.plain` plus a cleared row background keeps the palette.
             //
-            // The workspace rows are unaffected by either: they are `Button`s
-            // that never went through `List(selection:)` in the first place — see
-            // `WorkspaceFilesSection`.
+            // The workspace rows are unaffected by either: they carry their own
+            // tap gesture and never went through `List(selection:)` in the first
+            // place — see `WorkspaceFilesSection`.
             List {
                 sidebarRows(activation: .rowTap)
             }

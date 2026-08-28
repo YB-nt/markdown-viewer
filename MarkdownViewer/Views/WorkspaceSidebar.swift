@@ -23,8 +23,9 @@ import SwiftUI
 ///
 /// ## Why every row owns its tap
 ///
-/// The rows are `Button`s rather than `.tag`-ed list selections. The outline
-/// learned the hard way (`_workspace/19_qa_report_ios.md` FAIL-2) that
+/// Each row carries its own tap gesture rather than being a `.tag`-ed list
+/// selection. The outline learned the hard way
+/// (`_workspace/19_qa_report_ios.md` FAIL-2) that
 /// `List(selection:)` goes inert the moment `NavigationSplitView` collapses, and
 /// it now carries two activation modes to cope. A file row that does nothing on
 /// tap is precisely the defect that got the last file list deleted, so these do
@@ -144,39 +145,50 @@ struct WorkspaceFilesSection: View {
 /// One file row: an icon, the file name, the folder it came from, and — once the
 /// file is open — the control that closes it.
 ///
+/// ## Read this before changing anything accessibility-shaped here
+///
+/// Four rounds of QA measured this row, and the first three disagreed with each
+/// other because they were reading the wrong tree. **XCUITest's element snapshot
+/// is not the `UIAccessibility` tree VoiceOver walks**, and on this row the two
+/// differ: the ✕ shows up in the snapshot and does *not* exist as a node
+/// VoiceOver can reach. `_workspace/48_qa_report.md` settled it by compiling
+/// this file into a probe app and walking the real in-process tree, and two
+/// claims earlier revisions of this comment asserted as fact are false:
+/// `.accessibilityElement(children: .ignore)` **does** suppress its children
+/// (the row is exactly one node, and always was), and a `Button` inside a `List`
+/// row is therefore **not** published regardless. Measure with an in-process
+/// `UIAccessibility` walk plus `accessibilityCustomActions`, never with a
+/// snapshot query, or this row will get "fixed" against an artifact again.
+///
 /// ## Why the close control is branched, not disabled
 ///
-/// Three rounds of QA measured this row's accessibility tree on a real iPhone 17
-/// (`_workspace/44_qa_report.md` F-4, `_workspace/46_qa_report.md` F-1/F-2/F-3),
-/// and the finding that governs the whole shape is blunt: **inside a `List` row,
-/// a `Button` is published to the accessibility tree no matter what you ask of
-/// it.** `.opacity(0)`, `.disabled(true)` and `.accessibilityHidden(true)` all
-/// leave it there, and wrapping the row in `.accessibilityElement(children:
-/// .ignore)` does not remove it either — `.ignore` *adds* an element above the
-/// children rather than suppressing them. So the pinned host row, which has no
-/// close action at all, kept publishing a `'Close'` element for as long as the
-/// ✕ was built unconditionally and then switched off.
+/// Because `.ignore` swallows the ✕, the row has to carry closing itself: the
+/// `.accessibilityActions` block on `body` publishes a `Close <file>` rotor
+/// action, which is the only route VoiceOver, Switch Control, or Full Keyboard
+/// Access has to it — the ✕'s frame (18x18) sits wholly inside the row's own
+/// 402x52 band, so touch exploration stops on the row. Deleting that block once,
+/// on the mistaken belief it was duplicating a node, left no way at all to close
+/// a file without sighted pointing (`_workspace/48_qa_report.md` F-1).
 ///
-/// The only thing that actually removes it is not building it: `closeControl`
-/// branches, and the branch with nothing to close returns a `Color.clear` of the
-/// same size, which holds the layout slot without being anything the
-/// accessibility tree can see. Measured on iPhone 17 and iPad Pro 13-inch: rows
-/// with `close == nil` publish zero Close elements, and an open row publishes
-/// exactly one, labelled `'Close <file>'` so VoiceOver can tell five of them
-/// apart.
+/// `closeControl` still branches rather than building a disabled ✕, and the
+/// empty branch returns a `Color.clear` of the same size to hold the layout
+/// slot. That branch is what keeps a `Close` element off the pinned host row in
+/// tooling that *does* see through `.ignore` — XCUITest, and the automation
+/// built on it — and it costs nothing, since the row with no close action has no
+/// rotor action to publish either.
 ///
 /// ## Why the row's content is a tap gesture and not a `Button`
 ///
-/// Same measurement, other half. The row needs to be *one* accessibility element
-/// spanning the full 402x52 band: before `.ignore` it collapsed to its label's
-/// own 346x14.3 whenever a second focusable child appeared beside it, which is
-/// under the 44pt minimum. `.ignore` fixes the frame but, per the above, cannot
-/// hide an inner `Button` — leaving two elements with the same label, one of
-/// them the undersized one. Removing the inner `Button` is what collapses the
-/// row back to a single stop, and `.accessibilityAction(.default, activate)`
-/// keeps a VoiceOver double-tap opening the file exactly as a tap does.
+/// The row needs to be *one* accessibility element spanning the full 402x52
+/// band: before `.ignore` it collapsed to its label's own 346x14.3 whenever a
+/// second focusable child appeared beside it, which is under the 44pt minimum.
+/// `.ignore` fixes the frame. The inner `Button` then went away for a reason
+/// later measurement dissolved, and it stays away only because putting it back
+/// would grow the diff for nothing: `.accessibilityAction(.default, activate)`
+/// keeps a VoiceOver double-tap opening the file exactly as a tap does,
+/// confirmed by calling `accessibilityActivate()` in-process on both devices.
 ///
-/// Dropping the `Button` costs nothing here, because the reason `OutlineRow`
+/// Its absence costs nothing here either, because the reason `OutlineRow`
 /// avoids `.onTapGesture` at regular width does not apply: that row *is* the
 /// `List`'s selection, and a tap gesture would take the click the list wants,
 /// whereas this list's selection is bound to the outline's heading index and
@@ -238,6 +250,17 @@ private struct WorkspaceRow: View {
         .accessibilityValue(spokenValue)
         .accessibilityAddTraits(rowTraits)
         .accessibilityAction(.default, activate)
+        // `.ignore` really does suppress the ✕ below, so the row itself has to
+        // carry closing as a rotor action or assistive technology has no route
+        // to it at all — the ✕'s own frame sits wholly inside the row's, so
+        // touch exploration lands on the row, not on it
+        // (`_workspace/48_qa_report.md` F-1). Scoped to the branch that has
+        // something to close, so the pinned host row publishes no action.
+        .accessibilityActions {
+            if isOpen, let close {
+                Button("Close \(title)", action: close)
+            }
+        }
     }
 
     private var label: some View {
@@ -288,8 +311,9 @@ private struct WorkspaceRow: View {
             // Holds the slot so every title in the section ends at the same x: a
             // ✕ that appeared and disappeared would otherwise re-flow the name
             // beside it on every open and close. `Color.clear` occupies layout
-            // and contributes nothing to the accessibility tree, which a
-            // hidden-and-disabled `Button` demonstrably could not manage.
+            // and contributes nothing to any accessibility tree — not even to
+            // the snapshot queries that still see a hidden-and-disabled
+            // `Button` through the row's `.ignore`.
             Color.clear.frame(width: 18, height: 18)
         }
     }
