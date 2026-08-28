@@ -144,38 +144,48 @@ struct WorkspaceFilesSection: View {
 /// One file row: an icon, the file name, the folder it came from, and — once the
 /// file is open — the control that closes it.
 ///
-/// The close button is a *sibling* of the row button, not nested inside its
-/// label. Nesting one button in another's label is what makes an inner control
-/// stop receiving clicks on macOS, and "the ✕ doesn't work" would be a smaller
-/// version of the same bug this whole feature exists to fix.
+/// ## Why the close control is branched, not disabled
 ///
-/// ## Why the row is one accessibility element
+/// Three rounds of QA measured this row's accessibility tree on a real iPhone 17
+/// (`_workspace/44_qa_report.md` F-4, `_workspace/46_qa_report.md` F-1/F-2/F-3),
+/// and the finding that governs the whole shape is blunt: **inside a `List` row,
+/// a `Button` is published to the accessibility tree no matter what you ask of
+/// it.** `.opacity(0)`, `.disabled(true)` and `.accessibilityHidden(true)` all
+/// leave it there, and wrapping the row in `.accessibilityElement(children:
+/// .ignore)` does not remove it either — `.ignore` *adds* an element above the
+/// children rather than suppressing them. So the pinned host row, which has no
+/// close action at all, kept publishing a `'Close'` element for as long as the
+/// ✕ was built unconditionally and then switched off.
 ///
-/// That sibling pair is right for the pointer and wrong for the accessibility
-/// tree, and `_workspace/44_qa_report.md` F-4 measured both halves of the
-/// problem:
+/// The only thing that actually removes it is not building it: `closeControl`
+/// branches, and the branch with nothing to close returns a `Color.clear` of the
+/// same size, which holds the layout slot without being anything the
+/// accessibility tree can see. Measured on iPhone 17 and iPad Pro 13-inch: rows
+/// with `close == nil` publish zero Close elements, and an open row publishes
+/// exactly one, labelled `'Close <file>'` so VoiceOver can tell five of them
+/// apart.
 ///
-/// * A closed row had exactly one focusable child, so the list cell merged it up
-///   and exposed the whole 402x52 band. Opening the file enabled the close
-///   button, gave the cell two focusable children, killed that merge, and left
-///   the row button exposed at its label's own size — 346x14.3, under the 44pt
-///   minimum. Touch hit-testing never changed; only what VoiceOver and Switch
-///   Control could see did. An element whose size depends on whether a *sibling*
-///   is enabled cannot be fixed by resizing anything, so the row now declares
-///   itself a single element (`children: .ignore`) and both states have one
-///   focusable child again.
-/// * The pinned host row, which has no close action at all, still published a
-///   disabled `'Close <name>'` element. The `.accessibilityHidden` meant to drop
-///   it was followed in the chain by an `.accessibilityLabel`, and labelling an
-///   element is a request for it to exist — the hide was undone one line later.
-///   Ignoring the children removes the question, and the close button's own
-///   `.accessibilityHidden(true)` now comes last in its chain.
+/// ## Why the row's content is a tap gesture and not a `Button`
 ///
-/// Closing stays reachable as a named accessibility action rather than a
-/// separate element — the same shape a list row's swipe actions take — so the
-/// action exists exactly when `close` does, instead of existing always and being
-/// disabled. None of this touches layout, hit-testing or the visual row: the ✕
-/// is still a real button under the pointer and the finger.
+/// Same measurement, other half. The row needs to be *one* accessibility element
+/// spanning the full 402x52 band: before `.ignore` it collapsed to its label's
+/// own 346x14.3 whenever a second focusable child appeared beside it, which is
+/// under the 44pt minimum. `.ignore` fixes the frame but, per the above, cannot
+/// hide an inner `Button` — leaving two elements with the same label, one of
+/// them the undersized one. Removing the inner `Button` is what collapses the
+/// row back to a single stop, and `.accessibilityAction(.default, activate)`
+/// keeps a VoiceOver double-tap opening the file exactly as a tap does.
+///
+/// Dropping the `Button` costs nothing here, because the reason `OutlineRow`
+/// avoids `.onTapGesture` at regular width does not apply: that row *is* the
+/// `List`'s selection, and a tap gesture would take the click the list wants,
+/// whereas this list's selection is bound to the outline's heading index and
+/// never sees these rows at all. Verified by actual taps on both list
+/// configurations — compact `List` `.plain` (iPhone) and regular
+/// `List(selection:)` `.sidebar` (iPad) — that the row still activates and the ✕
+/// still closes. The ✕ itself stays a real `Button`, and a sibling rather than a
+/// nested one: nesting a button in another button's label is what stops the
+/// inner control receiving clicks on macOS.
 private struct WorkspaceRow: View {
     let title: String
     let caption: String?
@@ -188,11 +198,6 @@ private struct WorkspaceRow: View {
     let close: (() -> Void)?
 
     private var theme: MarkdownTheme { .dark }
-
-    /// Whether this row's ✕ can do anything: the file is open *and* the row is
-    /// one the workspace owns. Drives the glyph's visibility, its `disabled`
-    /// state, and whether the row publishes a Close accessibility action.
-    private var canClose: Bool { isOpen && close != nil }
 
     /// What VoiceOver reads for the row. The folder is folded in here rather
     /// than left as a second element so the row stays one stop, and the title
@@ -212,42 +217,62 @@ private struct WorkspaceRow: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Button(action: activate) {
-                HStack(spacing: 6) {
-                    Image(systemName: icon)
-                        .font(.system(size: 11))
-                        .foregroundStyle(isOpen || isActive ? theme.foreground : theme.secondaryForeground)
-                        .frame(width: 14)
-
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(title)
-                            .font(.system(size: 12, weight: isActive ? .semibold : .regular))
-                            .foregroundStyle(theme.foreground)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-
-                        if let caption {
-                            Text(caption)
-                                .font(.system(size: 10))
-                                .foregroundStyle(theme.secondaryForeground)
-                                .lineLimit(1)
-                                .truncationMode(.head)
-                        }
-                    }
-
-                    Spacer(minLength: 0)
-                }
-                // Without this only the glyph and the text are clickable, not the
-                // gap between them and the close button.
+            label
+                // Without this only the glyph and the text are clickable, not
+                // the gap between them and the close button.
                 .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+                .onTapGesture(perform: activate)
 
-            // Always laid out, even for rows that cannot be closed and rows that
-            // are not open yet, so that every title in the section ends at the
-            // same x — a close button that appears and disappears would
-            // otherwise re-flow the name beside it on every open and close.
-            Button(action: close ?? {}) {
+            closeControl
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // The row draws its own selection, for the same reason it owns its own
+        // tap: the enclosing `List`'s selection is bound to the outline's heading
+        // index and never sees these rows at all.
+        .listRowBackground(isActive ? theme.divider : Color.clear)
+        // One element for the whole row, sized by the row band and not by the
+        // label's own intrinsic height. `activate` is its default action, so a
+        // VoiceOver double-tap opens the file exactly as a tap does.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spokenLabel)
+        .accessibilityValue(spokenValue)
+        .accessibilityAddTraits(rowTraits)
+        .accessibilityAction(.default, activate)
+    }
+
+    private var label: some View {
+        HStack(spacing: 6) {
+            Image(systemName: icon)
+                .font(.system(size: 11))
+                .foregroundStyle(isOpen || isActive ? theme.foreground : theme.secondaryForeground)
+                .frame(width: 14)
+
+            VStack(alignment: .leading, spacing: 0) {
+                Text(title)
+                    .font(.system(size: 12, weight: isActive ? .semibold : .regular))
+                    .foregroundStyle(theme.foreground)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+
+                if let caption {
+                    Text(caption)
+                        .font(.system(size: 10))
+                        .foregroundStyle(theme.secondaryForeground)
+                        .lineLimit(1)
+                        .truncationMode(.head)
+                }
+            }
+
+            Spacer(minLength: 0)
+        }
+    }
+
+    /// The ✕, but only for a row that has something to close — see the type's
+    /// doc comment for why this is a branch and not a disabled button.
+    @ViewBuilder
+    private var closeControl: some View {
+        if isOpen, let close {
+            Button(action: close) {
                 Image(systemName: "xmark")
                     .font(.system(size: 9, weight: .semibold))
                     .foregroundStyle(theme.secondaryForeground)
@@ -255,30 +280,17 @@ private struct WorkspaceRow: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .opacity(canClose ? 1 : 0)
-            .disabled(!canClose)
-            // Last in this chain on purpose — see the type's doc comment. The
-            // row ignores its children anyway, so this is only insurance
-            // against a platform that publishes them regardless.
-            .accessibilityHidden(true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        // The row draws its own selection, for the same reason it owns its own
-        // tap: the enclosing `List`'s selection is bound to the outline's heading
-        // index and never sees these rows at all.
-        .listRowBackground(isActive ? theme.divider : Color.clear)
-        // One element for the whole row, sized by the row and not by whichever
-        // child happens to be enabled. `activate` is its default action, so a
-        // VoiceOver double-tap opens the file exactly as a tap does.
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spokenLabel)
-        .accessibilityValue(spokenValue)
-        .accessibilityAddTraits(rowTraits)
-        .accessibilityAction(.default, activate)
-        .accessibilityActions {
-            if canClose, let close {
-                Button("Close", action: close)
-            }
+            // Five rows all reading "Close" is no use to VoiceOver — the file
+            // name is the only thing that tells them apart
+            // (`_workspace/46_qa_report.md` F-2).
+            .accessibilityLabel("Close \(title)")
+        } else {
+            // Holds the slot so every title in the section ends at the same x: a
+            // ✕ that appeared and disappeared would otherwise re-flow the name
+            // beside it on every open and close. `Color.clear` occupies layout
+            // and contributes nothing to the accessibility tree, which a
+            // hidden-and-disabled `Button` demonstrably could not manage.
+            Color.clear.frame(width: 18, height: 18)
         }
     }
 }
