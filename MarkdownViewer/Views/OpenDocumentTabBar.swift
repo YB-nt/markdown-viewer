@@ -5,18 +5,22 @@ import SwiftUI
 ///
 /// ## Why there is no new state here
 ///
-/// `WorkspaceStore` already *is* the list of open documents
+/// `DocumentSession` already *is* the list of open documents
 /// (`openDocuments`/`activeDocumentID`), because that is what the workspace
 /// sidebar has been driving since 2026-08-27. A tab strip that kept its own
 /// ordering or its own idea of "current" would be a second source of truth for
 /// the same thing, and the two would drift the first time a file was closed from
-/// the sidebar. So this view owns nothing: it reads the store, and every tap
+/// the sidebar. So this view owns nothing: it reads the session, and every tap
 /// goes back through `open(_:)` / `close(_:)` / `activateHostDocument()` — the
 /// same calls the sidebar rows make. Sidebar and strip therefore cannot
 /// disagree; they are two renderings of one array.
 ///
-/// The tabs are session-scoped for the same reason: `openDocuments` is, and this
-/// is not a persisted "recent files" history. Closing the app empties it.
+/// That session is per-window as of 2026-08-29 (it used to be a slice of the
+/// app-wide `WorkspaceStore`), which is what makes these tabs behave like a
+/// browser's: window B opening a file no longer adds a tab to window A.
+///
+/// The tabs are session-scoped in the other sense too: `openDocuments` is not a
+/// persisted "recent files" history. Closing the window empties it.
 ///
 /// ## Why naming the open documents falls to the app at all
 ///
@@ -50,15 +54,17 @@ import SwiftUI
 /// so the detail pane is byte-for-byte the layout it was before this feature for
 /// every user who has not opened a second file.
 struct OpenDocumentTabBar: View {
-    let workspace: WorkspaceStore
+    /// This window's open documents. Passed in by `ContentView`, which owns it —
+    /// see `DocumentSession` for why it is not in the environment.
+    let session: DocumentSession
     /// What to call the document `DocumentGroup` opened this window with. Passed
     /// in rather than derived here so it matches the pinned sidebar row's title
     /// exactly, including its fallback.
     let hostDocumentName: String
     /// The file `DocumentGroup` opened this window with, when it has one on disk.
-    /// Needed — not merely nice — because `openDocuments` is app-wide while this
-    /// is per-window: without it the strip cannot tell that one of the open
-    /// documents *is* this window's document. See `tabs`.
+    /// Used to keep the host from appearing twice — once as its own tab and once
+    /// as an entry in the open list. See `tabs` for the one path that can still
+    /// do that now that the open list is per-window.
     let hostDocumentURL: URL?
 
     private var theme: MarkdownTheme { .dark }
@@ -80,36 +86,46 @@ struct OpenDocumentTabBar: View {
     /// One entry per thing that can be looked at: the host document first, then
     /// the workspace files in the order they were opened.
     ///
-    /// ## Why the host is filtered out of the open list
+    /// ## Why the host is still filtered out of the open list
     ///
-    /// `WorkspaceStore` is one instance for the whole app
-    /// (`MarkdownViewerApp.swift`), so `openDocuments` is shared by every window,
-    /// while `hostDocumentURL` differs per window. Opening `X.md` from window
-    /// B's sidebar therefore puts `X` into the list window A is reading — and if
-    /// `X` is window A's own document, window A drew two tabs for one file: the
-    /// host tab and the shared-list tab. Its sidebar drew one, because
-    /// `listedFiles` was already dropping the host. An earlier revision of this
-    /// comment called that "a code path that does not exist"; it exists
-    /// (`_workspace/53_qa_report.md` F-1).
+    /// This filter was added for a path that no longer exists. `openDocuments`
+    /// used to be app-wide, so opening `X.md` from window B's sidebar put `X`
+    /// into the list window A was reading; if `X` was window A's own document,
+    /// window A drew two tabs for one file — the host tab and the shared-list
+    /// tab — while its sidebar drew one, because `listedFiles` was already
+    /// dropping the host (`_workspace/53_qa_report.md` F-1). Since the open list
+    /// became per-window (`DocumentSession`, 2026-08-29), window B cannot put
+    /// anything into this window's list at all, and that path is gone.
     ///
-    /// So the host is dropped from the open list here by the identical rule, and
-    /// the strip holds exactly what the sidebar holds. The deeper oddity — that
-    /// window B's tap changes what window A renders at all, because
-    /// `activeDocumentID` is shared too — is the workspace feature's existing
-    /// design, not this strip's to change.
+    /// It is kept as defence, and not merely out of caution: one path survives.
+    /// Everything that calls `session.open(_:)` in this window hands it a URL
+    /// that `WorkspaceFilesSection.listedFiles` has already filtered by this very
+    /// rule, so the host cannot enter the list *at the moment of opening*. What
+    /// that cannot rule out is `hostDocumentURL` changing afterwards:
+    /// `DocumentGroup` supplies it, and iOS's own Rename — restored on
+    /// 2026-08-26 when the Files tab went — rewrites it under a live window.
+    /// Open `X.md` from the sidebar, have `X.md` deleted or moved out from under
+    /// the scan, then rename this window's own document to `X.md`, and the host
+    /// identity now equals an entry still sitting in `openDocuments` with its
+    /// text held in memory (see `WorkspaceStore.rescan`, which deliberately does
+    /// not evict vanished files). Contrived, but reachable without leaving the
+    /// app, and the filter costs one comparison.
     ///
-    /// One consequence, since the removed breadcrumb used to cover it: if the
-    /// *only* thing in the shared open list is window A's own host file, this
-    /// filter empties `others`, so window A falls back to one tab and draws no
-    /// strip. That screen is still named correctly — what it renders is window A's
-    /// own document, which is exactly what the system title bar says. Nothing has
-    /// to name it here.
+    /// Keeping it also keeps the strip and the sidebar deriving their contents
+    /// from one shared rule (`URL.workspaceIdentity`) rather than two, which is
+    /// the property `_workspace/55_qa_report.md` signed off on.
+    ///
+    /// One consequence, unchanged: if the only entry in the open list is this
+    /// window's own host file, the filter empties `others`, so the window falls
+    /// back to one tab and draws no strip. That screen is still named correctly
+    /// — it renders this window's own document, which is what the system title
+    /// bar says.
     private var tabs: [TabItem] {
         let others: [OpenDocument]
         if let hostIdentity {
-            others = workspace.openDocuments.filter { $0.id.workspaceIdentity != hostIdentity }
+            others = session.openDocuments.filter { $0.id.workspaceIdentity != hostIdentity }
         } else {
-            others = workspace.openDocuments
+            others = session.openDocuments
         }
         return [TabItem(id: nil, name: hostDocumentName)]
             + others.map { TabItem(id: $0.id, name: $0.name) }
@@ -122,8 +138,14 @@ struct OpenDocumentTabBar: View {
     /// its URL would light up nothing and the strip would show a document being
     /// rendered with no tab claiming it. The host tab is the one showing that
     /// file, so it is the one that reads as current.
+    ///
+    /// Kept for exactly as long as the filter in `tabs` is kept, and reachable
+    /// through exactly the same surviving path — the two are one correction. A
+    /// filter that drops a tab without this would drop that tab's highlight with
+    /// it, which is the "document rendered with nothing lit" half of
+    /// `_workspace/53_qa_report.md` F-1.
     private var activeTabID: URL? {
-        guard let active = workspace.activeDocumentID else { return nil }
+        guard let active = session.activeDocumentID else { return nil }
         guard let hostIdentity, active.workspaceIdentity == hostIdentity else { return active }
         return nil
     }
@@ -198,10 +220,10 @@ struct OpenDocumentTabBar: View {
 
             // The host tab has no ✕, exactly as its sidebar row has none: it is
             // the window's document, not something the workspace opened, and
-            // `WorkspaceStore` has nothing to close for it.
+            // `DocumentSession` has nothing to close for it.
             if let url = item.id {
                 Button {
-                    workspace.close(url)
+                    session.close(url)
                 } label: {
                     Image(systemName: "xmark")
                         .font(.system(size: 9, weight: .semibold))
@@ -233,17 +255,17 @@ struct OpenDocumentTabBar: View {
 
     private func activate(_ item: TabItem) {
         guard let url = item.id else {
-            workspace.activateHostDocument()
+            session.activateHostDocument()
             return
         }
         // `open(_:)` on an already-open file just re-activates it — no second
         // disk read — so switching tabs goes through the same call the sidebar
         // row makes rather than reaching for a separate "activate" API.
-        workspace.open(url)
+        session.open(url)
     }
 
     /// A tab's identity: the open document's URL, or nil for the host document —
-    /// which is precisely how `WorkspaceStore.activeDocumentID` spells the same
+    /// which is precisely how `DocumentSession.activeDocumentID` spells the same
     /// distinction, so "is this tab active" is one comparison with no mapping.
     private struct TabItem: Identifiable {
         let id: URL?

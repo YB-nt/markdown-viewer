@@ -17,8 +17,11 @@ extension URL {
     /// duplicate tab with it (`OpenDocumentTabBar.tabs`). When those two used
     /// separate copies of the expression, the copies could drift, and the two
     /// renderings of one open-document list would disagree about what is in it.
+    /// Both still use it after the open list became per-window
+    /// (`DocumentSession`), though the tab strip's use is now defensive rather
+    /// than load-bearing — see `OpenDocumentTabBar.tabs` for which path is left.
     ///
-    /// Deliberately *not* used inside `WorkspaceStore`'s own
+    /// Deliberately *not* used inside `DocumentSession`'s own
     /// `open`/`close`/`isOpen`: those key on the exact URL a row handed over, and
     /// changing what identifies an open document is a larger change than making
     /// two views compare alike.
@@ -27,22 +30,8 @@ extension URL {
     }
 }
 
-/// A markdown file the user has opened from the workspace, with its text already
-/// read.
-///
-/// The text is held rather than re-read on every switch: switching between two
-/// open documents is the interaction this feature exists for, and paying a disk
-/// read for each one would make it feel worse than it is. Re-reading is an
-/// explicit act (`reload`), which is also what keeps this honest about being a
-/// viewer — nothing here writes.
-struct OpenDocument: Identifiable, Hashable {
-    let id: URL
-    let name: String
-    var text: String
-}
-
-/// The app-wide workspace: one registered folder, its markdown files, and the
-/// documents opened out of it.
+/// The app-wide workspace: one registered folder and the markdown files under
+/// it.
 ///
 /// ## Why the app opens these documents itself (design option B)
 ///
@@ -69,6 +58,16 @@ struct OpenDocument: Identifiable, Hashable {
 /// `DocumentGroup` opened, not the workspace file being read — see
 /// `OpenDocumentTabBar` for how the active file is named instead.
 ///
+/// ## What is deliberately *not* here
+///
+/// The open documents and the active one used to be properties of this class
+/// too, which made them app-wide and therefore shared between windows: a file
+/// opened in window B changed what window A rendered. They moved to
+/// `DocumentSession`, one per scene, on 2026-08-29 — see that type for the
+/// reasoning and for why `ContentView` rather than `MarkdownViewerApp` owns it.
+/// What stayed is what a *folder* is: one registration, one security-scoped
+/// access, one bookmark.
+///
 /// ## Lifetime
 ///
 /// One instance for the whole app, created in `MarkdownViewerApp` and handed to
@@ -84,13 +83,13 @@ final class WorkspaceStore {
     private(set) var files: [WorkspaceFile] = []
     /// True when `WorkspaceScanner.maxFiles` cut the scan short.
     private(set) var isTruncated = false
-    /// Documents currently open, in the order they were opened.
-    private(set) var openDocuments: [OpenDocument] = []
-    /// The open document being rendered, or nil to render the document
-    /// `DocumentGroup` itself opened.
-    private(set) var activeDocumentID: URL?
-    /// The most recent failure, in a form a sidebar row can show. Cleared by the
-    /// next successful operation.
+    /// The most recent *folder-level* failure, in a form a sidebar row can show:
+    /// a bookmark that would not resolve, or a folder that could not be
+    /// remembered for next launch. Cleared by the next successful registration.
+    ///
+    /// Failures to open or reload a file are `DocumentSession.lastError`
+    /// instead, because they belong to the window that asked. The sidebar
+    /// surfaces both, as two separate rows — see `WorkspaceFilesSection`.
     private(set) var lastError: String?
 
     /// Held only so it can be relinquished; nothing reads through it. See
@@ -118,23 +117,10 @@ final class WorkspaceStore {
 
     // MARK: - Derived state
 
+    /// Whether a folder is registered. Also the signal each window watches to
+    /// know it must drop the documents it opened out of that folder — see
+    /// `closeWorkspace()`.
     var hasWorkspace: Bool { root != nil }
-
-    /// The text the detail pane should render, or nil when the
-    /// `DocumentGroup` document's own text should be used.
-    var activeText: String? {
-        guard let activeDocumentID else { return nil }
-        return openDocuments.first { $0.id == activeDocumentID }?.text
-    }
-
-    var activeName: String? {
-        guard let activeDocumentID else { return nil }
-        return openDocuments.first { $0.id == activeDocumentID }?.name
-    }
-
-    func isOpen(_ url: URL) -> Bool {
-        openDocuments.contains { $0.id == url }
-    }
 
     // MARK: - Root registration
 
@@ -199,10 +185,16 @@ final class WorkspaceStore {
         rescan()
     }
 
-    /// Drops the workspace: closes everything opened from it, gives the access
-    /// back, and forgets the bookmark.
+    /// Drops the workspace: gives the access back, forgets the bookmark, and
+    /// empties the file list.
+    ///
+    /// It no longer closes the documents that were opened out of the folder,
+    /// because it can no longer reach them: each window keeps its own open list
+    /// in a `DocumentSession` and this store does not hold those. The behaviour
+    /// is unchanged for the person using the app — every `ContentView` watches
+    /// `hasWorkspace` and clears its own session when it goes false — but the
+    /// clearing happens per window instead of once from here.
     func closeWorkspace() {
-        closeAllDocuments()
         access?.relinquish()
         access = nil
         root = nil
@@ -225,71 +217,5 @@ final class WorkspaceStore {
         // A file can vanish between scans; an open document pointing at one that
         // is gone stays open (its text is already in memory) rather than being
         // yanked out from under the reader.
-    }
-
-    // MARK: - Opening and closing
-
-    /// Opens `url` and makes it the document being rendered.
-    ///
-    /// Re-picking an already-open file just re-activates it — no second read, no
-    /// duplicate row.
-    @discardableResult
-    func open(_ url: URL) -> Bool {
-        if isOpen(url) {
-            activeDocumentID = url
-            lastError = nil
-            return true
-        }
-
-        do {
-            let text = try String(contentsOf: url, encoding: .utf8)
-            openDocuments.append(OpenDocument(id: url, name: url.lastPathComponent, text: text))
-            activeDocumentID = url
-            lastError = nil
-            return true
-        } catch {
-            lastError = "Couldn't open \(url.lastPathComponent)."
-            return false
-        }
-    }
-
-    /// Re-reads an already-open document from disk.
-    func reload(_ url: URL) {
-        guard let index = openDocuments.firstIndex(where: { $0.id == url }) else { return }
-        do {
-            openDocuments[index].text = try String(contentsOf: url, encoding: .utf8)
-            lastError = nil
-        } catch {
-            lastError = "Couldn't reload \(url.lastPathComponent)."
-        }
-    }
-
-    /// Closes one open document.
-    ///
-    /// Closing the active one falls back to its neighbour in the open list, and
-    /// closing the last one falls back to nil — which is the `DocumentGroup`
-    /// document the window was opened with, so there is always something to
-    /// render and never an empty detail pane.
-    func close(_ url: URL) {
-        guard let index = openDocuments.firstIndex(where: { $0.id == url }) else { return }
-        openDocuments.remove(at: index)
-
-        guard activeDocumentID == url else { return }
-        if openDocuments.isEmpty {
-            activeDocumentID = nil
-        } else {
-            activeDocumentID = openDocuments[min(index, openDocuments.count - 1)].id
-        }
-    }
-
-    func closeAllDocuments() {
-        openDocuments = []
-        activeDocumentID = nil
-    }
-
-    /// Switches the detail pane back to the document `DocumentGroup` opened,
-    /// without closing anything.
-    func activateHostDocument() {
-        activeDocumentID = nil
     }
 }

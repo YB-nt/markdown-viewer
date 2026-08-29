@@ -30,6 +30,22 @@ struct ContentView: View {
     /// App-wide, injected by `MarkdownViewerApp` — a registered folder belongs to
     /// the app, not to whichever file a window happens to have open.
     @Environment(WorkspaceStore.self) private var workspace
+    /// This window's open documents and which one is on screen.
+    ///
+    /// Owned here, in `@State`, and handed to the two views that need it as an
+    /// ordinary parameter — *not* injected by `MarkdownViewerApp` beside the
+    /// workspace. That is the whole point of the type: `DocumentGroup` builds
+    /// this content closure once per open document, so a `@State` here is one
+    /// instance per window, while anything the App struct creates is one
+    /// instance for the app. The open list used to live in the app-wide
+    /// `WorkspaceStore`, and window B opening a file then changed what window A
+    /// rendered (`_workspace/53_qa_report.md` F-1). Moving this line up to the
+    /// App struct would restore that with nothing to catch it at compile time.
+    ///
+    /// Passed explicitly rather than through `.environment` at this level:
+    /// there are exactly two consumers, both direct children, so a parameter
+    /// says who needs it and cannot be shadowed by an ancestor injection.
+    @State private var session = DocumentSession()
     /// Whether the workspace file section is unfolded. Per-window, like the
     /// outline's own fold state.
     @State private var filesExpanded = true
@@ -128,13 +144,12 @@ struct ContentView: View {
             // chrome reads in: window, then which document, then the document.
             VStack(spacing: 0) {
                 OpenDocumentTabBar(
-                    workspace: workspace,
+                    session: session,
                     hostDocumentName: hostDocumentName,
-                    // The same `documentURL` the sidebar section gets, and for
-                    // the same reason: `openDocuments` is app-wide, so a strip
-                    // that does not know this window's own file cannot tell that
-                    // one of the entries in that shared list *is* this window's
-                    // document (`_workspace/53_qa_report.md` F-1).
+                    // The same `documentURL` the sidebar section gets. It no
+                    // longer carries the weight it did when `openDocuments` was
+                    // app-wide — see `OpenDocumentTabBar.tabs` for what is left
+                    // of that path now that the open list is per-window.
                     hostDocumentURL: documentURL
                 )
 
@@ -248,12 +263,24 @@ struct ContentView: View {
         .onChange(of: renderedText) { _, newText in
             reload(newText)
         }
+        // Closing the workspace folder closes the documents that came out of it
+        // — the behaviour `WorkspaceStore.closeWorkspace()` used to implement
+        // directly, back when there was a single app-wide open list to empty.
+        // Now that each window owns its own, the store cannot reach them, so
+        // every window watches the folder going away and clears its own. The
+        // condition is on the *new* value only: `adopt` over an existing root
+        // (the "change folder" path) never lets `hasWorkspace` go false, so
+        // swapping folders still leaves the already-open documents alone,
+        // exactly as before.
+        .onChange(of: workspace.hasWorkspace) { _, hasWorkspace in
+            if !hasWorkspace { session.closeAllDocuments() }
+        }
     }
 
     /// The text the detail pane renders: the active workspace file if there is
     /// one, otherwise the document `DocumentGroup` opened this window with.
     private var renderedText: String {
-        workspace.activeText ?? document.text
+        session.activeText ?? document.text
     }
 
     /// What the window's own document is called, for the two places that name it:
@@ -373,6 +400,7 @@ struct ContentView: View {
         if workspace.hasWorkspace {
             WorkspaceFilesSection(
                 workspace: workspace,
+                session: session,
                 hostDocumentURL: documentURL,
                 hostDocumentName: hostDocumentName,
                 isExpanded: $filesExpanded

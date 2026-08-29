@@ -32,7 +32,14 @@ import SwiftUI
 /// not take that risk on any platform: one mechanism, identical on macOS, iPad
 /// and iPhone.
 struct WorkspaceFilesSection: View {
+    /// The folder half: which files exist, whether the scan was cut short, and
+    /// whether registering the folder went wrong. App-wide.
     let workspace: WorkspaceStore
+    /// The window half: which of those files this window has open, which one is
+    /// active, and whether opening one went wrong. One per scene — see
+    /// `DocumentSession`. Splitting the two along that line is why a file opened
+    /// in another window no longer lights up a row here.
+    let session: DocumentSession
     /// The file `DocumentGroup` opened this window with, if it is on disk. Shown
     /// as a pinned first row so there is always a way back to it once workspace
     /// files are being read — closing every open document does the same thing,
@@ -67,10 +74,10 @@ struct WorkspaceFilesSection: View {
                     title: hostDocumentName,
                     caption: nil,
                     icon: "doc.text.fill",
-                    isActive: workspace.activeDocumentID == nil,
+                    isActive: session.activeDocumentID == nil,
                     isOpen: false,
                     activate: {
-                        workspace.activateHostDocument()
+                        session.activateHostDocument()
                         onOpen()
                     },
                     close: nil
@@ -81,13 +88,13 @@ struct WorkspaceFilesSection: View {
                 WorkspaceRow(
                     title: file.name,
                     caption: file.relativeDirectory.isEmpty ? nil : file.relativeDirectory,
-                    icon: workspace.isOpen(file.url) ? "doc.text.fill" : "doc.text",
-                    isActive: workspace.activeDocumentID == file.url,
-                    isOpen: workspace.isOpen(file.url),
+                    icon: session.isOpen(file.url) ? "doc.text.fill" : "doc.text",
+                    isActive: session.activeDocumentID == file.url,
+                    isOpen: session.isOpen(file.url),
                     activate: {
-                        if workspace.open(file.url) { onOpen() }
+                        if session.open(file.url) { onOpen() }
                     },
-                    close: { workspace.close(file.url) }
+                    close: { session.close(file.url) }
                 )
             }
 
@@ -101,7 +108,18 @@ struct WorkspaceFilesSection: View {
             if workspace.isTruncated {
                 note("Showing the first \(WorkspaceScanner.maxFiles) files")
             }
+            // Two error sources, two rows, in the order a reader would need
+            // them: a folder that would not register or would not be remembered
+            // explains why the list below it may be wrong, so it comes first,
+            // and a file that would not open is about the one row you just
+            // tapped. Never merged into a single line and never one-or-the-other
+            // — that would let a folder problem hide the file problem raised a
+            // moment later, or the reverse, which is exactly the silent loss
+            // splitting `lastError` in two was supposed to prevent.
             if let error = workspace.lastError {
+                note(error, isProblem: true)
+            }
+            if let error = session.lastError {
                 note(error, isProblem: true)
             }
         }
