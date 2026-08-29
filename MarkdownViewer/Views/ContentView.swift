@@ -129,7 +129,13 @@ struct ContentView: View {
             VStack(spacing: 0) {
                 OpenDocumentTabBar(
                     workspace: workspace,
-                    hostDocumentName: hostDocumentName
+                    hostDocumentName: hostDocumentName,
+                    // The same `documentURL` the sidebar section gets, and for
+                    // the same reason: `openDocuments` is app-wide, so a strip
+                    // that does not know this window's own file cannot tell that
+                    // one of the entries in that shared list *is* this window's
+                    // document (`_workspace/53_qa_report.md` F-1).
+                    hostDocumentURL: documentURL
                 )
 
                 // SPEC §4.2: the outline scrolls the document.

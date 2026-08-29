@@ -1,6 +1,32 @@
 import Foundation
 import Observation
 
+extension URL {
+    /// The form two file URLs have to be reduced to before "are these the same
+    /// file?" can be asked of them.
+    ///
+    /// A workspace file's URL comes from a `FileManager` walk of the bookmarked
+    /// root, while the host document's comes from `DocumentGroup`; the same file
+    /// reached both ways can differ by a symlinked path component (`/tmp` →
+    /// `/private/tmp` is the everyday one on macOS) or by a `.`/`..` segment, and
+    /// a raw `==` then says two names for one file are two files.
+    ///
+    /// It lives here, on `URL`, because two views have to agree on it: the
+    /// sidebar drops the host from its scanned list with it
+    /// (`WorkspaceFilesSection.listedFiles`) and the tab strip drops the host's
+    /// duplicate tab with it (`OpenDocumentTabBar.tabs`). When those two used
+    /// separate copies of the expression, the copies could drift, and the two
+    /// renderings of one open-document list would disagree about what is in it.
+    ///
+    /// Deliberately *not* used inside `WorkspaceStore`'s own
+    /// `open`/`close`/`isOpen`: those key on the exact URL a row handed over, and
+    /// changing what identifies an open document is a larger change than making
+    /// two views compare alike.
+    var workspaceIdentity: URL {
+        resolvingSymlinksInPath().standardizedFileURL
+    }
+}
+
 /// A markdown file the user has opened from the workspace, with its text already
 /// read.
 ///

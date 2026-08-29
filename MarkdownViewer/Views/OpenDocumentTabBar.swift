@@ -43,6 +43,11 @@ struct OpenDocumentTabBar: View {
     /// in rather than derived here so it matches the pinned sidebar row's title
     /// exactly, including its fallback.
     let hostDocumentName: String
+    /// The file `DocumentGroup` opened this window with, when it has one on disk.
+    /// Needed — not merely nice — because `openDocuments` is app-wide while this
+    /// is per-window: without it the strip cannot tell that one of the open
+    /// documents *is* this window's document. See `tabs`.
+    let hostDocumentURL: URL?
 
     private var theme: MarkdownTheme { .dark }
 
@@ -55,17 +60,53 @@ struct OpenDocumentTabBar: View {
     /// A ceiling, not a fixed width — short names still get short tabs.
     private static let maxTitleWidth: CGFloat = 160
 
+    /// The window's own document, normalized for comparison against the open
+    /// list — the same `workspaceIdentity` rule `WorkspaceFilesSection.listedFiles`
+    /// filters its rows by, so the strip and the sidebar hold the same files.
+    private var hostIdentity: URL? { hostDocumentURL?.workspaceIdentity }
+
     /// One entry per thing that can be looked at: the host document first, then
     /// the workspace files in the order they were opened.
     ///
-    /// No de-duplication against the host's own URL. The sidebar already keeps
-    /// the host file out of its scanned list (`WorkspaceFilesSection.listedFiles`),
-    /// so the only way the same file could appear twice is a code path that does
-    /// not exist — and if one ever did, two honest tabs that each work is a better
-    /// failure than a document that is open and has no tab.
+    /// ## Why the host is filtered out of the open list
+    ///
+    /// `WorkspaceStore` is one instance for the whole app
+    /// (`MarkdownViewerApp.swift`), so `openDocuments` is shared by every window,
+    /// while `hostDocumentURL` differs per window. Opening `X.md` from window
+    /// B's sidebar therefore puts `X` into the list window A is reading — and if
+    /// `X` is window A's own document, window A drew two tabs for one file: the
+    /// host tab and the shared-list tab. Its sidebar drew one, because
+    /// `listedFiles` was already dropping the host. An earlier revision of this
+    /// comment called that "a code path that does not exist"; it exists
+    /// (`_workspace/53_qa_report.md` F-1).
+    ///
+    /// So the host is dropped from the open list here by the identical rule, and
+    /// the strip holds exactly what the sidebar holds. The deeper oddity — that
+    /// window B's tap changes what window A renders at all, because
+    /// `activeDocumentID` is shared too — is the workspace feature's existing
+    /// design, not this strip's to change.
     private var tabs: [TabItem] {
-        [TabItem(id: nil, name: hostDocumentName)]
-            + workspace.openDocuments.map { TabItem(id: $0.id, name: $0.name) }
+        let others: [OpenDocument]
+        if let hostIdentity {
+            others = workspace.openDocuments.filter { $0.id.workspaceIdentity != hostIdentity }
+        } else {
+            others = workspace.openDocuments
+        }
+        return [TabItem(id: nil, name: hostDocumentName)]
+            + others.map { TabItem(id: $0.id, name: $0.name) }
+    }
+
+    /// Which tab `activeDocumentID` should light up.
+    ///
+    /// Identity, except when the active document is the file this window already
+    /// has as its host: that tab was just filtered out of `tabs`, so pointing at
+    /// its URL would light up nothing and the strip would show a document being
+    /// rendered with no tab claiming it. The host tab is the one showing that
+    /// file, so it is the one that reads as current.
+    private var activeTabID: URL? {
+        guard let active = workspace.activeDocumentID else { return nil }
+        guard let hostIdentity, active.workspaceIdentity == hostIdentity else { return active }
+        return nil
     }
 
     var body: some View {
@@ -95,7 +136,7 @@ struct OpenDocumentTabBar: View {
     }
 
     private func tab(_ item: TabItem) -> some View {
-        let isActive = workspace.activeDocumentID == item.id
+        let isActive = activeTabID == item.id
 
         return HStack(spacing: 4) {
             // A real `Button`, and a *sibling* of the close button rather than
@@ -109,15 +150,27 @@ struct OpenDocumentTabBar: View {
                 activate(item)
             } label: {
                 HStack(spacing: 5) {
+                    // The glyph carries the dimming, not the name — exactly how
+                    // `WorkspaceRow` splits these two.
                     Image(systemName: isActive ? "doc.text.fill" : "doc.text")
                         .font(.system(size: 10))
+                        .foregroundStyle(isActive ? theme.foreground : theme.secondaryForeground)
+                    // `theme.foreground` whether or not this tab is active. The
+                    // file name is the primary text of the control — the thing
+                    // you read to pick a document — not a caption, and dimming it
+                    // to `secondaryForeground` put 12pt text at 3.20:1 on the
+                    // strip's background, under WCAG AA's 4.5:1
+                    // (`_workspace/53_qa_report.md` F-2). The sidebar row this
+                    // strip is supposed to match already does it this way:
+                    // constant colour, weight alone for state
+                    // (`WorkspaceSidebar.swift`, `WorkspaceRow.label`).
                     Text(item.name)
                         .font(.system(size: 12, weight: isActive ? .semibold : .regular))
+                        .foregroundStyle(theme.foreground)
                         .lineLimit(1)
                         .truncationMode(.middle)
                         .frame(maxWidth: Self.maxTitleWidth, alignment: .leading)
                 }
-                .foregroundStyle(isActive ? theme.foreground : theme.secondaryForeground)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

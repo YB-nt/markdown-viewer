@@ -48,12 +48,14 @@ struct WorkspaceFilesSection: View {
 
     /// The scanned files minus the window's own document, which already has the
     /// pinned row above them.
+    ///
+    /// `workspaceIdentity` rather than an inline `resolvingSymlinksInPath()`
+    /// chain: `OpenDocumentTabBar` has to drop the host from its list by exactly
+    /// this rule, and one definition is what stops the two lists from disagreeing
+    /// about which files they hold (`_workspace/53_qa_report.md` F-1).
     private var listedFiles: [WorkspaceFile] {
-        guard let hostDocumentURL else { return workspace.files }
-        let host = hostDocumentURL.resolvingSymlinksInPath().standardizedFileURL
-        return workspace.files.filter {
-            $0.url.resolvingSymlinksInPath().standardizedFileURL != host
-        }
+        guard let host = hostDocumentURL?.workspaceIdentity else { return workspace.files }
+        return workspace.files.filter { $0.url.workspaceIdentity != host }
     }
 
     var body: some View {
