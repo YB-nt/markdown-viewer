@@ -34,11 +34,17 @@ struct Harness {
         check("no truncation", !scan.isTruncated)
 
         // --- 2. adopt + open + close ---------------------------------------
+        // The folder is `WorkspaceStore`'s (app-wide); which documents are open
+        // and which is active is `DocumentSession`'s (one per window) since the
+        // 2026-08-29 split (`_workspace/59_input.md`). The probe mirrors that:
+        // `store` for the folder, `session` for the open list.
         let store = WorkspaceStore()
         store.adopt(root)
         check("adopt registers root", store.root == root)
         check("adopt scans", store.files.count == scan.files.count, "(\(store.files.count) files)")
-        check("nothing open yet", store.openDocuments.isEmpty && store.activeText == nil)
+
+        let session = DocumentSession()
+        check("nothing open yet", session.openDocuments.isEmpty && session.activeText == nil)
 
         guard let alpha = store.files.first(where: { $0.name == "Alpha.md" }),
               let guide = store.files.first(where: { $0.name == "Guide.md" }) else {
@@ -48,37 +54,43 @@ struct Harness {
 
         // The whole point of the feature: picking a row must actually produce
         // the file's text for the renderer.
-        check("open(Alpha) succeeds", store.open(alpha.url))
-        check("Alpha is active", store.activeName == "Alpha.md")
-        check("Alpha's text is loaded", store.activeText?.contains("First file in the workspace root") == true)
-        check("Alpha marked open", store.isOpen(alpha.url))
+        check("open(Alpha) succeeds", session.open(alpha.url))
+        check("Alpha is active", session.activeName == "Alpha.md")
+        check("Alpha's text is loaded", session.activeText?.contains("First file in the workspace root") == true)
+        check("Alpha marked open", session.isOpen(alpha.url))
 
-        check("open(Guide) succeeds", store.open(guide.url))
-        check("both stay open", store.openDocuments.count == 2, "(\(store.openDocuments.count))")
-        check("Guide is active", store.activeText?.contains("Nested two levels deep") == true)
+        check("open(Guide) succeeds", session.open(guide.url))
+        check("both stay open", session.openDocuments.count == 2, "(\(session.openDocuments.count))")
+        check("Guide is active", session.activeText?.contains("Nested two levels deep") == true)
 
         // Re-picking an open file switches rather than duplicating.
-        store.open(alpha.url)
-        check("re-open switches, no duplicate", store.openDocuments.count == 2 && store.activeName == "Alpha.md")
+        session.open(alpha.url)
+        check("re-open switches, no duplicate", session.openDocuments.count == 2 && session.activeName == "Alpha.md")
 
         // Closing the active one falls back to a neighbour, not to nothing.
-        store.close(alpha.url)
-        check("close removes the row", store.openDocuments.count == 1)
-        check("close falls back to neighbour", store.activeName == "Guide.md", "(\(store.activeName ?? "nil"))")
+        session.close(alpha.url)
+        check("close removes the row", session.openDocuments.count == 1)
+        check("close falls back to neighbour", session.activeName == "Guide.md", "(\(session.activeName ?? "nil"))")
 
-        store.close(guide.url)
-        check("closing the last one falls back to the host document", store.activeDocumentID == nil && store.activeText == nil)
+        session.close(guide.url)
+        check("closing the last one falls back to the host document", session.activeDocumentID == nil && session.activeText == nil)
 
         // Switching back to the window's own document without closing anything.
-        store.open(guide.url)
-        store.activateHostDocument()
+        session.open(guide.url)
+        session.activateHostDocument()
         check("host document reachable while a file stays open",
-              store.activeText == nil && store.openDocuments.count == 1)
+              session.activeText == nil && session.openDocuments.count == 1)
+
+        // A second window's session is independent — the whole reason for the
+        // split. Opening a file in `session` must not touch `other`.
+        let other = DocumentSession()
+        check("a second window starts with nothing open",
+              other.openDocuments.isEmpty && other.activeDocumentID == nil)
 
         // --- 3. failure surfacing ------------------------------------------
         let missing = root.appendingPathComponent("does-not-exist.md")
-        check("opening a missing file fails loudly", store.open(missing) == false)
-        check("failure is reported", store.lastError?.contains("does-not-exist.md") == true, "(\(store.lastError ?? "nil"))")
+        check("opening a missing file fails loudly", session.open(missing) == false)
+        check("failure is reported", session.lastError?.contains("does-not-exist.md") == true, "(\(session.lastError ?? "nil"))")
 
         // --- 4. bookmark persistence ---------------------------------------
         // `adopt` wrote a bookmark; a fresh store must come back to the same root.
@@ -95,10 +107,18 @@ struct Harness {
         check("restore is idempotent", reopened.files.count == scan.files.count)
 
         // --- 5. closing the workspace ---------------------------------------
-        reopened.open(alpha.url)
+        // `closeWorkspace()` clears the folder; it no longer reaches into any
+        // window's open list (it cannot — those are per-scene now). Each
+        // `ContentView` watches `hasWorkspace` and clears its own session, which
+        // the probe stands in for with an explicit `closeAllDocuments()`.
+        let window = DocumentSession()
+        window.open(alpha.url)
         reopened.closeWorkspace()
-        check("closing the workspace clears everything",
-              reopened.root == nil && reopened.files.isEmpty && reopened.openDocuments.isEmpty)
+        check("closing the workspace clears the folder",
+              reopened.root == nil && reopened.files.isEmpty)
+        window.closeAllDocuments()
+        check("each window then drops what it opened out of that folder",
+              window.openDocuments.isEmpty && window.activeDocumentID == nil)
         let afterClose = WorkspaceStore()
         afterClose.restoreIfNeeded()
         check("closing the workspace forgets the bookmark", afterClose.root == nil)

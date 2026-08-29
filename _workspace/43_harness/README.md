@@ -27,10 +27,16 @@ swiftc -swift-version 6 -target arm64-apple-macos14.0 -parse-as-library \
   MarkdownViewer/Workspace/WorkspaceScanner.swift \
   MarkdownViewer/Workspace/WorkspaceRootAccess.swift \
   MarkdownViewer/Workspace/WorkspaceStore.swift \
+  MarkdownViewer/Workspace/DocumentSession.swift \
   _workspace/43_harness/main.swift \
   -o /tmp/wsharness
 /tmp/wsharness "$W"
 ```
+
+`DocumentSession.swift` joined the compile on 2026-08-29 when the open-document
+state moved out of `WorkspaceStore` into a per-window session
+(`_workspace/59_input.md`/`60_app_summary.md`); §2/§3/§5 now drive `session`
+where they used to drive `store`.
 
 `UserDefaults.standard`를 실제로 쓰므로(§4 북마크 왕복) 실행 후
 `defaults delete <harness domain> workspace.rootBookmark`가 필요할 수 있다 — 다만
