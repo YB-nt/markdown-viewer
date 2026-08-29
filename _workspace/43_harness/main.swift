@@ -46,6 +46,11 @@ struct Harness {
         let session = DocumentSession()
         check("nothing open yet", session.openDocuments.isEmpty && session.activeText == nil)
 
+        // A second window. Created now, before anything is opened in `session`,
+        // so the independence check below actually watches it stay empty across
+        // `session`'s mutations rather than just seeing a freshly-made instance.
+        let other = DocumentSession()
+
         guard let alpha = store.files.first(where: { $0.name == "Alpha.md" }),
               let guide = store.files.first(where: { $0.name == "Guide.md" }) else {
             print("FAIL  fixtures missing")
@@ -82,10 +87,12 @@ struct Harness {
               session.activeText == nil && session.openDocuments.count == 1)
 
         // A second window's session is independent — the whole reason for the
-        // split. Opening a file in `session` must not touch `other`.
-        let other = DocumentSession()
-        check("a second window starts with nothing open",
-              other.openDocuments.isEmpty && other.activeDocumentID == nil)
+        // split. `session` has opened, switched and closed files above; `other`
+        // was created before any of that and must be untouched by all of it.
+        // Before the split this state was one app-wide array and this check
+        // would fail.
+        check("a second window is unaffected by the first window's opens",
+              other.openDocuments.isEmpty && other.activeDocumentID == nil && other.activeText == nil)
 
         // --- 3. failure surfacing ------------------------------------------
         let missing = root.appendingPathComponent("does-not-exist.md")

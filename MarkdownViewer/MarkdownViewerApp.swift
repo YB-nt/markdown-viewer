@@ -6,11 +6,12 @@ struct MarkdownViewerApp: App {
     ///
     /// A registered folder is a property of the app, not of whichever file the
     /// user happened to open — so it lives here rather than in `ContentView`,
-    /// where each `DocumentGroup` scene would otherwise get its own copy, its own
-    /// security-scoped access on the same URL, and its own idea of which files
-    /// are open. The store's `init` is `nonisolated` and does nothing but stash
-    /// the defaults; the file system is not touched until `restoreIfNeeded()`
-    /// runs from `ContentView.onAppear`.
+    /// where each `DocumentGroup` scene would otherwise get its own copy and its
+    /// own security-scoped access on the same URL. Which documents a window has
+    /// open is the opposite — a property of the window — and lives in
+    /// `ContentView`'s per-scene `DocumentSession`. The store's `init` is
+    /// `nonisolated` and does nothing but stash the defaults; the file system is
+    /// not touched until `restoreIfNeeded()` runs from `ContentView.onAppear`.
     @State private var workspace = WorkspaceStore()
 
     var body: some Scene {

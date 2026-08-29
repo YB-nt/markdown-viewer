@@ -107,13 +107,19 @@ doc에 "What is deliberately *not* here" 절 추가.
 - `closeWorkspace()`가 폴더만 지우고(창 세션은 `ContentView`의 `.onChange`가 처리),
   각 창이 자기 세션을 비우면 종전과 같은 최종 상태
 
-## 단일 창 무변화 논증
+## 단일 창 동작 변화
 
-- 씬이 하나면 `session`도 하나 — 앱 전역 인스턴스였던 것과 관측 가능한 차이 없음.
-- `renderedText` = `session.activeText ?? document.text` — 종전 `workspace.activeText ??
-  document.text`와 표현식 동형, 값 동일.
-- 사이드바/탭의 활성 판정·아이콘·✕ 조건 전부 같은 프로퍼티를 참조처만 바꿔 읽음.
-- iPhone은 씬 1개라 실질 변화 0(회귀만 점검 대상).
+- 한 창이 계속 떠 있는 동안: `session`도 하나 — 앱 전역 인스턴스였던 것과 관측 가능한
+  차이 없음. `renderedText` = `session.activeText ?? document.text`는 종전
+  `workspace.activeText ?? document.text`와 표현식 동형·값 동일. 사이드바/탭의 활성
+  판정·아이콘·✕ 조건 전부 참조처만 바뀜.
+- **예외 (O-1, 61_qa_report)**: iOS에서 문서 브라우저로 back 하면 `ContentView`가
+  해체되며 `@State session`도 버려진다. **분리 전**에는 앱 전역 `activeText`가 살아남아,
+  브라우저에서 다른 문서 Y를 열어도 `renderedText`의 첫 항이 non-nil이라 Y가 아닌 직전
+  워크스페이스 파일이 렌더됐다(버그). **분리 후**엔 세션이 새로 생겨 Y가 제대로 렌더된다
+  — 회귀가 아니라 조용히 고쳐진 버그이며 "각 창(여기선 브라우저 재진입)마다 자기 열린
+  목록" 시맨틱과 일치. 화면 실측은 못 함(미검증).
+- iPhone은 씬 1개라 그 외 실질 변화 0.
 
 ## 빌드 — 4종 전부 통과 (분리 반영 최종 소스, worktree에서 실행)
 

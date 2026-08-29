@@ -42,6 +42,8 @@ where they used to drive `store`.
 `defaults delete <harness domain> workspace.rootBookmark`가 필요할 수 있다 — 다만
 §5가 마지막에 `closeWorkspace()`로 키를 지우므로 정상 종료 시에는 남지 않는다.
 
-## 2026-08-27 실행 결과: 30/30 PASS
+## 실행 결과
 
-`_workspace/43_app_summary.md`의 "자체 동작 확인" 절 참조.
+- 2026-08-27: 30/30 PASS — `_workspace/43_app_summary.md`의 "자체 동작 확인" 절.
+- 2026-08-29: 32/32 PASS — `DocumentSession` 분리(`_workspace/60_app_summary.md`) 후
+  §2에 세션 독립성 어서션 2개 추가.
