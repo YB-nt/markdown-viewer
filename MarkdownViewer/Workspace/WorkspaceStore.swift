@@ -67,7 +67,7 @@ struct OpenDocument: Identifiable, Hashable {
 ///
 /// The cost of B is that the window's title bar keeps naming the document
 /// `DocumentGroup` opened, not the workspace file being read — see
-/// `ContentView`'s breadcrumb for how the active file is named instead.
+/// `OpenDocumentTabBar` for how the active file is named instead.
 ///
 /// ## Lifetime
 ///

@@ -18,6 +18,18 @@ import SwiftUI
 /// The tabs are session-scoped for the same reason: `openDocuments` is, and this
 /// is not a persisted "recent files" history. Closing the app empties it.
 ///
+/// ## Why naming the open documents falls to the app at all
+///
+/// Option B (see `WorkspaceStore`) renders a file the window's title bar does not
+/// know about: on iOS that title comes from `UIDocumentBrowserViewController`, and
+/// on macOS it is the document's proxy icon — neither is this app's to retitle,
+/// and overriding them would put the wrong name on the system's own rename
+/// affordance. So the app has to state the active file's name in its own content,
+/// and this strip is where it does. A scrolling breadcrumb above the document did
+/// that job until 2026-08-29 (`_workspace/56_input.md`); the strip names the same
+/// file in a place that stays put and lets you switch away from it, so the
+/// breadcrumb was removed rather than kept as a second statement of one name.
+///
 /// ## Why the host document is always a tab
 ///
 /// `DocumentGroup` opened this window with a document, and that document is what
@@ -85,6 +97,13 @@ struct OpenDocumentTabBar: View {
     /// window B's tap changes what window A renders at all, because
     /// `activeDocumentID` is shared too — is the workspace feature's existing
     /// design, not this strip's to change.
+    ///
+    /// One consequence, since the removed breadcrumb used to cover it: if the
+    /// *only* thing in the shared open list is window A's own host file, this
+    /// filter empties `others`, so window A falls back to one tab and draws no
+    /// strip. That screen is still named correctly — what it renders is window A's
+    /// own document, which is exactly what the system title bar says. Nothing has
+    /// to name it here.
     private var tabs: [TabItem] {
         let others: [OpenDocument]
         if let hostIdentity {

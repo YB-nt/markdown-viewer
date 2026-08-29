@@ -145,11 +145,16 @@ struct ContentView: View {
                 // `scrollTo` with no mapping in between.
                 ScrollViewReader { proxy in
                     ScrollView {
-                        VStack(alignment: .leading, spacing: 0) {
-                            breadcrumb
-                            MarkdownDocumentView(blocks: blocks)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        // The document is the scroll view's only content. It used
+                        // to share a `VStack` with a breadcrumb naming the active
+                        // workspace file; the tab strip above now names it in a
+                        // place that does not scroll away, so the breadcrumb was
+                        // removed rather than left to state the same thing twice
+                        // (see `OpenDocumentTabBar` for the naming rationale it
+                        // inherited). The full-width leading frame is kept from
+                        // that stack so the scroll content's shape is unchanged.
+                        MarkdownDocumentView(blocks: blocks)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .onChange(of: selectedHeading) { _, heading in
                         guard let heading else { return }
@@ -257,34 +262,6 @@ struct ContentView: View {
     /// URL-less document gets.
     private var hostDocumentName: String {
         documentURL?.lastPathComponent ?? "Current Document"
-    }
-
-    /// Names the workspace file being read, when it is not the window's own
-    /// document.
-    ///
-    /// Option B (see `WorkspaceStore`) renders a file the window's title bar does
-    /// not know about: on iOS that title comes from
-    /// `UIDocumentBrowserViewController`, and on macOS it is the document's proxy
-    /// icon — neither is this app's to retitle, and overriding them would put the
-    /// wrong name on the system's own rename affordance. So the name is stated in
-    /// the content instead. It scrolls away with the document rather than
-    /// occupying permanent chrome, which also keeps it clear of the carefully
-    /// measured navigation bars on both platforms.
-    @ViewBuilder
-    private var breadcrumb: some View {
-        if let name = workspace.activeName {
-            HStack(spacing: 5) {
-                Image(systemName: "doc.text.fill")
-                    .font(.system(size: 10))
-                Text(name)
-                    .font(.caption)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-            }
-            .foregroundStyle(theme.secondaryForeground)
-            .padding(.horizontal, MarkdownLayout.documentPadding)
-            .padding(.top, 10)
-        }
     }
 
     /// Shows or hides the sidebar column from the detail pane's own button.
