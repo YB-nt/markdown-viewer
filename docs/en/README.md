@@ -2,23 +2,30 @@
 
 *[한국어](../ko/README.md) · English*
 
-A lightweight, Swift-native Markdown viewer for iPhone, iPad, and Mac from one
-SwiftUI codebase. No Electron, no `WKWebView`.
+## What it is
 
-## Features
+A Markdown viewer for iPhone, iPad, and Mac, built in SwiftUI. It renders `.md`
+files and lets you navigate and browse them; it does not edit.
 
-- Native Markdown rendering: headings, bold/italic, strikethrough, inline code,
-  links, blockquotes, ordered/unordered/task lists, fenced code blocks, GFM
-  tables (`colspan`/`rowspan`).
-- Collapsible nested outline; click an item to scroll to that section.
-- Workspace: open a folder, browse its `.md` files in the sidebar, open several
-  at once and switch between them from a tab strip. Tabs are per window.
-- Adaptive layout — navigation stack on iPhone, two panes on iPad/Mac.
-- Fixed dark theme.
+## How it works
+
+- **Rendering** — parses the file to an AST and draws it with native views:
+  headings, bold/italic, strikethrough, inline code, links, blockquotes,
+  ordered/unordered/task lists, fenced code blocks, and GFM tables with
+  `colspan`/`rowspan`.
+- **Outline** — a collapsible tree of the document's headings in the sidebar.
+  Selecting a heading scrolls the document to it.
+- **Workspace** — pick a folder and its `.md` / `.markdown` files appear in the
+  sidebar (recursive; `.git`, `node_modules`, build dirs skipped). Open several at
+  once; a tab strip above the document switches between them. Each window keeps
+  its own open set; the folder is remembered across launches.
+- **Layout** — one split view that becomes a navigation stack on iPhone and two
+  panes on iPad and Mac.
+- **Theme** — fixed dark.
 
 Not supported: footnotes, code syntax highlighting.
 
-## Architecture
+## Development
 
 | Module | Role |
 | --- | --- |
@@ -41,15 +48,10 @@ MarkdownViewer/
 `MarkdownViewer.xcodeproj` is generated from `project.yml` by
 [XcodeGen](https://github.com/yonaskolb/XcodeGen) and gitignored.
 
-## Requirements
+**Requirements:** Xcode 26 (Swift 6), XcodeGen (`brew install xcodegen`), iOS 26
+Simulator runtime for the iOS builds.
 
-- Xcode 26 (Swift 6)
-- [XcodeGen](https://github.com/yonaskolb/XcodeGen) — `brew install xcodegen`
-- iOS 26 Simulator runtime (for the iOS builds)
-
-## Build & run
-
-From the repository root:
+**Build** (from the repository root):
 
 ```bash
 swift test --package-path MarkdownViewerCore
@@ -58,15 +60,13 @@ xcodebuild -scheme MarkdownViewer_macOS -destination 'platform=macOS' build
 xcodebuild -scheme MarkdownViewer_iOS -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
-Run the macOS app on a file:
+**Run the macOS app on a file:**
 
 ```bash
 xcodebuild -scheme MarkdownViewer_macOS -destination 'platform=macOS' -derivedDataPath build build
 open -a "$(pwd)/build/Build/Products/Debug/MarkdownViewer.app" README.md
 ```
 
-## Status
-
-Renderer, outline, and Workspace are implemented and merged to `main`, verified on
-macOS/iPadOS/iPhone simulators. See [`CLAUDE.md`](../../CLAUDE.md),
+**Status:** renderer, outline, and Workspace are on `main`, verified on
+macOS/iPadOS/iPhone simulators. Design notes: [`CLAUDE.md`](../../CLAUDE.md),
 [`PLAN.md`](../../PLAN.md), [`SPEC.md`](../../SPEC.md).

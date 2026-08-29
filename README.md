@@ -1,10 +1,8 @@
 # markdown-viewer
 
-A lightweight, Swift-native Markdown viewer for iPhone, iPad, and Mac from one
-SwiftUI codebase.
+A Markdown viewer for iPhone, iPad, and Mac, built in SwiftUI.
 
-iPhone·iPad·Mac을 하나의 SwiftUI 코드베이스로 지원하는 가벼운 Swift 네이티브
-마크다운 뷰어.
+SwiftUI로 만든 iPhone·iPad·Mac용 마크다운 뷰어.
 
 ## README
 
