@@ -68,15 +68,46 @@ extension URL {
 /// What stayed is what a *folder* is: one registration, one security-scoped
 /// access, one bookmark.
 ///
-/// ## Lifetime
+/// ## Lifetime: the session, and only the session
 ///
-/// One instance for the whole app, created in `MarkdownViewerApp` and handed to
-/// every document scene through the environment, because a workspace is a
-/// property of the app rather than of whichever file the user happened to
-/// double-click.
+/// One instance for the whole app (`WorkspaceStore.shared`), handed to every
+/// document scene through the environment, because a workspace is a property of
+/// the app rather than of whichever file the user happened to double-click.
+///
+/// It is **not persisted**. Registering a folder lasts exactly as long as the
+/// process: quit the app and it starts with no workspace, an outline-only
+/// sidebar, and no tabs. That is a deliberate reversal of the original design
+/// (2026-09-01, `_workspace/62_input.md`), which wrote a security-scoped
+/// bookmark to `UserDefaults` on every `adopt` and resolved it on the first
+/// window's `onAppear`. The owner's verdict on using it: a viewer launched from
+/// a shell should show what it was pointed at, and silently reviving last
+/// week's folder — with its whole file list — is state the user never asked to
+/// keep. The only thing left of that machinery is
+/// `purgeLegacyPersistedStateIfNeeded()`, which deletes the key a previous
+/// build may have left behind.
+///
+/// `DocumentSession` was already session-scoped for its own reasons, so the two
+/// halves of "what is open" now agree: nothing survives a relaunch.
 @MainActor
 @Observable
 final class WorkspaceStore {
+    /// The app's one workspace.
+    ///
+    /// A static rather than a `@State` in `MarkdownViewerApp` because the macOS
+    /// app delegate needs to reach it too: `application(_:open:)` can arrive
+    /// before any `DocumentGroup` scene has built its body — a cold start from
+    /// `open -a MarkdownViewer.app <dir>` does exactly that — so a folder
+    /// handed to the delegate has nowhere to go if the store only exists once a
+    /// window has appeared. `NSApplicationDelegateAdaptor` instantiates the
+    /// delegate itself and gives no seam to inject through, so the alternative
+    /// was a queue in the delegate flushed by the first window's `onAppear`,
+    /// which is more moving parts than one shared reference for state that was
+    /// already app-wide and single-instance by design.
+    ///
+    /// Per-window state stays per-window: `DocumentSession` is still a `@State`
+    /// in `ContentView` and must never follow this into a static — see that
+    /// type for what sharing it cost.
+    static let shared = WorkspaceStore()
     /// The registered folder, or nil when none has been picked.
     private(set) var root: URL?
     /// Markdown files found under `root`, sorted for display.
@@ -96,7 +127,9 @@ final class WorkspaceStore {
     /// `WorkspaceRootAccess` for why the access is an object rather than a pair
     /// of calls.
     @ObservationIgnored private var access: WorkspaceRootAccess?
-    @ObservationIgnored private var didRestore = false
+    /// Guards the one-shot legacy cleanup below. Every document scene calls it,
+    /// and only the first call has anything to do.
+    @ObservationIgnored private var didPurgeLegacyState = false
     /// Main-actor-only, and reached through a computed property rather than
     /// stored: `UserDefaults` is not `Sendable`, so a stored one cannot be set
     /// from the `nonisolated init` below, and there is nothing to gain from
@@ -104,15 +137,14 @@ final class WorkspaceStore {
     /// from.
     private var defaults: UserDefaults { .standard }
 
-    /// `UserDefaults` rather than a file in Application Support: the payload is a
-    /// single bookmark blob, and inventing a container format plus its read/write
-    /// error handling for one `Data` would be more moving parts than the thing
-    /// being stored.
-    @ObservationIgnored private static let bookmarkKey = "workspace.rootBookmark"
+    /// The key builds up to 2026-09-01 wrote the root's security-scoped bookmark
+    /// to. Nothing writes it any more; it survives only so the value an older
+    /// build left in a user's defaults can be deleted rather than sitting there
+    /// forever. Do not reintroduce a read of it — see the type's Lifetime note.
+    @ObservationIgnored private static let legacyBookmarkKey = "workspace.rootBookmark"
 
-    /// `nonisolated` so `MarkdownViewerApp` can build one in a `@State`
-    /// initializer without the App's own isolation having to be inferred first.
-    /// Everything that touches the file system waits for `restoreIfNeeded()`.
+    /// `nonisolated` so it can be evaluated where the app's own isolation has
+    /// not been established. Nothing here touches the file system.
     nonisolated init() {}
 
     // MARK: - Derived state
@@ -124,69 +156,44 @@ final class WorkspaceStore {
 
     // MARK: - Root registration
 
-    /// Restores the last workspace, once per app run.
+    /// Deletes the workspace bookmark an older build may have written, once per
+    /// app run.
     ///
-    /// Called from `ContentView.onAppear` rather than from `init` because
-    /// resolving a bookmark touches the file system and can prompt, and because
-    /// every document scene calls it — the `didRestore` guard is what makes the
-    /// second and third window a no-op instead of a second `startAccessing` on
-    /// the same URL.
-    func restoreIfNeeded() {
-        guard !didRestore else { return }
-        didRestore = true
-
-        guard let data = defaults.data(forKey: Self.bookmarkKey) else { return }
-        do {
-            let resolved = try WorkspaceBookmark.resolve(data)
-            adopt(resolved.url, rewriteBookmark: resolved.isStale)
-        } catch {
-            let nsError = error as NSError
-            let isPermanentlyGone = nsError.domain == NSCocoaErrorDomain
-                && (nsError.code == NSFileReadNoSuchFileError || nsError.code == NSFileNoSuchFileError)
-            if isPermanentlyGone {
-                // The folder was actually moved or deleted (or, on iOS, had its
-                // grant revoked) — retrying it every launch would fail the same
-                // way, so drop the bookmark.
-                defaults.removeObject(forKey: Self.bookmarkKey)
-            } else {
-                // A transient failure — e.g. the folder lives on an external or
-                // network volume that isn't mounted yet, and `.withoutUI`
-                // suppresses the mount prompt. Keep the bookmark so the next
-                // launch can retry, and surface it instead of silently losing
-                // the workspace.
-                lastError = "Couldn't reopen the last workspace folder. It may be unavailable right now."
-            }
-        }
+    /// This is the whole of what used to be `restoreIfNeeded()`. That method
+    /// resolved the saved bookmark and adopted the folder, which is the exact
+    /// behaviour removed on 2026-09-01: the workspace is session-scoped now, so
+    /// there is nothing to restore. What is left is housekeeping — a build from
+    /// before that change leaves a resolvable bookmark in `UserDefaults`, and
+    /// leaving it there would mean carrying a stale security-scoped reference to
+    /// a folder the app will never open again.
+    ///
+    /// Still called from `ContentView.onAppear` rather than from `init`, and
+    /// still guarded, for the same reason as before: every document scene calls
+    /// it and only the first one should do the work. It no longer touches the
+    /// file system at all, so the "can prompt" caveat is gone with it.
+    func purgeLegacyPersistedStateIfNeeded() {
+        guard !didPurgeLegacyState else { return }
+        didPurgeLegacyState = true
+        defaults.removeObject(forKey: Self.legacyBookmarkKey)
     }
 
-    /// Registers `url` as the workspace root: takes access, persists it, scans it.
+    /// Registers `url` as the workspace root: takes access and scans it.
     ///
     /// Safe to call with a workspace already open — the previous root's access is
     /// relinquished first, so adopting is also how "change folder" works.
-    func adopt(_ url: URL, rewriteBookmark: Bool = true) {
+    ///
+    /// Nothing is written anywhere. This used to also save a bookmark (and took
+    /// a `rewriteBookmark:` flag so the restore path could skip re-saving what
+    /// it had just read); both are gone with persistence itself.
+    func adopt(_ url: URL) {
         access?.relinquish()
         access = WorkspaceRootAccess.adopt(url)
         root = url
         lastError = nil
-
-        if rewriteBookmark {
-            // Written *after* access is taken: on iOS a bookmark made from a
-            // picker URL whose scope is not started comes back unusable.
-            do {
-                defaults.set(try WorkspaceBookmark.data(for: url), forKey: Self.bookmarkKey)
-            } catch {
-                // The workspace still works for this run; only its persistence is
-                // lost, so this is worth saying but not worth refusing the folder
-                // over.
-                lastError = "This folder can't be remembered for next launch."
-            }
-        }
-
         rescan()
     }
 
-    /// Drops the workspace: gives the access back, forgets the bookmark, and
-    /// empties the file list.
+    /// Drops the workspace: gives the access back and empties the file list.
     ///
     /// It no longer closes the documents that were opened out of the folder,
     /// because it can no longer reach them: each window keeps its own open list
@@ -201,7 +208,6 @@ final class WorkspaceStore {
         files = []
         isTruncated = false
         lastError = nil
-        defaults.removeObject(forKey: Self.bookmarkKey)
     }
 
     /// Re-reads the folder listing. Cheap enough to run on the main actor: it is

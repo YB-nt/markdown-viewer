@@ -82,6 +82,16 @@ struct ContentView: View {
     /// Folded outline rows; see `OutlineTreeView.collapsed` for why it stores
     /// the closed items rather than the open ones.
     @State private var collapsedHeadings: Set<Int> = []
+    /// Find-in-document for this window. `@State` here, like `session`, because
+    /// two windows searching the same file are two searches — see
+    /// `DocumentSearchState` and, for what sharing per-window state costs,
+    /// `DocumentSession`.
+    @State private var search = DocumentSearchState()
+    /// Bumped by `reload(_:)`. Stands in for the document text as a
+    /// `.task(id:)` input: the search has to re-run when the document changes,
+    /// and hashing the whole file on every body evaluation to notice that would
+    /// cost more than the search it is guarding.
+    @State private var documentVersion = 0
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     #endif
@@ -153,6 +163,14 @@ struct ContentView: View {
                     hostDocumentURL: documentURL
                 )
 
+                // A third sibling in the same stack, for the same reason the tab
+                // strip is one: an overlay or a `safeAreaInset` would let
+                // scrolled document text draw through it. See
+                // `DocumentSearchBar` and `RegularDetailChrome`.
+                if search.isActive {
+                    DocumentSearchBar(search: search)
+                }
+
                 // SPEC §4.2: the outline scrolls the document.
                 // `MarkdownDocumentView` already tags every block with
                 // `.id(block.id)`, and a heading's id is the same heading index
@@ -170,11 +188,40 @@ struct ContentView: View {
                         // that stack so the scroll content's shape is unchanged.
                         MarkdownDocumentView(blocks: blocks)
                             .frame(maxWidth: .infinity, alignment: .leading)
+                            // Painted hits, or nothing at all once the bar is
+                            // closed — `highlightQuery` is `""` unless the search
+                            // is active, so dismissing clears the page without
+                            // this view having to know the bar exists. The
+                            // highlight is a re-search of the *rendered* strings;
+                            // see `EnvironmentValues.searchHighlightQuery` for
+                            // why it cannot use Core's ranges.
+                            .environment(\.searchHighlightQuery, search.highlightQuery)
                     }
                     .onChange(of: selectedHeading) { _, heading in
                         guard let heading else { return }
                         withAnimation {
                             proxy.scrollTo(heading, anchor: .top)
+                        }
+                    }
+                    // Search jumps use the same anchors the outline does:
+                    // `MarkdownSearchMatch.headingIndex` is the heading index
+                    // `MarkdownDocumentView` already tags its blocks with (SPEC
+                    // §2.3 parity gate), so there is no mapping in between here
+                    // either. Keyed on the request counter rather than on the
+                    // anchor — consecutive matches usually share a section, and
+                    // watching the anchor would make Next go quiet exactly then
+                    // (see `DocumentSearchState.scrollRequest`).
+                    .onChange(of: search.scrollRequest) { _, _ in
+                        withAnimation {
+                            if let anchor = search.currentAnchor {
+                                proxy.scrollTo(anchor, anchor: .top)
+                            } else if let first = blocks.first {
+                                // The match sits before the first heading, or the
+                                // document has none. Core reports `nil` for both
+                                // and requires the caller to have a top-of-document
+                                // fallback (`_workspace/63_core_summary.md`).
+                                proxy.scrollTo(first.id, anchor: .top)
+                            }
                         }
                     }
                     // On compact width the detail is pushed *after* the selection
@@ -204,10 +251,10 @@ struct ContentView: View {
                 RegularDetailChrome(
                     isEnabled: isRegularWidthSplit,
                     isSidebarHidden: columnVisibility == .detailOnly,
-                    theme: theme
-                ) {
-                    toggleSidebar()
-                }
+                    theme: theme,
+                    toggleSidebar: { toggleSidebar() },
+                    showSearch: { search.activate() }
+                )
             )
             // Compact width is a different situation from the regular-width one
             // `RegularDetailChrome` handles: there the split view really has
@@ -222,10 +269,10 @@ struct ContentView: View {
         .modifier(
             CompactDocumentBarItems(
                 isEnabled: isCompactSidebar,
-                isDetailShowing: compactColumn == .detail
-            ) {
-                compactColumn = .sidebar
-            }
+                isDetailShowing: compactColumn == .detail,
+                showSidebar: { compactColumn = .sidebar },
+                showSearch: { search.activate() }
+            )
         )
         // `DocumentGroup`'s document title menu — the tappable file-name pill in
         // iOS's document bar, which is where the system's own "Rename" lives —
@@ -247,12 +294,31 @@ struct ContentView: View {
         // actor while `UIDocument`'s file presenter needed the main queue to
         // relinquish. `UIDocumentBrowserViewController`'s rename runs inside the
         // browser, on the document it already owns, and never crosses that call.
+        // Publishes this window's search to the menu bar's Find items. Scene-
+        // scoped rather than view-scoped so ⌘F works with the focus anywhere in
+        // the window, including with nothing focused at all — a document you
+        // have only scrolled has no focused control to hang a `focusedValue` on.
+        .focusedSceneValue(\.documentSearch, search)
         .onAppear {
-            // Idempotent across windows — see `restoreIfNeeded`. Called from a
-            // view rather than from the store's initializer because resolving a
-            // bookmark touches the file system.
-            workspace.restoreIfNeeded()
+            // Idempotent across windows — see
+            // `purgeLegacyPersistedStateIfNeeded`. It deletes the workspace
+            // bookmark older builds wrote; nothing is restored, because a
+            // workspace lasts for the run of the process and no longer.
+            workspace.purgeLegacyPersistedStateIfNeeded()
             reload(renderedText)
+        }
+        // The debounce for find-in-document. `.task(id:)` cancels and restarts
+        // on every change to the key, so the sleep below is what turns a burst
+        // of keystrokes into one scan — a linear pass over the whole document is
+        // cheap once and wasteful per character. Cancellation is checked after
+        // the sleep because a cancelled task's `Task.sleep` throws rather than
+        // returning, and a `try?` would otherwise fall straight through into the
+        // work it was meant to skip.
+        .task(id: SearchTrigger(query: search.query, version: documentVersion, isActive: search.isActive)) {
+            guard search.isActive else { return }
+            try? await Task.sleep(for: .milliseconds(250))
+            guard !Task.isCancelled else { return }
+            search.recompute(in: renderedText)
         }
         // One trigger covers both sources of document text: the window's own
         // document being edited underneath us, and the workspace switching which
@@ -314,6 +380,12 @@ struct ContentView: View {
         outline = MarkdownOutline.extract(from: text)
         selectedHeading = nil
         collapsedHeadings = []
+        // Search results are keyed by the same heading indices and line numbers,
+        // so they go stale for exactly the same reason. The bumped version
+        // re-triggers the debounced `.task` above rather than searching inline:
+        // a document switch and a keystroke should not run the scan twice
+        // between them.
+        documentVersion += 1
     }
 
     // MARK: - Sidebar
@@ -439,6 +511,20 @@ struct ContentView: View {
         }
     }
 
+}
+
+/// The inputs that make a pending find-in-document search stale.
+///
+/// A value type rather than three separate `onChange`s so `.task(id:)` can
+/// coalesce them: typing while the document is reloading should produce one
+/// debounced scan, not one per input. `version` stands in for the document text
+/// itself — see `ContentView.documentVersion` for why the text is not hashed
+/// here — and `isActive` is included so that opening the bar on an unchanged
+/// query still runs the first search.
+private struct SearchTrigger: Equatable {
+    let query: String
+    let version: Int
+    let isActive: Bool
 }
 
 /// Drops the collapsed split view's own navigation bar while the sidebar column
@@ -567,6 +653,13 @@ private struct CompactDocumentBarItems: ViewModifier {
     let isEnabled: Bool
     let isDetailShowing: Bool
     let showSidebar: () -> Void
+    /// Opens the find bar. iOS has no menu bar, so this button is the visible
+    /// half of what ⌘F is on the Mac — the one place in this feature where the
+    /// platforms genuinely diverge, and therefore the one place it earns an
+    /// `#if os(...)`. The shortcut itself is declared once for both platforms in
+    /// `DocumentSearchCommands`, so an iPad with a hardware keyboard gets ⌘F
+    /// from the same source as the Mac.
+    let showSearch: () -> Void
 
     @ViewBuilder
     func body(content: Content) -> some View {
@@ -587,6 +680,18 @@ private struct CompactDocumentBarItems: ViewModifier {
                     if isDetailShowing {
                         Button(action: showSidebar) {
                             Label("Outline", systemImage: "sidebar.left")
+                        }
+                    }
+                }
+                // Same rule as above — the item is unconditional and only its
+                // content varies, so the collapsed stack is never torn down and
+                // rebuilt by a column change. Withdrawn on the outline screen
+                // because the bar it opens lives in the *detail* column: offered
+                // there it would put the caret in a field that is not on screen.
+                ToolbarItem(placement: .topBarTrailing) {
+                    if isDetailShowing {
+                        Button(action: showSearch) {
+                            Label("Find", systemImage: "magnifyingglass")
                         }
                     }
                 }
@@ -662,6 +767,10 @@ private struct RegularDetailChrome: ViewModifier {
     let isSidebarHidden: Bool
     let theme: MarkdownTheme
     let toggleSidebar: () -> Void
+    /// Opens the find bar, at the band's trailing edge. Unconditional, unlike
+    /// the sidebar button beside it: there is no system control anywhere on this
+    /// screen that already does this, so there is nothing it can duplicate.
+    let showSearch: () -> Void
 
     /// A 44pt tap target plus 2pt of margin above and below. Kept at the value
     /// the previous inset used so the resting document layout does not move.
@@ -686,20 +795,12 @@ private struct RegularDetailChrome: ViewModifier {
     private var band: some View {
         HStack(spacing: 0) {
             if isSidebarHidden {
-                Button(action: toggleSidebar) {
-                    Image(systemName: "sidebar.left")
-                        .font(.title3)
-                        .frame(width: 44, height: 44)
-                        // The glyph alone is a small target; this makes the whole
-                        // 44pt square tappable.
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(theme.foreground)
-                .accessibilityLabel("Toggle Sidebar")
+                bandButton("sidebar.left", label: "Toggle Sidebar", action: toggleSidebar)
             }
 
             Spacer(minLength: 0)
+
+            bandButton("magnifyingglass", label: "Find", action: showSearch)
         }
         .padding(.horizontal, 4)
         .frame(height: Self.bandHeight)
@@ -709,6 +810,25 @@ private struct RegularDetailChrome: ViewModifier {
         // layout height. Putting it on the band would inflate the inset by the
         // safe area and push the document down with it.
         .background(theme.background.ignoresSafeArea(edges: .top))
+    }
+
+    /// One control on the band. 44pt square, which is the minimum tap target and
+    /// also what set `bandHeight` — the glyph alone is a much smaller shape than
+    /// the area that has to be tappable.
+    private func bandButton(
+        _ symbol: String,
+        label: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.title3)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(theme.foreground)
+        .accessibilityLabel(label)
     }
     #endif
 }

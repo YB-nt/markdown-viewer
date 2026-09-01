@@ -18,7 +18,12 @@ files and lets you navigate and browse them; it does not edit.
 - **Workspace** — pick a folder and its `.md` / `.markdown` files appear in the
   sidebar (recursive; `.git`, `node_modules`, build dirs skipped). Open several at
   once; a tab strip above the document switches between them. Each window keeps
-  its own open set; the folder is remembered across launches.
+  its own open set. Nothing is remembered between runs: quitting forgets the
+  folder, and the app starts clean.
+- **Find in document** — ⌘F (or the toolbar's magnifying glass on iPhone/iPad)
+  opens a search bar: a match count, next/previous, and a jump to the section
+  each match is in. Matches are highlighted in the rendered text, including
+  inside code blocks and tables.
 - **Layout** — one split view that becomes a navigation stack on iPhone and two
   panes on iPad and Mac.
 - **Theme** — fixed dark.
@@ -41,8 +46,11 @@ MarkdownViewer/
   MarkdownViewerApp.swift  @main, DocumentGroup
   MarkdownFile.swift       FileDocument for .md
   Views/                   ContentView, MarkdownDocumentView, OutlineTreeView,
-                           WorkspaceSidebar, OpenDocumentTabBar, …
-  Workspace/               WorkspaceStore, DocumentSession, WorkspaceScanner
+                           WorkspaceSidebar, OpenDocumentTabBar,
+                           DocumentSearchBar, …
+  Search/                  DocumentSearchState, DocumentSearchCommands
+  Workspace/               WorkspaceStore, DocumentSession, WorkspaceScanner,
+                           DirectoryLaunch
 ```
 
 `MarkdownViewer.xcodeproj` is generated from `project.yml` by
@@ -60,12 +68,17 @@ xcodebuild -scheme MarkdownViewer_macOS -destination 'platform=macOS' build
 xcodebuild -scheme MarkdownViewer_iOS -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
-**Run the macOS app on a file:**
+**Run the macOS app on a file — or on a folder:**
 
 ```bash
 xcodebuild -scheme MarkdownViewer_macOS -destination 'platform=macOS' -derivedDataPath build build
-open -a "$(pwd)/build/Build/Products/Debug/MarkdownViewer.app" README.md
+APP="$(pwd)/build/Build/Products/Debug/MarkdownViewer.app"
+open -a "$APP" README.md   # opens the file as a document
+open -a "$APP" docs        # registers the folder as the workspace
 ```
+
+A shell wrapper for everyday use is documented in
+[`docs/mdview-cli.md`](../mdview-cli.md).
 
 **Status:** renderer, outline, and Workspace are on `main`, verified on
 macOS/iPadOS/iPhone simulators. Design notes: [`CLAUDE.md`](../../CLAUDE.md),

@@ -1,7 +1,14 @@
 import Foundation
 
-/// Access to one user-chosen folder, and the paperwork that keeps that access
-/// alive across launches.
+/// Access to one user-chosen folder, for as long as the app is running.
+///
+/// This file used to also hold `WorkspaceBookmark`, which encoded that folder
+/// into a security-scoped bookmark so it could be reopened on the next launch.
+/// Workspaces stopped being persisted on 2026-09-01
+/// (`_workspace/62_input.md` — see `WorkspaceStore`'s Lifetime note), which left
+/// that type with no caller, so it was deleted rather than kept as dead code
+/// with a plausible-looking API. Reviving persistence means writing it again,
+/// deliberately, not switching a flag back on.
 ///
 /// ## Why this is its own type
 ///
@@ -52,88 +59,5 @@ final class WorkspaceRootAccess {
         guard isAccessing else { return }
         url.stopAccessingSecurityScopedResource()
         isAccessing = false
-    }
-}
-
-/// Encodes and resolves the bookmark that lets a chosen folder survive a
-/// relaunch.
-///
-/// The option sets genuinely differ by platform, which is one of the few places
-/// this app earns an `#if os(...)`:
-///
-/// * **macOS** names the scope explicitly, both when writing
-///   (`.withSecurityScope`) and when resolving. In a *non-sandboxed* process
-///   that write can fail outright, so there is a fallback to an ordinary
-///   bookmark — which is all a non-sandboxed process needs, since it already has
-///   the file access the scope would have granted. Keeping the scoped attempt
-///   first means the same code starts producing real scoped bookmarks the day an
-///   App Sandbox entitlement is added, with no edit here.
-/// * **iOS** has no `.withSecurityScope` for *creating* a bookmark; a bookmark
-///   made from a `UIDocumentPickerViewController` URL is scoped implicitly and
-///   resolves with no options. The one requirement is that the URL's access is
-///   already started when the bookmark is written, which is why
-///   `WorkspaceStore.adopt` takes access before it saves.
-enum WorkspaceBookmark {
-    static func data(for url: URL) throws -> Data {
-        #if os(macOS)
-        do {
-            return try url.bookmarkData(
-                options: [.withSecurityScope],
-                includingResourceValuesForKeys: nil,
-                relativeTo: nil
-            )
-        } catch {
-            return try url.bookmarkData(
-                options: [],
-                includingResourceValuesForKeys: nil,
-                relativeTo: nil
-            )
-        }
-        #else
-        return try url.bookmarkData(
-            options: [],
-            includingResourceValuesForKeys: nil,
-            relativeTo: nil
-        )
-        #endif
-    }
-
-    /// Resolves a saved bookmark back to a URL.
-    ///
-    /// `isStale` is reported rather than handled here: the caller is the one that
-    /// can re-take access and rewrite the bookmark, and doing that requires
-    /// having adopted the URL first.
-    static func resolve(_ data: Data) throws -> (url: URL, isStale: Bool) {
-        var isStale = false
-        #if os(macOS)
-        do {
-            let url = try URL(
-                resolvingBookmarkData: data,
-                options: [.withSecurityScope, .withoutUI],
-                relativeTo: nil,
-                bookmarkDataIsStale: &isStale
-            )
-            return (url, isStale)
-        } catch {
-            // `data(for:)`'s non-sandboxed fallback writes a bookmark with no
-            // scope at all — resolving that with `.withSecurityScope` throws, so
-            // retry without it rather than treating the bookmark as dead.
-            let url = try URL(
-                resolvingBookmarkData: data,
-                options: [.withoutUI],
-                relativeTo: nil,
-                bookmarkDataIsStale: &isStale
-            )
-            return (url, isStale)
-        }
-        #else
-        let url = try URL(
-            resolvingBookmarkData: data,
-            options: [],
-            relativeTo: nil,
-            bookmarkDataIsStale: &isStale
-        )
-        return (url, isStale)
-        #endif
     }
 }

@@ -13,7 +13,21 @@ struct RenderBlockView: View {
     /// which a `Text`'s own explicit `.font(_:)` would discard.
     var baseStyle: InlineStyle = .body
 
+    /// The find-in-document query, or `""`. Read here rather than passed in
+    /// because this view recurses into itself for blockquotes and list items —
+    /// every nested instance picks the value up from the environment on its own,
+    /// so `baseStyle` keeps carrying only what an *enclosing block* imposes.
+    @Environment(\.searchHighlightQuery) private var highlightQuery
+
     private var theme: MarkdownTheme { .dark }
+
+    /// `baseStyle` with the current search query folded in — the style every
+    /// call into `InlineTextBuilder` from this view should start from.
+    private var style: InlineStyle {
+        var style = baseStyle
+        style.highlight = highlightQuery
+        return style
+    }
 
     var body: some View {
         switch block {
@@ -23,7 +37,7 @@ struct RenderBlockView: View {
                 .padding(.top, MarkdownLayout.headingTopSpacing)
 
         case let .paragraph(_, inlines):
-            InlineTextBuilder.text(inlines, style: baseStyle)
+            InlineTextBuilder.text(inlines, style: style)
                 .lineSpacing(MarkdownLayout.lineSpacing)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -67,12 +81,17 @@ struct RenderBlockView: View {
     /// A heading keeps whatever the enclosing block imposed (e.g. a blockquote's
     /// italic) and only swaps in the level's font.
     private func headingStyle(level: Int) -> InlineStyle {
-        var style = baseStyle
+        var style = self.style
         style.font = MarkdownTypography.heading(level: level)
         return style
     }
 
     /// Blockquote content — italic, per `ref/img/ref1.png`.
+    ///
+    /// Derived from `baseStyle`, not from `style`: this is what gets handed to
+    /// the *nested* `RenderBlockView`s, and each of those folds the query in for
+    /// itself. Passing an already-highlighted style down would be harmless today
+    /// and wrong the moment the environment value differs by subtree.
     private var quotedStyle: InlineStyle {
         var style = baseStyle
         style.italic = true
@@ -144,7 +163,7 @@ struct RenderBlockView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             // `CodeBlock.code` keeps the fence's trailing newline; drawing it
             // would add a phantom blank line inside the container.
-            Text(verbatim: code.hasSuffix("\n") ? String(code.dropLast()) : code)
+            codeText(code.hasSuffix("\n") ? String(code.dropLast()) : code)
                 .font(MarkdownTypography.code)
                 .foregroundStyle(theme.codeForeground)
                 .textSelection(.enabled)
@@ -152,5 +171,19 @@ struct RenderBlockView: View {
         }
         .background(theme.codeBackground)
         .clipShape(RoundedRectangle(cornerRadius: MarkdownLayout.cornerRadius, style: .continuous))
+    }
+
+    /// A code block's text, with search hits painted when there is a query.
+    ///
+    /// Kept as a `Text(verbatim:)` when there is not: a fenced block can be
+    /// hundreds of lines, and building an `AttributedString` for every one of
+    /// them on every render pass is a cost the un-searched case should not pay.
+    /// Code is highlighted at all because it is the half of a document a reader
+    /// most often comes to a viewer to look something up in.
+    private func codeText(_ code: String) -> Text {
+        guard !highlightQuery.isEmpty else { return Text(verbatim: code) }
+        var attributed = AttributedString(code)
+        InlineTextBuilder.paintHighlights(&attributed, query: highlightQuery)
+        return Text(attributed)
     }
 }

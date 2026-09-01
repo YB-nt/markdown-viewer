@@ -28,6 +28,19 @@ struct MarkdownTheme {
     let codeBackground: Color
     /// Code block text; same as `foreground` — there is no syntax highlighting (§1.4).
     let codeForeground: Color
+    /// Background painted behind find-in-document hits.
+    ///
+    /// The one warm token in an otherwise blue-grey palette, and deliberately so:
+    /// every other filled state in the app (`divider` behind the active tab and
+    /// the active sidebar row) is a neutral a few RGB steps off the chrome, so a
+    /// highlight drawn in that family would read as "selected" rather than as
+    /// "found". Amber says found, and cannot be confused with the row a click
+    /// just landed on.
+    ///
+    /// 4.6:1 against `foreground` (`#D0D0D0`), above WCAG AA's 4.5:1 for body
+    /// text — the highlight sits behind ordinary 15pt paragraph text, so the
+    /// large-text allowance does not apply.
+    let searchHighlight: Color
 
     static let dark = MarkdownTheme(
         background: Color(hex: 0x25282B),
@@ -37,6 +50,7 @@ struct MarkdownTheme {
         divider: Color(hex: 0x3D424D),
         blockquoteBorder: Color(hex: 0x30353B),
         codeBackground: Color(hex: 0x313640),
-        codeForeground: Color(hex: 0xD0D0D0)
+        codeForeground: Color(hex: 0xD0D0D0),
+        searchHighlight: Color(hex: 0x6E5518)
     )
 }

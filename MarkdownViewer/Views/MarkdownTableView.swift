@@ -29,6 +29,11 @@ struct MarkdownTableView: View {
     /// blockquote or a list item).
     var baseStyle: InlineStyle = .body
 
+    /// The find-in-document query, or `""`. Read from the environment for the
+    /// same reason `RenderBlockView` does: `baseStyle` carries what an enclosing
+    /// *block* imposes, and the search query is not that.
+    @Environment(\.searchHighlightQuery) private var highlightQuery
+
     private var theme: MarkdownTheme { .dark }
 
     var body: some View {
@@ -136,6 +141,7 @@ struct MarkdownTableView: View {
     private func cellStyle(isHeader: Bool) -> InlineStyle {
         var style = baseStyle
         style.bold = style.bold || isHeader
+        style.highlight = highlightQuery
         return style
     }
 

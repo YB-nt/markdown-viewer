@@ -99,19 +99,43 @@ struct Harness {
         check("opening a missing file fails loudly", session.open(missing) == false)
         check("failure is reported", session.lastError?.contains("does-not-exist.md") == true, "(\(session.lastError ?? "nil"))")
 
-        // --- 4. bookmark persistence ---------------------------------------
-        // `adopt` wrote a bookmark; a fresh store must come back to the same root.
-        let reopened = WorkspaceStore()
-        check("fresh store starts empty", reopened.root == nil)
-        reopened.restoreIfNeeded()
-        check("restore recovers the root",
-              reopened.root?.resolvingSymlinksInPath().standardizedFileURL
-                  == root.resolvingSymlinksInPath().standardizedFileURL,
-              "(\(reopened.root?.path ?? "nil"))")
-        check("restore rescans", reopened.files.count == scan.files.count)
-        // restoreIfNeeded is idempotent — every window calls it.
-        reopened.restoreIfNeeded()
-        check("restore is idempotent", reopened.files.count == scan.files.count)
+        // --- 4. NON-persistence --------------------------------------------
+        // Inverted on 2026-09-01 (`_workspace/62_input.md`). This section used
+        // to assert the opposite — that `adopt` wrote a bookmark and a fresh
+        // store recovered the root from it — which is the behaviour the owner
+        // reported as a bug: relaunching brought back a folder nobody asked for.
+        // The assertions are kept rather than deleted so the removal stays
+        // covered: a re-introduced write would fail here, not just go unnoticed.
+        let legacyKey = "workspace.rootBookmark"
+        UserDefaults.standard.removeObject(forKey: legacyKey)
+        let persisting = WorkspaceStore()
+        persisting.adopt(root)
+        check("adopt writes nothing to UserDefaults",
+              UserDefaults.standard.data(forKey: legacyKey) == nil)
+        check("adopt reports no persistence failure", persisting.lastError == nil,
+              "(\(persisting.lastError ?? "nil"))")
+
+        let relaunched = WorkspaceStore()
+        check("a fresh store starts with no workspace", relaunched.root == nil)
+        relaunched.purgeLegacyPersistedStateIfNeeded()
+        check("the purge does not adopt anything", relaunched.root == nil && relaunched.files.isEmpty)
+
+        // A bookmark left behind by a build from before the change is deleted
+        // rather than resolved.
+        let stale = try? root.bookmarkData(
+            options: [],
+            includingResourceValuesForKeys: nil,
+            relativeTo: nil
+        )
+        check("fixture: a legacy bookmark can be written", stale != nil)
+        UserDefaults.standard.set(stale, forKey: legacyKey)
+        let purging = WorkspaceStore()
+        purging.purgeLegacyPersistedStateIfNeeded()
+        check("a legacy bookmark is deleted, not resolved",
+              UserDefaults.standard.data(forKey: legacyKey) == nil && purging.root == nil)
+        // Every window calls it; only the first has anything to do.
+        purging.purgeLegacyPersistedStateIfNeeded()
+        check("the purge is idempotent", purging.root == nil)
 
         // --- 5. closing the workspace ---------------------------------------
         // `closeWorkspace()` clears the folder; it no longer reaches into any
@@ -120,15 +144,31 @@ struct Harness {
         // the probe stands in for with an explicit `closeAllDocuments()`.
         let window = DocumentSession()
         window.open(alpha.url)
-        reopened.closeWorkspace()
+        persisting.closeWorkspace()
         check("closing the workspace clears the folder",
-              reopened.root == nil && reopened.files.isEmpty)
+              persisting.root == nil && persisting.files.isEmpty)
         window.closeAllDocuments()
         check("each window then drops what it opened out of that folder",
               window.openDocuments.isEmpty && window.activeDocumentID == nil)
-        let afterClose = WorkspaceStore()
-        afterClose.restoreIfNeeded()
-        check("closing the workspace forgets the bookmark", afterClose.root == nil)
+
+        // --- 6. directory routing -------------------------------------------
+        // `open -a MarkdownViewer.app <dir>`: the URL is claimed as a workspace
+        // instead of being handed to the document machinery, which is what used
+        // to produce an error alert. File URLs are left for the caller to open
+        // as documents, which is how the pre-existing `mdview file.md` path
+        // survives untouched.
+        check("a directory is claimed", DirectoryLaunch.route(root))
+        check("claiming a directory adopts it as the workspace",
+              WorkspaceStore.shared.root == root)
+        check("a file is not claimed", DirectoryLaunch.route(alpha.url) == false)
+        check("a missing path is not claimed",
+              DirectoryLaunch.route(root.appendingPathComponent("nope")) == false)
+        check("a directory URL is recognised without a trailing slash",
+              URL(fileURLWithPath: root.path).isExistingDirectory)
+        check("the folder's entry file is its README, or the first file",
+              DirectoryLaunch.preferredEntryFile(in: .shared) == store.files.first?.url,
+              "(\(DirectoryLaunch.preferredEntryFile(in: .shared)?.lastPathComponent ?? "nil"))")
+        WorkspaceStore.shared.closeWorkspace()
 
         print(failures == 0 ? "\nALL PASS" : "\n\(failures) FAILURE(S)")
         exit(failures == 0 ? 0 : 1)

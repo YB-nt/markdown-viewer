@@ -1,6 +1,43 @@
 import SwiftUI
 import MarkdownViewerCore
 
+/// The query whose occurrences the rendered document should paint.
+///
+/// ## Why an environment value and not a parameter
+///
+/// The render views nest arbitrarily deep — a table inside a list item inside a
+/// blockquote — so threading a query through `MarkdownDocumentView` →
+/// `RenderBlockView` → `MarkdownTableView` → each recursion would touch every
+/// signature on the way down to reach the two leaves that actually paint. The
+/// environment carries it to those leaves and leaves the rest untouched. It also
+/// means a view that does not highlight needs no opt-out: the default is `""`,
+/// which is "no highlighting" everywhere.
+///
+/// `InlineTextBuilder` is a plain enum and cannot read the environment itself,
+/// so the two views that call it (`RenderBlockView`, `MarkdownTableView`) read
+/// the value and pass it in.
+///
+/// ## Why the *query* travels and not the matches
+///
+/// `MarkdownSearchMatch.matchRange` is a source coordinate. The render tree has
+/// had its markup removed, so those offsets do not address the strings drawn on
+/// screen — `_workspace/63_core_summary.md` is explicit that applying them here
+/// would land in the wrong place on any line containing markup. Re-searching
+/// each rendered run for the query string is the only thing that can be correct
+/// against what is actually displayed. The consequence is that Core's match
+/// count and the painted highlights are two different searches; the bar's count
+/// and navigation always follow Core's (see `DocumentSearchState`).
+private struct SearchHighlightQueryKey: EnvironmentKey {
+    static let defaultValue = ""
+}
+
+extension EnvironmentValues {
+    var searchHighlightQuery: String {
+        get { self[SearchHighlightQueryKey.self] }
+        set { self[SearchHighlightQueryKey.self] = newValue }
+    }
+}
+
 /// The styling context an inline run inherits from its ancestors.
 ///
 /// `RenderInline` nests (`strong([emphasis([...])])`), and SwiftUI's `Text`
@@ -12,6 +49,16 @@ struct InlineStyle {
     var italic = false
     var strikethrough = false
     var underline = false
+    /// The find-in-document query to paint inside this run, or `""` for none.
+    ///
+    /// It rides along with the style rather than being a separate parameter
+    /// because the style is *already* what gets threaded down the inline
+    /// recursion — adding a second thing to thread would mean two parallel
+    /// chains that could get out of step at a `strong(emphasis(...))` boundary.
+    /// The value is filled in by the views that own an environment
+    /// (`RenderBlockView`, `MarkdownTableView`); it is empty in `.body`, so a
+    /// caller that never sets it never highlights.
+    var highlight = ""
 
     static let body = InlineStyle()
 
@@ -84,22 +131,61 @@ enum InlineTextBuilder {
     }
 
     private static func plain(_ value: String, _ style: InlineStyle) -> Text {
-        decorate(Text(verbatim: value).font(style.font), style)
+        guard !style.highlight.isEmpty else {
+            return decorate(Text(verbatim: value).font(style.font), style)
+        }
+        var attributed = AttributedString(value)
+        attributed.font = style.font
+        paintHighlights(&attributed, query: style.highlight)
+        return decorate(Text(attributed), style)
     }
 
     private static func monospaced(_ value: String, _ style: InlineStyle) -> Text {
-        decorate(Text(verbatim: value).font(style.font.monospaced()), style)
+        guard !style.highlight.isEmpty else {
+            return decorate(Text(verbatim: value).font(style.font.monospaced()), style)
+        }
+        var attributed = AttributedString(value)
+        attributed.font = style.font.monospaced()
+        paintHighlights(&attributed, query: style.highlight)
+        return decorate(Text(attributed), style)
     }
 
     /// `` `inline code` `` — monospaced *and* tinted with the code background, so
     /// it reads as a chip inside running text. Needs `AttributedString` because a
     /// per-run background cannot be expressed with `Text` view modifiers.
+    ///
+    /// A search hit inside a code span overrides the chip's own background: the
+    /// highlight is applied after, so the found run wins the pixels. That is the
+    /// right way round — the chip says "this is code", which the monospaced face
+    /// already says, while the highlight says "this is the thing you asked for".
     private static func inlineCode(_ value: String, _ style: InlineStyle) -> Text {
         var attributed = AttributedString(value)
         attributed.font = style.font.monospaced()
         attributed.backgroundColor = MarkdownTheme.dark.codeBackground
         attributed.foregroundColor = MarkdownTheme.dark.codeForeground
+        paintHighlights(&attributed, query: style.highlight)
         return decorate(Text(attributed), style)
+    }
+
+    /// Paints `query`'s occurrences in `attributed`, case-insensitively.
+    ///
+    /// Shared by every leaf that can hold searchable text, including the code
+    /// containers in `RenderBlockView`, so a hit looks the same wherever it lands.
+    ///
+    /// The walk advances by `upperBound` so overlapping starts are not counted
+    /// twice, and bails on an empty match — `range(of:)` can hand one back for a
+    /// query that normalises away, and stepping past a zero-width range is the
+    /// difference between a highlight and a hang.
+    static func paintHighlights(_ attributed: inout AttributedString, query: String) {
+        guard !query.isEmpty else { return }
+        let color = MarkdownTheme.dark.searchHighlight
+        var cursor = attributed.startIndex
+        while cursor < attributed.endIndex,
+              let found = attributed[cursor...].range(of: query, options: [.caseInsensitive]) {
+            guard found.lowerBound < found.upperBound else { return }
+            attributed[found].backgroundColor = color
+            cursor = found.upperBound
+        }
     }
 
     private static func decorate(_ text: Text, _ style: InlineStyle) -> Text {
