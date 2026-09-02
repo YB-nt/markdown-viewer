@@ -130,11 +130,26 @@ struct DocumentSearchBar: View {
             .accessibilityLabel(label)
     }
 
+    /// The tappable square behind one glyph — 44pt on iOS because that is the
+    /// HIG minimum tap target, and on iPhone these three buttons are the *only*
+    /// way to step or close the bar (⌘G/⇧⌘G/Escape need a hardware keyboard).
+    /// It matches `RegularDetailChrome.bandButton`, which is the 44pt button
+    /// that opens this bar; a bar reached by a compliant control should not
+    /// itself be harder to hit. macOS stays at 22pt: a pointer needs no such
+    /// margin, and the menu keys are always there.
+    #if os(iOS)
+    private static let glyphSide: CGFloat = 44
+    #else
+    private static let glyphSide: CGFloat = 22
+    #endif
+
     private func glyph(_ symbol: String) -> some View {
         Image(systemName: symbol)
             .font(.system(size: 10, weight: .semibold))
             .foregroundStyle(theme.secondaryForeground)
-            .frame(width: 22, height: 22)
+            // The glyph is deliberately left at 10pt — only the hit area grows,
+            // so `contentShape` is what makes the whole square tappable.
+            .frame(width: Self.glyphSide, height: Self.glyphSide)
             .contentShape(Rectangle())
     }
 }
