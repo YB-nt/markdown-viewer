@@ -84,7 +84,8 @@ extension URL {
 /// week's folder — with its whole file list — is state the user never asked to
 /// keep. The only thing left of that machinery is
 /// `purgeLegacyPersistedStateIfNeeded()`, which deletes the key a previous
-/// build may have left behind.
+/// build may have left behind — in either of the two defaults domains such a
+/// build could have written it to.
 ///
 /// `DocumentSession` was already session-scoped for its own reasons, so the two
 /// halves of "what is open" now agree: nothing survives a relaunch.
@@ -143,6 +144,31 @@ final class WorkspaceStore {
     /// forever. Do not reintroduce a read of it — see the type's Lifetime note.
     @ObservationIgnored private static let legacyBookmarkKey = "workspace.rootBookmark"
 
+    /// The *other* defaults domain the key can be sitting in.
+    ///
+    /// `UserDefaults.standard` is the domain named by the running bundle id,
+    /// which for this app is `com.markdownviewer.app.MarkdownViewer-macOS` —
+    /// xcodegen appends the platform suffix because `project.yml` declares one
+    /// multiplatform target (`platform: [iOS, macOS]`). Builds from before that
+    /// suffix existed ran as plain `com.markdownviewer.app.MarkdownViewer` and
+    /// wrote their bookmark to *that* plist, which is still on disk (measured
+    /// 2026-09-02: an 848-byte `workspace.rootBookmark` in
+    /// `~/Library/Preferences/com.markdownviewer.app.MarkdownViewer.plist`).
+    ///
+    /// Nothing reads it, so it is inert rather than a bug — but "relaunching
+    /// starts clean" is the promise this file makes, and a stale security-scoped
+    /// bookmark to somebody's folder is not what clean looks like. The purge
+    /// therefore covers both domains.
+    ///
+    /// **Only this one extra domain**, and deliberately not the symmetric
+    /// `…-iOS` suffix: defaults domains are per-app-container on iOS, so a Mac
+    /// process opening that suite would create an empty plist named after an app
+    /// that has never run on this machine — inventing the litter it is supposed
+    /// to be sweeping up. The iOS build purges its own `.standard` domain when
+    /// it runs, which is the only place an iOS bookmark can be.
+    @ObservationIgnored
+    private static let legacyBundleDomain = "com.markdownviewer.app.MarkdownViewer"
+
     /// `nonisolated` so it can be evaluated where the app's own isolation has
     /// not been established. Nothing here touches the file system.
     nonisolated init() {}
@@ -157,7 +183,7 @@ final class WorkspaceStore {
     // MARK: - Root registration
 
     /// Deletes the workspace bookmark an older build may have written, once per
-    /// app run.
+    /// app run, from every defaults domain one could be sitting in.
     ///
     /// This is the whole of what used to be `restoreIfNeeded()`. That method
     /// resolved the saved bookmark and adopted the folder, which is the exact
@@ -167,6 +193,18 @@ final class WorkspaceStore {
     /// leaving it there would mean carrying a stale security-scoped reference to
     /// a folder the app will never open again.
     ///
+    /// **Two domains, not one** (widened 2026-09-02). `.standard` is the running
+    /// bundle id's domain; `legacyBundleDomain` is the un-suffixed bundle id
+    /// builds used before xcodegen started appending `-macOS`/`-iOS`, and a
+    /// bookmark from one of those was still on disk. See that constant for the
+    /// measurement and for why the `-iOS` domain is deliberately left alone.
+    /// When the two resolve to the same domain — a build that somehow ran
+    /// un-suffixed — the second removal is a no-op rather than a problem.
+    ///
+    /// This is **deletion only**. Nothing here reads a value, and nothing here
+    /// may ever adopt: reintroducing a read is reintroducing the bug the owner
+    /// reported. See the type's Lifetime note.
+    ///
     /// Still called from `ContentView.onAppear` rather than from `init`, and
     /// still guarded, for the same reason as before: every document scene calls
     /// it and only the first one should do the work. It no longer touches the
@@ -175,6 +213,12 @@ final class WorkspaceStore {
         guard !didPurgeLegacyState else { return }
         didPurgeLegacyState = true
         defaults.removeObject(forKey: Self.legacyBookmarkKey)
+        // `init(suiteName:)` is failable — it returns nil for a name that is the
+        // running app's own domain on some OS versions, and for one that cannot
+        // be opened at all — so an unreachable legacy domain simply means there
+        // is nothing there to clean, not a failure worth surfacing to the user.
+        UserDefaults(suiteName: Self.legacyBundleDomain)?
+            .removeObject(forKey: Self.legacyBookmarkKey)
     }
 
     /// Registers `url` as the workspace root: takes access and scans it.

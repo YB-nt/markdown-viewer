@@ -121,7 +121,18 @@ struct Harness {
         check("the purge does not adopt anything", relaunched.root == nil && relaunched.files.isEmpty)
 
         // A bookmark left behind by a build from before the change is deleted
-        // rather than resolved.
+        // rather than resolved — in *either* domain such a build could have
+        // written it to. `.standard` is the running bundle id's domain; the
+        // suite below is the un-suffixed bundle id that builds used before
+        // xcodegen started appending `-macOS`/`-iOS`, and a real 848-byte
+        // bookmark was still sitting in it on 2026-09-02
+        // (`_workspace/67_app_summary.md`). Widened from one domain to two on
+        // that date; the `-iOS` suffix is deliberately not swept, see
+        // `WorkspaceStore.legacyBundleDomain`.
+        let legacyDomain = "com.markdownviewer.app.MarkdownViewer"
+        let legacyDefaults = UserDefaults(suiteName: legacyDomain)
+        check("fixture: the legacy bundle-id domain is reachable", legacyDefaults != nil)
+
         let stale = try? root.bookmarkData(
             options: [],
             includingResourceValuesForKeys: nil,
@@ -129,13 +140,28 @@ struct Harness {
         )
         check("fixture: a legacy bookmark can be written", stale != nil)
         UserDefaults.standard.set(stale, forKey: legacyKey)
+        legacyDefaults?.set(stale, forKey: legacyKey)
+        check("fixture: both domains now hold a bookmark",
+              UserDefaults.standard.data(forKey: legacyKey) != nil
+                  && legacyDefaults?.data(forKey: legacyKey) != nil)
+
+        // One call clears both.
         let purging = WorkspaceStore()
         purging.purgeLegacyPersistedStateIfNeeded()
         check("a legacy bookmark is deleted, not resolved",
               UserDefaults.standard.data(forKey: legacyKey) == nil && purging.root == nil)
-        // Every window calls it; only the first has anything to do.
+        check("the un-suffixed bundle-id domain is swept by the same call",
+              legacyDefaults?.data(forKey: legacyKey) == nil)
+        check("sweeping the legacy domain still adopts nothing",
+              purging.root == nil && purging.files.isEmpty && purging.lastError == nil)
+
+        // Every window calls it; only the first has anything to do — and a
+        // second call must not resurrect either domain.
         purging.purgeLegacyPersistedStateIfNeeded()
         check("the purge is idempotent", purging.root == nil)
+        check("the purge is idempotent across both domains",
+              UserDefaults.standard.data(forKey: legacyKey) == nil
+                  && legacyDefaults?.data(forKey: legacyKey) == nil)
 
         // --- 5. closing the workspace ---------------------------------------
         // `closeWorkspace()` clears the folder; it no longer reaches into any

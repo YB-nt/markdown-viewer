@@ -48,8 +48,17 @@ for the new §6.
 지우지 않고 뒤집은 이유는, 영속화가 다시 들어오면 조용히 넘어가는 게 아니라 여기서
 깨지게 하기 위해서다.
 
-§4가 `UserDefaults.standard`에 레거시 키를 일부러 심었다가 지우므로, 정상 종료 시
-남는 키는 없다.
+**§4는 2026-09-02에 도메인 2개로 넓어졌다** (`_workspace/67_app_summary.md`).
+`UserDefaults.standard`(현재 번들 ID `…MarkdownViewer-macOS`) 외에, xcodegen이
+`-macOS`/`-iOS` 접미사를 붙이기 전 옛 빌드가 쓰던 접미사 없는 도메인
+`com.markdownviewer.app.MarkdownViewer`에도 실제로 848바이트짜리
+`workspace.rootBookmark`가 남아 있었다. §4는 이제 두 도메인 모두에 키를 심고
+`purgeLegacyPersistedStateIfNeeded()` **한 번**으로 둘 다 지워지는지, 그리고 그
+과정에서 아무것도 adopt 하지 않는지를 검증한다. `-iOS` 도메인은 일부러 쓸지 않는다 —
+근거는 `WorkspaceStore.legacyBundleDomain` 주석.
+
+§4가 두 도메인에 레거시 키를 일부러 심었다가 지우므로, 정상 종료 시 남는 키는 없다.
+(접미사 없는 도메인의 plist 파일 자체는 남을 수 있으나 키는 비어 있다.)
 
 ## 실행 결과
 

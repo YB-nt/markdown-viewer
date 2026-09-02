@@ -77,6 +77,11 @@ final class DocumentSearchState {
     var currentAnchor: Int? { currentMatch?.headingIndex }
 
     /// `"3 / 12"`, `"No results"`, or empty while nothing has been typed.
+    ///
+    /// The empty case is a real state and not a placeholder: `DocumentSearchBar`
+    /// draws no count view at all for it, the way Safari's find bar shows no
+    /// count until there is a query to count. The string shape is otherwise
+    /// fixed — `_workspace/64_harness` asserts on `"1 / 7"`.
     var countLabel: String {
         if matches.isEmpty {
             return query.isEmpty ? "" : "No results"
@@ -84,11 +89,17 @@ final class DocumentSearchState {
         return "\(currentIndex + 1) / \(matches.count)"
     }
 
-    /// The source line the current match sits on, for the bar's snippet.
+    /// The source line the current match sits on.
     ///
     /// Deliberately the *source* line rather than anything from the render tree:
-    /// it is what Core hands over, and showing it is what makes a match with no
-    /// visible on-screen highlight (a hit inside markup, say) still explainable.
+    /// it is what Core hands over, and it is what makes a match with no visible
+    /// on-screen highlight (a hit inside markup, say) still explainable.
+    ///
+    /// It had a row of its own in the bar until 2026-09-02. It no longer does —
+    /// the bar was compacted to a single row — but it is still shown, as the
+    /// count's help text and accessibility value; see `DocumentSearchBar`'s doc
+    /// comment for where it went and why. This property is unchanged by that
+    /// move, and nothing here assumes a particular presentation.
     var currentSnippet: String? {
         guard let match = currentMatch else { return nil }
         let trimmed = match.lineText.trimmingCharacters(in: .whitespaces)
