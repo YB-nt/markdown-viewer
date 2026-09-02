@@ -63,10 +63,18 @@ If you want a folder back, run `mdview` on it again.
 # Usage: mdview [<file.md> | <directory>]
 set -e
 
-APP="$HOME/Applications/MarkdownViewer.app"
+# Prefer a system-wide install, fall back to the per-user one. A build may be
+# copied to either; whichever is found is used.
+APP=""
+for candidate in "/Applications/MarkdownViewer.app" "$HOME/Applications/MarkdownViewer.app"; do
+  if [ -d "$candidate" ]; then
+    APP="$candidate"
+    break
+  fi
+done
 
-if [ ! -d "$APP" ]; then
-  echo "mdview: MarkdownViewer.app not found at $APP" >&2
+if [ -z "$APP" ]; then
+  echo "mdview: MarkdownViewer.app not found in /Applications or ~/Applications" >&2
   exit 1
 fi
 
@@ -96,9 +104,11 @@ done
 open -a "$APP" "${targets[@]}"
 ```
 
-Note the `$APP` path: the script points at `~/Applications/MarkdownViewer.app`,
-which is where a build gets copied for everyday use. To try a fresh build
-without installing it, call `open` directly:
+The script looks for `MarkdownViewer.app` in `/Applications` first and then in
+`~/Applications`, and uses whichever it finds — a build can be copied to either.
+If both exist, `/Applications` wins, so keep them in sync (or delete the one you
+do not use) to avoid launching a stale copy. To try a fresh build without
+installing it, call `open` directly:
 
 ```bash
 xcodebuild -scheme MarkdownViewer_macOS -destination 'platform=macOS' \
